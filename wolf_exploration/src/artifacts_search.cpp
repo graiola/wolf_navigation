@@ -234,6 +234,8 @@ bool ArtifactsSearch::makeGoal(const geometry_msgs::Pose &robot_pose, move_base_
 
   goal_distance = min_dist;
 
+  return true;
+
 }
 
 void ArtifactsSearch::visualizePolygons()

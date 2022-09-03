@@ -1,5 +1,6 @@
-<?xml version="1.0"?>
-<package>
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
   <name>wolf_waypoints</name>
   <version>0.0.1</version>
   <description>
@@ -12,15 +13,13 @@
   
   <buildtool_depend>catkin</buildtool_depend>
 
-  <run_depend>move_base</run_depend>
-
-  <build_depend>roscpp</build_depend>
-  <build_depend>std_msgs</build_depend>
-  <build_depend>nav_msgs</build_depend>
-  <build_depend>geometry_msgs</build_depend>
-  <build_depend>move_base</build_depend>
-  <build_depend>actionlib</build_depend>
-  <build_depend>rt_gui</build_depend>
-  <build_depend>interactive_markers</build_depend>
+  <depend>roscpp</depend>
+  <depend>std_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>move_base</depend>
+  <depend>actionlib</depend>
+  <depend condition="$rt_gui_FOUND == True">rt_gui</depend>
+  <depend>interactive_markers</depend>
 
 </package>

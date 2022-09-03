@@ -39,8 +39,8 @@
   <depend>actionlib</depend>
   <depend>costmap_converter</depend>
   <depend>wolf_navigation_utils</depend>
-  <depend condition="$artifacts_mapping_msgs_FOUND == true">artifacts_mapping_msgs</depend>
-  <depend condition="$rt_gui_FOUND == true">rt_gui</depend>
+  <depend condition="$artifacts_mapping_msgs_FOUND == True">artifacts_mapping_msgs</depend>
+  <depend condition="$rt_gui_FOUND == True">rt_gui</depend>
   <test_depend>roslaunch</test_depend>
 
 </package>

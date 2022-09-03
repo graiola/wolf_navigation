@@ -22,11 +22,12 @@
  * A simple interface to send a sequence of waypoints to move_base
  */
 
-#include <rt_gui/rt_gui_client.h>
-
+#include <thread>
 #include "wolf_waypoints/waypoints.h"
 
-using namespace rt_gui;
+#ifdef RT_GUI
+#include <rt_gui/rt_gui_client.h>
+#endif
 
 static bool _running = false;
 static bool _patrol_mode = false;
@@ -118,20 +119,24 @@ int main(int argc, char** argv)
   ros::Subscriber sub = n.subscribe("waypoints", 1000, callback);
 
   // create interface
-  if(RtGuiClient::getIstance().init("wolf_panel","waypoints"))
+  #ifdef RT_GUI
+  if(rt_gui::RtGuiClient::getIstance().init("wolf_panel","waypoints"))
   {
-    RtGuiClient::getIstance().addTrigger(std::string("waypoints"),std::string("Start"),&start);
-    RtGuiClient::getIstance().addTrigger(std::string("waypoints"),std::string("Stop"),&stop);
-    RtGuiClient::getIstance().addBool(std::string("waypoints"),std::string("Patrol mode"),&_patrol_mode);
-    RtGuiClient::getIstance().addTrigger(std::string("waypoints"),std::string("Reset"),&reset);
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string("waypoints"),std::string("Start"),&start);
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string("waypoints"),std::string("Stop"),&stop);
+    rt_gui::RtGuiClient::getIstance().addBool(std::string("waypoints"),std::string("Patrol mode"),&_patrol_mode);
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string("waypoints"),std::string("Reset"),&reset);
   }
+  #endif
 
   std::thread navigation_loop(loop);
 
   ros::Rate rate(50.0);
   while(ros::ok())
   {
-    RtGuiClient::getIstance().sync();
+    #ifdef RT_GUI
+    rt_gui::RtGuiClient::getIstance().sync();
+    #endif
     rate.sleep();
   }
 

@@ -38,25 +38,27 @@ static std::string _add_class_srv = "/artifacts_manager/add_class";
 static std::string _clear_classes_srv = "/artifacts_manager/clear_classes";
 static int _timeout = 10;
 
-void searchArtifact(std::string artifact_name)
+void addArtifact(std::string artifact_name)
 {
   artifacts_mapping_msgs::addClass srv;
   srv.request.value = artifact_name;
   if(ros::service::waitForService(_add_class_srv,_timeout))
-  {
     ros::service::call(_add_class_srv,srv);
-    _artifacts_search->start();
-  }
   else
     ROS_WARN_NAMED(NODE_NAME,"ROS service %s has not been advertised yet!",_add_class_srv.c_str());
 }
 
-void stop()
+void startArtifactSearch()
+{
+  _artifacts_search->start();
+}
+
+void pauseArtifactSearch()
 {
   _artifacts_search->pause();
 }
 
-void reset()
+void stopArtifactSearch()
 {
   std_srvs::Empty srv;
   if(ros::service::waitForService(_clear_classes_srv,_timeout))
@@ -87,10 +89,10 @@ int main(int argc, char** argv)
   ros::param::set("/artifacts_search/artifact_name","artifact");
   if(rt_gui::RtGuiClient::getIstance().init("wolf_panel","artifacts_search"))
   {
-    rt_gui::RtGuiClient::getIstance().addText(std::string("artifacts_search"),std::string("artifact_name"),&searchArtifact,false);
-    //RtGuiClient::getIstance().addTrigger(std::string("artifacts_search"),std::string("Start"),std::bind(&ArtifactsSearch::start,&artifacts_search));
-    rt_gui::RtGuiClient::getIstance().addTrigger(std::string("artifacts_search"),std::string("Stop"),stop);
-    rt_gui::RtGuiClient::getIstance().addTrigger(std::string("artifacts_search"),std::string("Reset"),reset);
+    rt_gui::RtGuiClient::getIstance().addText(std::string("artifacts_search"),std::string("artifact_name"),&addArtifact,false);
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string("artifacts_search"),std::string("Start"),startArtifactSearch);
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string("artifacts_search"),std::string("Pause"),pauseArtifactSearch);
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string("artifacts_search"),std::string("Stop"),stopArtifactSearch);
   }
   #endif
 

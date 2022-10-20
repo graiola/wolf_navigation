@@ -15,19 +15,20 @@
     <arg name="odom_frame" default="odom"/>
     <arg name="base_frame" default="base_footprint"/>
     <arg name="scan_topic" default="scan"/>
-    <arg name="velodyne_pointcloud_topic" default="velodyne_points"/>
+    <arg name="lidar_pointcloud_topic" default="velodyne_points"/>
     <arg name="depth_camera_name" default="d435"/>
     <arg name="robot_params" default="" />
     <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
     <arg name="mapping" default="true" />
     <arg name="artifacts_mapping" default="false" />
     <arg name="command_vel" default="" />
+    <arg name="odom" default="true" />
     <arg name="odom_twist_in_local_frame" default="false" />
     <arg name="initial_height_offset" default="false" />
 
     <!-- Convert from PointCould2 to Laserscan -->
     <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
-        <remap from="cloud_in" to="/$(arg velodyne_pointcloud_topic)"/>
+        <remap from="cloud_in" to="/$(arg lidar_pointcloud_topic)"/>
         <param name="use_inf" value="false"/>
         <param name="range_max" value="200"/>
         <param name="max_height" value="0.7"/>
@@ -51,7 +52,7 @@
     </node>
 
     <!-- Start odom node -->
-    <node name="odom_publisher_node" pkg="wolf_navigation_utils" type="odom_publisher_node" output="screen"  respawn="false">
+    <node name="odom_publisher_node" pkg="wolf_navigation_utils" type="odom_publisher_node" output="screen"  respawn="false" if="$(arg odom)">
         <rosparam file="$(arg robot_params)/odom_params.yaml" command="load" subst_value="true"/>
     </node>
 

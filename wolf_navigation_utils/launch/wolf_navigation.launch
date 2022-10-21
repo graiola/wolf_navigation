@@ -46,9 +46,9 @@
         <arg name="robot_params" value="$(arg robot_params)"/>
         <arg name="map_file" value="$(arg map_file)" />
         <arg name="mapping" value="$(arg mapping)" />
-        <arg name="artifacts_mapping" default="$(arg artifacts_mapping)" />
-        <arg name="command_vel" default="$(arg command_vel)" />
-        <arg name="odom" default="$(arg odom)" />
+        <arg name="artifacts_mapping" value="$(arg artifacts_mapping)" />
+        <arg name="command_vel" value="$(arg command_vel)" />
+        <arg name="odom" value="$(arg odom)" />
     </include>
 
     <!-- Launch the controller -->

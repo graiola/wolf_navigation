@@ -2,7 +2,7 @@
 
 This package contains the navigation stack to be used with [WoLF](https://github.com/graiola/wolf-setup).
 
-## Mantainers:
+## Maintainers:
 
 Federico Rollo, Gennaro Raiola
 

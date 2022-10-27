@@ -17,8 +17,7 @@ MapExplorer::MapExplorer()
                                                  potential_scale_, gain_scale_,
                                                  min_frontier_size);
 
-  if (visualize_)
-    marker_array_publisher_ = private_nh_.advertise<visualization_msgs::MarkerArray>("frontiers", 10);
+  marker_array_publisher_ = private_nh_.advertise<visualization_msgs::MarkerArray>("frontiers", 10);
 
   init();
 }

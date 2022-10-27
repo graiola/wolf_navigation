@@ -22,12 +22,12 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal)
   ROS_INFO_NAMED(CLASS_NAME,"Add waypoint %i -> [x: %f, y: %f, z: %f, r: %f, p: %f, y: %f]",
                  id,goal.target_pose.pose.position.x,goal.target_pose.pose.position.y,goal.target_pose.pose.position.z,roll,pitch,yaw);
 
-
-  list_.push_back(std::make_shared<Waypoint>(id,goal));
+  list_.push_back(std::make_shared<Waypoint>(id,goal,interactive_marker_server_));
 
   // Visualize waypoint
   interactive_marker_server_->insert(list_.back()->getInteractiveMarker());
-  list_.back()->createMenuEntry(boost::bind(&Waypoints::removeWaypoint,this,list_.back()->getId()),*interactive_marker_server_);
+  list_.back()->createDeleteMenuEntry(boost::bind(&Waypoints::removeWaypoint,this,list_.back()->getId()));
+  list_.back()->createTimerMenuEntry();
   interactive_marker_server_->setCallback(list_.back()->getName(),boost::bind(&Waypoint::updateGoal,list_.back(),_1));
 
   interactive_marker_server_->applyChanges();
@@ -102,6 +102,15 @@ int Waypoints::getCurrentWaypointId()
     return getWaypoint(0)->getId();
   else
     return -1;
+}
+
+double Waypoints::getCurrentWaypointPauseTime()
+{
+  std::lock_guard<std::mutex> lk(mtx_);
+  if(getWaypoint(0))
+    return getWaypoint(0)->getPauseTime();
+  else
+    return 0.0;
 }
 
 void Waypoints::cancelGoal()

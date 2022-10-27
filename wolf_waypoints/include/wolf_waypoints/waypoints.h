@@ -54,6 +54,8 @@ public:
 
   unsigned int getNumberOfWaypoints();
 
+  double getCurrentWaypointPauseTime();
+
 private:
 
   Waypoint *getWaypoint(const int& idx) const;

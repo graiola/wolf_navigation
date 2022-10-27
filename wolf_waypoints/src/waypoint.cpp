@@ -1,11 +1,13 @@
 #include "wolf_waypoints/waypoint.h"
 #include <tf/transform_datatypes.h>
 
-Waypoint::Waypoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal)
+Waypoint::Waypoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal, std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server)
 {
   name_ = "waypoint_"+std::to_string(id);
   goal_ = goal;
   id_   = id;
+  pause_time_ = 0.0;
+  interactive_marker_server_ = interactive_marker_server;
 
   createMarker(id,goal);
 
@@ -31,6 +33,11 @@ const int& Waypoint::getId()
   return id_;
 }
 
+const double& Waypoint::getPauseTime()
+{
+  return pause_time_;
+}
+
 const move_base_msgs::MoveBaseGoal& Waypoint::getGoal()
 {
   return goal_;
@@ -41,11 +48,45 @@ void Waypoint::updateGoal( const visualization_msgs::InteractiveMarkerFeedbackCo
   goal_.target_pose.pose = feedback->pose;
 }
 
-void Waypoint::createMenuEntry(const interactive_markers::MenuHandler::FeedbackCallback& f, interactive_markers::InteractiveMarkerServer &interactive_marker_server)
+void Waypoint::setPauseTime(const double& time)
+{
+  if(time>=0.0)
+  {
+    pause_time_ = time;
+
+    for(unsigned int i=0; i<T_entries_.size();i++)
+      menu_handler_.setCheckState(T_entries_[i],interactive_markers::MenuHandler::UNCHECKED);
+
+    menu_handler_.setCheckState(T_entries_[static_cast<unsigned int>(time)],interactive_markers::MenuHandler::CHECKED);
+    menu_handler_.apply(*interactive_marker_server_,interactive_marker_.name);
+    ROS_INFO("Set pause time of %f secs for waypoints %i",time,getId());
+    interactive_marker_server_->applyChanges();
+  }
+}
+
+void Waypoint::createDeleteMenuEntry(const interactive_markers::MenuHandler::FeedbackCallback& f)
 {
   auto remove_entry = menu_handler_.insert("Delete",f);
   menu_handler_.setVisible(remove_entry,true);
-  menu_handler_.apply(interactive_marker_server,interactive_marker_.name);
+  menu_handler_.apply(*interactive_marker_server_,interactive_marker_.name);
+}
+
+void Waypoint::createTimerMenuEntry()
+{
+  auto timer_entry = menu_handler_.insert("Timer");
+  menu_handler_.setVisible(timer_entry, true);
+
+  auto T_entry = menu_handler_.insert(timer_entry, "T [sec]");
+  for (unsigned int i = 0; i < 11; i++ ) // 11 entries
+  {
+      std::ostringstream sec_opt;
+      double sec = i * 1.0; // Make increments of 1s
+      sec_opt << sec;
+      T_entries_.push_back(menu_handler_.insert(T_entry,sec_opt.str(),boost::bind(&Waypoint::setPauseTime,this,sec)));
+      menu_handler_.setCheckState(T_entries_.back(),interactive_markers::MenuHandler::UNCHECKED);
+  }
+  menu_handler_.setCheckState(T_entries_.front(),interactive_markers::MenuHandler::CHECKED);
+  menu_handler_.apply(*interactive_marker_server_,interactive_marker_.name);
 }
 
 void Waypoint::createInteractiveMarker(const visualization_msgs::Marker& marker)

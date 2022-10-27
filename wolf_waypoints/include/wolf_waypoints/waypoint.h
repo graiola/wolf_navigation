@@ -25,7 +25,7 @@ public:
 
   typedef std::shared_ptr<Waypoint> Ptr;
 
-  Waypoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal);
+  Waypoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal, std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server);
 
   visualization_msgs::InteractiveMarker getInteractiveMarker();
 
@@ -33,17 +33,25 @@ public:
 
   const int &getId();
 
+  const double &getPauseTime();
+
   const move_base_msgs::MoveBaseGoal& getGoal();
 
-  void createMenuEntry(const interactive_markers::MenuHandler::FeedbackCallback &f, interactive_markers::InteractiveMarkerServer &interactive_marker_server);
+  void createDeleteMenuEntry(const interactive_markers::MenuHandler::FeedbackCallback &f);
+
+  void createTimerMenuEntry();
 
   void updateGoal(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback);
 
 private:
 
+  void setPauseTime(const double& time);
+
   void createInteractiveMarker(const visualization_msgs::Marker& marker);
 
   void createMarker(const unsigned int& id, const move_base_msgs::MoveBaseGoal& waypoint);
+
+  std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
 
   std::string name_;
   int id_;
@@ -52,6 +60,8 @@ private:
   visualization_msgs::Marker marker_;
   visualization_msgs::InteractiveMarkerControl menu_control_;
   visualization_msgs::InteractiveMarker interactive_marker_;
+  std::vector<interactive_markers::MenuHandler::EntryHandle> T_entries_;
+  double pause_time_;
 };
 
 #endif

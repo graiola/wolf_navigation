@@ -70,6 +70,7 @@ void loop()
     {
       auto goal    = _waypoints->getCurrentWaypointGoal();
       auto id      = _waypoints->getCurrentWaypointId();
+      auto time    = _waypoints->getCurrentWaypointPauseTime();
 
       if(id != -1)
       {
@@ -87,6 +88,9 @@ void loop()
           else
             _waypoints->removeWaypoint(id);
           ROS_INFO_NAMED(NODE_NAME,"The robot reached waypoint %i",id);
+
+          ROS_INFO_NAMED(NODE_NAME,"The robot is waiting in waypoint %i for %f sec",id,time);
+          ros::Duration(time).sleep();
         }
         else if(state == actionlib::SimpleClientGoalState::ABORTED)
         {
@@ -98,7 +102,8 @@ void loop()
       else
         ROS_WARN_NAMED(NODE_NAME,"Invalid waypoint id %i",id);
 
-      ros::Duration(0.5).sleep();
+
+      ros::Duration(0.25).sleep();
     }
   }
 }

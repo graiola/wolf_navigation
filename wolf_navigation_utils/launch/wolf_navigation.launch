@@ -25,6 +25,7 @@
     <arg name="artifacts_mapping" default="false" />
     <arg name="command_vel" default="/$(arg robot_name)/wolf_controller/twist" />
     <arg name="odom" default="true" />
+    <arg name="rviz_gui" value="true" />
 
     <include file="$(find wolf_navigation_utils)/launch/wolf_navigation_bringup.launch">
         <arg name="world_name" value="$(arg world_name)" />
@@ -68,5 +69,5 @@
 
     <!-- Rviz -->
     <node name="wolf_rviz" pkg="rviz" type="rviz" output="screen"
-          args="$(eval '-d '+find(arg('robot_name')+'_description')+'/rviz/'+arg('robot_name')+'_nav.rviz')"/>
+          args="$(eval '-d '+find(arg('robot_name')+'_description')+'/rviz/'+arg('robot_name')+'_nav.rviz')" if="$(arg rviz_gui)"/>
 </launch>

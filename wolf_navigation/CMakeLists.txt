@@ -31,14 +31,12 @@ add_library(wolf_navigation_tasks
   src/task_interface.cpp
   src/task_waypoints.cpp
 )
-add_dependencies(wolf_navigation_tasks ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
 target_link_libraries(wolf_navigation_tasks ${catkin_LIBRARIES})
 
 add_executable(move_base_planner_node
   src/move_base_planner_node.cpp
   src/move_base_planner.cpp
 )
-add_dependencies(move_base_planner_node ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
 target_link_libraries(move_base_planner_node wolf_navigation_tasks ${catkin_LIBRARIES})
 
 

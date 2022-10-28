@@ -34,10 +34,8 @@ public:
 
   typedef std::shared_ptr<TaskWaypoints> Ptr;
 
-  TaskWaypoints();
+  TaskWaypoints(unsigned int priority);
   virtual ~TaskWaypoints();
-
-  virtual void update(double dt);
 
 protected:
 

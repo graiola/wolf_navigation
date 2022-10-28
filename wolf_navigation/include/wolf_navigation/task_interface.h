@@ -52,12 +52,13 @@ public:
 
 protected:
 
-  virtual void onIdle();
-  virtual void onPaused();
-  virtual void onRunning();
-  virtual void onFinished();
+  virtual void onIdle() = 0;
+  virtual void onPaused() = 0;
+  virtual void onRunning() = 0;
+  virtual void onFinished() = 0;
 
   state_t state_;
+  state_t trigger_;
   unsigned int priority_;
 
 };

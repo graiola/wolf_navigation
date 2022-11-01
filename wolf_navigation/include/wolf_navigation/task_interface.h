@@ -21,49 +21,45 @@
 #ifndef WOLF_NAVIGATION_TASK_INTERFACE
 #define WOLF_NAVIGATION_TASK_INTERFACE
 
-#include <ros/ros.h>
-
-#include <mutex>
-#include <memory>
-#include <string>
-#include <vector>
+/*#include <ros/ros.h>
+#include <wolf_navigation/task.h>
 
 namespace wolf_navigation {
 
-class TaskInterface
+class TaskInterface : public Task
 {
 
 public:
-
-  enum state_t {IDLE=0,RUNNING,PAUSED,FINISHED};
 
   const std::string CLASS_NAME = "TaskInterface";
 
   typedef std::shared_ptr<TaskInterface> Ptr;
 
-  TaskInterface(unsigned int priority);
+  TaskInterface(Task::Ptr task);
   virtual ~TaskInterface();
 
-  virtual void update(double dt);
+  void start();
 
-  state_t getState();
-  unsigned int getPriority();
+  void pause();
+
+  void stop();
+
 
 
 protected:
 
-  virtual void onIdle() = 0;
-  virtual void onPaused() = 0;
-  virtual void onRunning() = 0;
-  virtual void onFinished() = 0;
+  virtual void update(double dt) override;
 
-  state_t state_;
-  state_t trigger_;
-  unsigned int priority_;
+  virtual void onIdle() override;
+  virtual void onPaused() override;
+  virtual void onRunning() override;
+  virtual void onFinished() override;
+
+  Task::Ptr task_;
 
 };
 
 } // namespace
-
+*/
 #endif
 

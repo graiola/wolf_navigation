@@ -1,12 +1,26 @@
 #include "wolf_navigation/task_interface.h"
+#ifdef RT_GUI
+#include <rt_gui/rt_gui_client.h>
+#endif
+
 
 namespace wolf_navigation
 {
 
-TaskInterface::TaskInterface(unsigned int priority)
+TaskInterface::TaskInterface(Task::Ptr task)
+  :task_(task)
 {
-  priority_ = priority;
-  state_ = trigger_ = IDLE;
+
+  // create interface
+  #ifdef RT_GUI
+  if(rt_gui::RtGuiClient::getIstance().init("wolf_panel",task_->getTaskName()))
+  {
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(task_->getTaskName()),std::string("Start"), boost::bind(&TaskInterface::start,this)  );
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(task_->getTaskName()),std::string("Pause"), boost::bind(&TaskInterface::pause,this)  );
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(task_->getTaskName()),std::string("Stop"),  boost::bind(&TaskInterface::stop ,this)  );
+  }
+  #endif
+
 }
 
 TaskInterface::~TaskInterface()
@@ -14,57 +28,44 @@ TaskInterface::~TaskInterface()
 
 }
 
+void TaskInterface::start()
+{
+  task_->setTrigger(Task::RUNNING);
+}
+
+void TaskInterface::pause()
+{
+  task_->setTrigger(Task::PAUSED);
+}
+
+void TaskInterface::stop()
+{
+  task_->setTrigger(Task::IDLE);
+}
+
 void TaskInterface::update(double dt)
 {
-  switch (state_)
-  {
-  case IDLE:
-    onIdle();
-
-    if(trigger_ == RUNNING)
-      state_ = RUNNING;
-
-    break;
-
-  case RUNNING:
-    onRunning();
-
-    if(trigger_ == PAUSED)
-      state_ = PAUSED;
-    else if(trigger_ == FINISHED)
-      state_ = FINISHED;
-
-    break;
-
-  case PAUSED:
-    onPaused();
-
-    if(trigger_ == IDLE)
-      state_ = IDLE;
-    else if(trigger_ == RUNNING)
-      state_ = RUNNING;
-
-    break;
-
-  case FINISHED:
-    onFinished();
-
-    if(trigger_ == IDLE)
-      state_ = IDLE;
-
-    break;
-  };
+  task_->update(dt);
 }
 
-TaskInterface::state_t TaskInterface::getState()
+void TaskInterface::onIdle()
 {
-  return state_;
+  task_->onIdle();
 }
 
-unsigned int TaskInterface::getPriority()
+void TaskInterface::onPaused()
 {
-  return priority_;
+  task_->onPaused();
 }
 
+void TaskInterface::onRunning()
+{
+  task_->onRunning();
+}
+
+void TaskInterface::onFinished()
+{
+  task_->onFinished();
+}
 
 }  // namespace

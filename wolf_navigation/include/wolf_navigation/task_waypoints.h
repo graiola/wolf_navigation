@@ -21,28 +21,26 @@
 #ifndef WOLF_NAVIGATION_TASK_WAYPOINTS
 #define WOLF_NAVIGATION_TASK_WAYPOINTS
 
-#include <wolf_navigation/task_interface.h>
+#include <wolf_navigation/task.h>
 
 namespace wolf_navigation {
 
-class TaskWaypoints : public TaskInterface
+class TaskWaypoints : public Task
 {
 
 public:
 
-  const std::string CLASS_NAME = "TaskWaypoints";
-
   typedef std::shared_ptr<TaskWaypoints> Ptr;
 
-  TaskWaypoints(unsigned int priority);
+  TaskWaypoints(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name = "waypoints");
   virtual ~TaskWaypoints();
 
 protected:
 
-  virtual void onIdle();
-  virtual void onPaused();
-  virtual void onRunning();
-  virtual void onFinished();
+  virtual void onIdle() override;
+  virtual void onPaused() override;
+  virtual void onRunning() override;
+  virtual void onFinished() override;
 
 };
 

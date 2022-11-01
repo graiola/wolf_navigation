@@ -22,7 +22,7 @@
 #define WOLF_NAVIGATION_MOVE_BASE_PLANNER
 
 #include <ros/ros.h>
-#include <wolf_navigation/task_interface.h>
+#include <wolf_navigation/task.h>
 
 #include <mutex>
 #include <memory>
@@ -36,6 +36,19 @@ class MoveBasePlanner
 
 public:
 
+  struct RunningTask // Monitor for the running task
+  {
+    public:
+
+      void set(Task* task) {std::lock_guard<std::mutex> lg(mtx_); task_ = task;}
+      Task* get() {std::lock_guard<std::mutex> lg(mtx_); return task_;}
+
+    private:
+
+      Task* task_ = nullptr;
+      std::mutex mtx_;
+  };
+
   const std::string CLASS_NAME = "MoveBasePlanner";
 
   typedef std::shared_ptr<MoveBasePlanner> Ptr;
@@ -45,9 +58,12 @@ public:
 
   void loop();
 
+  void requestToRun(Task *task);
+
 private:
 
-  std::vector<TaskInterface::Ptr> tasks_;
+  std::vector<Task::Ptr> tasks_;
+  RunningTask running_task_;
 
 };
 

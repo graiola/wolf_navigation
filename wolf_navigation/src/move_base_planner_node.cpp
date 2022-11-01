@@ -17,11 +17,6 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-/*
- * @brief follow_waypoints_node.cpp
- * A simple interface to send a sequence of waypoints to move_base
- */
-
 #include <thread>
 #include "wolf_navigation/move_base_planner.h"
 
@@ -33,7 +28,9 @@ int main(int argc, char** argv)
 
   ros::NodeHandle n(ns); // load the relative namespace
 
+  wolf_navigation::MoveBasePlanner move_base_planner;
 
+  move_base_planner.loop();
 
   return 0;
 }

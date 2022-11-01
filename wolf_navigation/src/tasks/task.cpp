@@ -1,4 +1,4 @@
-#include "wolf_navigation/task.h"
+#include "wolf_navigation/tasks/task.h"
 #include "wolf_navigation/move_base_planner.h"
 
 namespace wolf_navigation
@@ -7,9 +7,10 @@ namespace wolf_navigation
 Task::Task(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string &task_name)
 {
   priority_ = priority;
-  state_ = trigger_ = IDLE;
+  state_ = prev_state_ = trigger_ = IDLE;
   move_base_planner_ = move_base_planner;
   task_name_ = task_name;
+  entry_executed_ = false;
 
   // create interface
   #ifdef RT_GUI
@@ -47,6 +48,13 @@ void Task::update(double dt)
   switch (state_)
   {
   case IDLE:
+
+    if(!entry_executed_)
+    {
+      entryIdle();
+      entry_executed_ = true;
+    }
+
     onIdle();
 
     if(trigger_ == RUNNING)
@@ -55,6 +63,12 @@ void Task::update(double dt)
     break;
 
   case RUNNING:
+
+    if(!entry_executed_)
+    {
+      entryRunning();
+      entry_executed_ = true;
+    }
 
     onRunning();
     if(trigger_ == PAUSED)
@@ -67,6 +81,13 @@ void Task::update(double dt)
     break;
 
   case PAUSED:
+
+    if(!entry_executed_)
+    {
+      entryPaused();
+      entry_executed_ = true;
+    }
+
     onPaused();
 
     if(trigger_ == IDLE)
@@ -77,6 +98,13 @@ void Task::update(double dt)
     break;
 
   case FINISHED:
+
+    if(!entry_executed_)
+    {
+      entryFinished();
+      entry_executed_ = true;
+    }
+
     onFinished();
 
     if(trigger_ == IDLE)
@@ -84,6 +112,11 @@ void Task::update(double dt)
 
     break;
   };
+
+  if(prev_state_ != state_) // state changed
+    entry_executed_ = false;
+
+  prev_state_ = state_;
 }
 
 void Task::changeState(state_t state)
@@ -109,6 +142,16 @@ unsigned int Task::getPriority() const
 const std::string &Task::getTaskName()
 {
   return task_name_;
+}
+
+const move_base_msgs::MoveBaseGoal &Task::getGoal()
+{
+  return goal_;
+}
+
+const double &Task::getPauseTime()
+{
+  return pause_time_;
 }
 
 void Task::requestToRun()

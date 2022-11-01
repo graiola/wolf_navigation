@@ -21,7 +21,9 @@
 #ifndef WOLF_NAVIGATION_TASK_WAYPOINTS
 #define WOLF_NAVIGATION_TASK_WAYPOINTS
 
-#include <wolf_navigation/task.h>
+#include <wolf_navigation/tasks/task.h>
+
+#include "wolf_navigation/tasks/waypoints/waypoints.h"
 
 namespace wolf_navigation {
 
@@ -37,12 +39,21 @@ public:
 
 protected:
 
+  //virtual bool makeGoal(const geometry_msgs::Pose& robot_pose, move_base_msgs::MoveBaseGoal& goal, double& goal_distance) override;
+
   virtual void onIdle() override;
   virtual void onPaused() override;
   virtual void onRunning() override;
   virtual void onFinished() override;
 
+  virtual void entryIdle() override;
+  virtual void entryPaused() override;
+  virtual void entryRunning() override;
+  virtual void entryFinished() override;
+
 private:
+
+  Waypoints::Ptr waypoints_;
 
   bool patrol_mode_;
 

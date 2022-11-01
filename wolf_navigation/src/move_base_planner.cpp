@@ -1,9 +1,41 @@
 #include "wolf_navigation/move_base_planner.h"
-#include "wolf_navigation/task_waypoints.h"
+#include "wolf_navigation/tasks/waypoints/task_waypoints.h"
+
+#define TOL 0.01
 
 bool compare_priorities (const wolf_navigation::Task* first, const wolf_navigation::Task* second)
 {
   return ( first->getPriority() >= second->getPriority() );
+}
+
+inline static double dist(const geometry_msgs::Point& one,
+                          const geometry_msgs::Point& two)
+{
+  double dx = one.x - two.x;
+  double dy = one.y - two.y;
+  double dist = sqrt(dx * dx + dy * dy);
+  return dist;
+}
+
+inline static double dist(const move_base_msgs::MoveBaseGoal& one,
+                          const move_base_msgs::MoveBaseGoal& two)
+{
+  return dist(one.target_pose.pose.position,two.target_pose.pose.position);
+}
+
+inline static bool operator==(const geometry_msgs::Point& one,
+                              const geometry_msgs::Point& two)
+{
+  double dx = one.x - two.x;
+  double dy = one.y - two.y;
+  double dist = sqrt(dx * dx + dy * dy);
+  return dist < TOL;
+}
+
+inline static bool operator==(const move_base_msgs::MoveBaseGoal& one,
+                              const move_base_msgs::MoveBaseGoal& two)
+{
+  return (one.target_pose.pose.position == two.target_pose.pose.position);
 }
 
 namespace wolf_navigation
@@ -25,6 +57,9 @@ MoveBasePlanner::MoveBasePlanner()
   //
   //Task::Ptr task_waypoints3 = std::make_shared<TaskWaypoints>(3,this,"waypoints3");
   //tasks_.push_back(task_waypoints3);
+
+
+ move_base_.reset(new MoveBaseClient("move_base", true));
 }
 
 MoveBasePlanner::~MoveBasePlanner()
@@ -35,13 +70,14 @@ MoveBasePlanner::~MoveBasePlanner()
 void MoveBasePlanner::loop()
 {
 
-  double freq = 250; // FIXME Export
+  double freq = 10; // FIXME Export
   double dt = 1.0/freq;
   ros::Rate rate(freq);
 
   while(ros::ok())
   {
-    // Check if there is a running task, otherwise clean the running_task_
+
+    // check if there is a running task, otherwise clean the running_task_
     bool is_any_running = false;
     if(running_task_.get()!=nullptr)
     {
@@ -54,12 +90,24 @@ void MoveBasePlanner::loop()
         running_task_.set(nullptr);
     }
 
-    // Update all tasks
+
+    // update all tasks
     for(unsigned int i=0; i<tasks_.size(); i++)
       tasks_[i]->update(dt);
 
-    // Get goal and timer of the running task and send it
-    // TODO
+    if(running_task_.get()!=nullptr)
+    {
+      move_base_msgs::MoveBaseGoal goal = running_task_.get()->getGoal();
+
+      // auto robot_pose = costmap_client_.getRobotPose();
+
+      // check if we are pursuing the same goal
+      bool same_goal = prev_goal_ == goal;
+      prev_goal_ = goal;
+
+      if(!same_goal)
+        move_base_->sendGoal(goal);
+    }
 
 
 #ifdef RT_GUI
@@ -95,6 +143,11 @@ void MoveBasePlanner::requestToRun(Task* task)
     running_task_.set(task);
     running_task_.get()->changeState(Task::RUNNING);
   }
+}
+
+actionlib::SimpleClientGoalState MoveBasePlanner::getState()
+{
+  return move_base_->getState();
 }
 
 

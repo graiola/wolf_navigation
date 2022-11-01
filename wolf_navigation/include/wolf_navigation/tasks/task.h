@@ -21,10 +21,14 @@
 #ifndef WOLF_NAVIGATION_TASK
 #define WOLF_NAVIGATION_TASK
 
+// STD
 #include <mutex>
 #include <memory>
 #include <string>
 #include <vector>
+
+// ROS
+#include <move_base_msgs/MoveBaseGoal.h>
 
 #ifdef RT_GUI
 #include <rt_gui/rt_gui_client.h>
@@ -62,10 +66,21 @@ public:
 
   const std::string& getTaskName();
 
+  const move_base_msgs::MoveBaseGoal& getGoal();
+
+  const double& getPauseTime();
+
+  //virtual bool makeGoal(const geometry_msgs::Pose& robot_pose, move_base_msgs::MoveBaseGoal& goal, double& goal_distance) = 0;
+
   virtual void onIdle() = 0;
   virtual void onPaused() = 0;
   virtual void onRunning() = 0;
   virtual void onFinished() = 0;
+
+  virtual void entryIdle() = 0;
+  virtual void entryPaused() = 0;
+  virtual void entryRunning() = 0;
+  virtual void entryFinished() = 0;
 
 protected:
 
@@ -77,7 +92,15 @@ protected:
   std::string task_name_;
   state_t trigger_;
   state_t state_;
+  state_t prev_state_;
   MoveBasePlanner* move_base_planner_;
+
+  move_base_msgs::MoveBaseGoal goal_;
+  double pause_time_;
+
+private:
+
+  bool entry_executed_;
 
 };
 

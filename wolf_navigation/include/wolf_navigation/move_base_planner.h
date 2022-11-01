@@ -21,13 +21,22 @@
 #ifndef WOLF_NAVIGATION_MOVE_BASE_PLANNER
 #define WOLF_NAVIGATION_MOVE_BASE_PLANNER
 
-#include <ros/ros.h>
-#include <wolf_navigation/task.h>
 
+#include <wolf_navigation/tasks/task.h>
+
+// STD
 #include <mutex>
 #include <memory>
 #include <string>
 #include <vector>
+
+// ROS
+#include <ros/ros.h>
+#include <move_base_msgs/MoveBaseAction.h>
+#include <actionlib/client/simple_action_client.h>
+#include <move_base/move_base.h>
+
+typedef actionlib::SimpleActionClient<move_base_msgs::MoveBaseAction> MoveBaseClient;
 
 namespace wolf_navigation {
 
@@ -58,10 +67,16 @@ public:
 
   void requestToRun(Task *task);
 
+  actionlib::SimpleClientGoalState getState();
+
 private:
 
   std::vector<Task::Ptr> tasks_;
   RunningTask running_task_;
+  std::shared_ptr<MoveBaseClient> move_base_;
+  move_base_msgs::MoveBaseGoal prev_goal_;
+  double prev_distance_;
+  //Costmap2DClient costmap_client_;
 
 };
 

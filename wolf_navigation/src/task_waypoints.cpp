@@ -7,8 +7,11 @@ namespace wolf_navigation
 
 TaskWaypoints::TaskWaypoints(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name)
   :Task(priority,move_base_planner,task_name)
+  ,patrol_mode_(false)
 {
-
+  #ifdef RT_GUI
+  rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),&patrol_mode_);
+  #endif
 }
 
 TaskWaypoints::~TaskWaypoints()

@@ -49,8 +49,6 @@ public:
       std::mutex mtx_;
   };
 
-  const std::string CLASS_NAME = "MoveBasePlanner";
-
   typedef std::shared_ptr<MoveBasePlanner> Ptr;
 
   MoveBasePlanner();

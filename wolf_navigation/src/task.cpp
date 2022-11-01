@@ -61,6 +61,8 @@ void Task::update(double dt)
       state_ = PAUSED;
     else if(trigger_ == FINISHED)
       state_ = FINISHED;
+    else if(trigger_ == IDLE)
+      state_ = IDLE;
 
     break;
 

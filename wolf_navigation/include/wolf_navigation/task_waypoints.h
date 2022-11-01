@@ -42,6 +42,10 @@ protected:
   virtual void onRunning() override;
   virtual void onFinished() override;
 
+private:
+
+  bool patrol_mode_;
+
 };
 
 } // namespace

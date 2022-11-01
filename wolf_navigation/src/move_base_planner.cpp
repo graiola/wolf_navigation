@@ -17,11 +17,14 @@ MoveBasePlanner::MoveBasePlanner()
   #endif
 
   // Create the tasks
-  Task::Ptr task_waypoints2 = std::make_shared<TaskWaypoints>(2,this,"waypoints2");
-  tasks_.push_back(task_waypoints2);
+  Task::Ptr task_waypoints = std::make_shared<TaskWaypoints>(0,this,"waypoints");
+  tasks_.push_back(task_waypoints);
 
-  Task::Ptr task_waypoints1 = std::make_shared<TaskWaypoints>(1,this,"waypoints1");
-  tasks_.push_back(task_waypoints1);
+  //Task::Ptr task_waypoints1 = std::make_shared<TaskWaypoints>(1,this,"waypoints1");
+  //tasks_.push_back(task_waypoints1);
+  //
+  //Task::Ptr task_waypoints3 = std::make_shared<TaskWaypoints>(3,this,"waypoints3");
+  //tasks_.push_back(task_waypoints3);
 }
 
 MoveBasePlanner::~MoveBasePlanner()

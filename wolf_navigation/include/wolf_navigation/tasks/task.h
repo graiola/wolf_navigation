@@ -97,6 +97,7 @@ protected:
 
   move_base_msgs::MoveBaseGoal goal_;
   double pause_time_;
+  std::string status_;
 
 private:
 

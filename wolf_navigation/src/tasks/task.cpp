@@ -4,10 +4,37 @@
 namespace wolf_navigation
 {
 
+std::string enumToString(const Task::state_t& state)
+{
+  std::string ret = "Idle";
+  switch (state)
+  {
+
+  case Task::state_t::IDLE:
+    ret = "Idle";
+    break;
+
+  case Task::state_t::RUNNING:
+    ret = "Running";
+    break;
+
+  case Task::state_t::PAUSED:
+    ret = "Paused";
+    break;
+
+  case Task::state_t::FINISHED:
+    ret = "Finished";
+    break;
+  };
+
+  return ret;
+}
+
 Task::Task(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string &task_name)
 {
   priority_ = priority;
   state_ = prev_state_ = trigger_ = IDLE;
+  status_ = enumToString(state_);
   move_base_planner_ = move_base_planner;
   task_name_ = task_name;
   entry_executed_ = false;
@@ -16,9 +43,10 @@ Task::Task(unsigned int priority, MoveBasePlanner* move_base_planner, const std:
   #ifdef RT_GUI
   if(rt_gui::RtGuiClient::getIstance().isInitialized())
   {
-    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Start"), boost::bind(&Task::start,this)  );
-    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Pause"), boost::bind(&Task::pause,this)  );
-    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Stop"),  boost::bind(&Task::stop ,this)  );
+    rt_gui::RtGuiClient::getIstance().addLabel(std::string(getTaskName()),std::string("Status"),    &status_  );
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Start"),   boost::bind(&Task::start,this)  );
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Pause"),   boost::bind(&Task::pause,this)  );
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Stop"),    boost::bind(&Task::stop ,this)  );
   }
   #endif
 }
@@ -43,7 +71,7 @@ void Task::stop()
   setTrigger(Task::IDLE);
 }
 
-void Task::update(double dt)
+void Task::update(double /*dt*/)
 {
   switch (state_)
   {
@@ -117,6 +145,8 @@ void Task::update(double dt)
     entry_executed_ = false;
 
   prev_state_ = state_;
+
+  status_ = enumToString(state_);
 }
 
 void Task::changeState(state_t state)

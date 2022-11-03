@@ -87,28 +87,32 @@ void MoveBasePlanner::loop()
           is_any_running = true;
       }
       if(!is_any_running)
+      {
         running_task_.set(nullptr);
+        move_base_->cancelAllGoals();
+      }
     }
-
 
     // update all tasks
     for(unsigned int i=0; i<tasks_.size(); i++)
       tasks_[i]->update(dt);
 
+    move_base_msgs::MoveBaseGoal goal = move_base_msgs::MoveBaseGoal();
+
     if(running_task_.get()!=nullptr)
     {
-      move_base_msgs::MoveBaseGoal goal = running_task_.get()->getGoal();
+      goal = running_task_.get()->getGoal();
 
       // auto robot_pose = costmap_client_.getRobotPose();
 
       // check if we are pursuing the same goal
       bool same_goal = prev_goal_ == goal;
-      prev_goal_ = goal;
 
       if(!same_goal)
         move_base_->sendGoal(goal);
     }
 
+    prev_goal_ = goal;
 
 #ifdef RT_GUI
     rt_gui::RtGuiClient::getIstance().sync();
@@ -121,9 +125,23 @@ void MoveBasePlanner::loop()
 
 }
 
+void MoveBasePlanner::cancelGoal()
+{
+  move_base_->cancelGoal();
+}
+
+void MoveBasePlanner::cancelAllGoals()
+{
+  move_base_->cancelAllGoals();
+}
+
+void MoveBasePlanner::stopTrackingGoal()
+{
+  move_base_->stopTrackingGoal();
+}
+
 void MoveBasePlanner::requestToRun(Task* task)
 {
-
   if(running_task_.get()!=nullptr)
   {
     if(compare_priorities(task,running_task_.get()))

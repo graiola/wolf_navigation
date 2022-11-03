@@ -72,24 +72,26 @@ void TaskWaypoints::onFinished()
 void TaskWaypoints::entryIdle()
 {
   ROS_INFO("reset all waypoints");
+  move_base_planner_->cancelGoal();
   waypoints_->removeAllWaypoints();
   //std::cout << task_name_ << " entryIdle" << std::endl;
 }
 
 void TaskWaypoints::entryPaused()
 {
-  //std::cout << task_name_ << " entryPaused" << std::endl;
+  ROS_INFO("stop tracking the current waypoint");
+  move_base_planner_->cancelGoal();
 }
 
 void TaskWaypoints::entryRunning()
 {
-  ROS_INFO("start following waypoints");
+  ROS_INFO("start tracking waypoints");
   //std::cout << task_name_ << " entryRunning" << std::endl;
 }
 
 void TaskWaypoints::entryFinished()
 {
-  ROS_INFO("finished following waypoints");
+  ROS_INFO("finished tracking waypoints");
   //std::cout << task_name_ << " entryFinished" << std::endl;
 }
 

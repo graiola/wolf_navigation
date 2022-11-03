@@ -67,7 +67,13 @@ public:
 
   void requestToRun(Task *task);
 
+  void stopTrackingGoal();
+
   actionlib::SimpleClientGoalState getState();
+
+  void cancelGoal();
+
+  void cancelAllGoals();
 
 private:
 

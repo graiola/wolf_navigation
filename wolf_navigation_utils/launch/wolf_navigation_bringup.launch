@@ -81,6 +81,4 @@
     <!-- Run waypoints node -->
     <node pkg="wolf_navigation" type="move_base_planner_node" respawn="false" name="move_base_planner_node" output="screen"/>
 
-
-
 </launch>

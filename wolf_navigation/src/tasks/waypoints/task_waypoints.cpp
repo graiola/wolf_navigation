@@ -44,16 +44,13 @@ void TaskWaypoints::onRunning()
       goal_ = waypoints_->getCurrentWaypointGoal();
       pause_time_ = waypoints_->getCurrentWaypointPauseTime();
 
-      if (move_base_planner_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED)
+      if (goal_reached_.update(move_base_planner_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED))
       {
         if(patrol_mode_)
           waypoints_->moveToNextWaypoint();
         else
           waypoints_->removeWaypoint(id);
         ROS_INFO("reached waypoint %i",id);
-
-        goal_ = waypoints_->getCurrentWaypointGoal();
-        pause_time_ = waypoints_->getCurrentWaypointPauseTime();
       }
       else if (move_base_planner_->getState() == actionlib::SimpleClientGoalState::ABORTED)
       {

@@ -42,6 +42,7 @@ namespace wolf_navigation
 {
 
 MoveBasePlanner::MoveBasePlanner()
+  :timer_(0.0)
 {
 
   #ifdef RT_GUI
@@ -89,7 +90,7 @@ void MoveBasePlanner::loop()
       if(!is_any_running)
       {
         running_task_.set(nullptr);
-        move_base_->cancelAllGoals();
+        reset();
       }
     }
 
@@ -98,21 +99,30 @@ void MoveBasePlanner::loop()
       tasks_[i]->update(dt);
 
     move_base_msgs::MoveBaseGoal goal = move_base_msgs::MoveBaseGoal();
+    double pause_time = 0.0;
+    bool same_goal = false;
 
     if(running_task_.get()!=nullptr)
     {
       goal = running_task_.get()->getGoal();
+      pause_time = running_task_.get()->getPauseTime();
 
       // auto robot_pose = costmap_client_.getRobotPose();
 
       // check if we are pursuing the same goal
-      bool same_goal = prev_goal_ == goal;
+      same_goal = prev_goal_ == goal;
 
-      if(!same_goal)
+      if(!same_goal && timer_ <= 0.0)
+      {
         move_base_->sendGoal(goal);
+        timer_ = pause_time;
+        prev_goal_ = goal;
+      }
+      else if(move_base_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED)
+      {
+        timer_= timer_ - dt;
+      }
     }
-
-    prev_goal_ = goal;
 
 #ifdef RT_GUI
     rt_gui::RtGuiClient::getIstance().sync();
@@ -151,9 +161,8 @@ void MoveBasePlanner::requestToRun(Task* task)
       // new task becomes running
       task->changeState(Task::RUNNING);
       running_task_.set(task);
-
       // clean current goals and timers
-      // TODO
+      reset();
     }
   }
   else // no running task
@@ -161,6 +170,13 @@ void MoveBasePlanner::requestToRun(Task* task)
     running_task_.set(task);
     running_task_.get()->changeState(Task::RUNNING);
   }
+}
+
+void MoveBasePlanner::reset()
+{
+  move_base_->cancelAllGoals();
+  timer_ = 0.0;
+  prev_goal_ = move_base_msgs::MoveBaseGoal();
 }
 
 actionlib::SimpleClientGoalState MoveBasePlanner::getState()

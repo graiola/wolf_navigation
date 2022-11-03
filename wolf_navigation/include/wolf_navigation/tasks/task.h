@@ -38,6 +38,24 @@ namespace wolf_navigation {
 
 class MoveBasePlanner;
 
+class Trigger
+{
+public:
+
+    Trigger()
+    {
+        old_value = false;
+    }
+    bool update(const bool& value)
+    {
+        bool res = (value && old_value != value ? true : false);
+        old_value = value;
+        return res;
+    }
+private:
+    bool old_value;
+};
+
 class Task
 {
 
@@ -98,6 +116,8 @@ protected:
   move_base_msgs::MoveBaseGoal goal_;
   double pause_time_;
   std::string status_;
+
+  Trigger goal_reached_;
 
 private:
 

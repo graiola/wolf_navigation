@@ -75,6 +75,12 @@ public:
 
   void cancelAllGoals();
 
+  bool isGoalReached();
+
+protected:
+
+  void reset();
+
 private:
 
   std::vector<Task::Ptr> tasks_;
@@ -83,6 +89,8 @@ private:
   move_base_msgs::MoveBaseGoal prev_goal_;
   double prev_distance_;
   //Costmap2DClient costmap_client_;
+
+  double timer_;
 
 };
 

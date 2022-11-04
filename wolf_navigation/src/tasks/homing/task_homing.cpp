@@ -55,7 +55,7 @@ void TaskHoming::onRunning()
   else
   {
     ROS_WARN("home navpoint has not been defined!");
-    setTrigger(Task::PAUSED);
+    setTrigger(Task::IDLE);
   }
 }
 
@@ -86,7 +86,7 @@ void TaskHoming::batteryLevelCallback(const sensor_msgs::BatteryState::ConstPtr 
   battery_level_ = static_cast<double>(msg->percentage); // between 0 and 1
   battery_level_visual_ = std::to_string(100.0 * battery_level_) + "%";
   if(battery_level_ <= battery_level_trigger_ && state_ != Task::RUNNING)
-    requestToRun();
+    setTrigger(Task::RUNNING);
 }
 
 void TaskHoming::addHomeCallback(const geometry_msgs::PoseStamped &home)

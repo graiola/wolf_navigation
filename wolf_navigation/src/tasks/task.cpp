@@ -137,6 +137,8 @@ void Task::update(double /*dt*/)
 
     if(trigger_ == IDLE)
       state_ = IDLE;
+    else if(trigger_ == RUNNING)
+      requestToRun();
 
     break;
   };

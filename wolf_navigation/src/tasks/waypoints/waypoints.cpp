@@ -22,13 +22,13 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal)
   ROS_INFO("add waypoint %i -> [x: %f, y: %f, z: %f, r: %f, p: %f, y: %f]",
            id,goal.target_pose.pose.position.x,goal.target_pose.pose.position.y,goal.target_pose.pose.position.z,roll,pitch,yaw);
 
-  list_.push_back(std::make_shared<Waypoint>(id,goal,interactive_marker_server_));
+  list_.push_back(std::make_shared<Navpoint>(id,goal,interactive_marker_server_));
 
   // Visualize waypoint
   interactive_marker_server_->insert(list_.back()->getInteractiveMarker());
   list_.back()->createDeleteMenuEntry(boost::bind(&Waypoints::removeWaypoint,this,list_.back()->getId()));
   list_.back()->createTimerMenuEntry();
-  interactive_marker_server_->setCallback(list_.back()->getName(),boost::bind(&Waypoint::updateGoal,list_.back(),_1));
+  interactive_marker_server_->setCallback(list_.back()->getName(),boost::bind(&Navpoint::updateGoal,list_.back(),_1));
 
   interactive_marker_server_->applyChanges();
 }
@@ -174,7 +174,7 @@ unsigned int Waypoints::getNumberOfWaypoints()
   return static_cast<unsigned int>(list_.size());
 }
 
-Waypoint* Waypoints::getWaypoint(const int &idx) const
+Navpoint* Waypoints::getWaypoint(const int &idx) const
 {
   if(list_[idx])
     return list_[idx].get();

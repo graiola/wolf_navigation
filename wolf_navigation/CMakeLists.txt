@@ -5,6 +5,7 @@ project(wolf_navigation)
 find_package(catkin REQUIRED COMPONENTS
   roscpp
   interactive_markers
+  sensor_msgs
 )
 
 find_package(rt_gui QUIET)
@@ -41,17 +42,24 @@ include_directories(
 
 add_library(wolf_navigation_waypoints
   src/tasks/task.cpp
-  src/tasks/waypoints/waypoint.cpp
+  src/tasks/navpoint.cpp
   src/tasks/waypoints/waypoints.cpp
   src/tasks/waypoints/task_waypoints.cpp
 )
 target_link_libraries(wolf_navigation_waypoints ${catkin_LIBRARIES} ${rt_gui_LIBRARIES})
 
+add_library(wolf_navigation_homing
+  src/tasks/task.cpp
+  src/tasks/navpoint.cpp
+  src/tasks/homing/task_homing.cpp
+)
+target_link_libraries(wolf_navigation_homing ${catkin_LIBRARIES} ${rt_gui_LIBRARIES})
+
 add_executable(move_base_planner_node
   src/move_base_planner.cpp
   src/move_base_planner_node.cpp
 )
-target_link_libraries(move_base_planner_node wolf_navigation_waypoints ${catkin_LIBRARIES})
+target_link_libraries(move_base_planner_node wolf_navigation_waypoints wolf_navigation_homing ${catkin_LIBRARIES})
 
 
 #############
@@ -59,7 +67,7 @@ target_link_libraries(move_base_planner_node wolf_navigation_waypoints ${catkin_
 #############
 
 # install nodes
-install(TARGETS wolf_navigation_waypoints move_base_planner_node
+install(TARGETS wolf_navigation_waypoints wolf_navigation_homing move_base_planner_node
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

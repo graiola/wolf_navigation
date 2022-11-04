@@ -1,8 +1,9 @@
-#ifndef WOLF_NAVIGATION_WAYPOINT_H
-#define WOLF_NAVIGATION_WAYPOINT_H
+#ifndef WOLF_NAVIGATION_NAVPOINT_H
+#define WOLF_NAVIGATION_NAVPOINT_H
 
 #include <ros/ros.h>
 #include <ros/time.h>
+#include <std_msgs/ColorRGBA.h>
 #include <visualization_msgs/Marker.h>
 #include <geometry_msgs/PointStamped.h>
 #include <geometry_msgs/PoseStamped.h>
@@ -16,14 +17,15 @@
 #include <string>
 #include <memory>
 
-class Waypoint
+class Navpoint
 {
 
 public:
 
-  typedef std::shared_ptr<Waypoint> Ptr;
+  typedef std::shared_ptr<Navpoint> Ptr;
 
-  Waypoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal, std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server);
+  Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal, std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server,
+           const std::string& name = "navpoint", const double& color_r = 0.0, const double& color_g = 0.0, const double& color_b = 1.0);
 
   visualization_msgs::InteractiveMarker getInteractiveMarker();
 
@@ -45,9 +47,9 @@ private:
 
   void setPauseTime(const double& time);
 
-  void createInteractiveMarker(const visualization_msgs::Marker& marker);
+  void createInteractiveMarker(const visualization_msgs::Marker& marker, const std_msgs::ColorRGBA &color);
 
-  void createMarker(const unsigned int& id, const move_base_msgs::MoveBaseGoal& waypoint);
+  void createMarker(const unsigned int& id, const move_base_msgs::MoveBaseGoal& navpoint, const std_msgs::ColorRGBA &color);
 
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
 

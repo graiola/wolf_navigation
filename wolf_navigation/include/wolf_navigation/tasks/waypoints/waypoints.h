@@ -13,7 +13,7 @@
 #include <deque>
 #include <mutex>
 
-#include "wolf_navigation/tasks/waypoints/waypoint.h"
+#include "wolf_navigation/tasks/navpoint.h"
 
 class Waypoints
 {
@@ -52,10 +52,10 @@ public:
 
 private:
 
-  Waypoint *getWaypoint(const int& idx) const;
+  Navpoint *getWaypoint(const int& idx) const;
 
   ros::NodeHandle nh_;
-  std::deque<Waypoint::Ptr> list_;
+  std::deque<Navpoint::Ptr> list_;
   std::mutex mtx_;
 
   //std::shared_ptr<MoveBaseClient> move_base_;

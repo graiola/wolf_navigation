@@ -1,5 +1,6 @@
 #include "wolf_navigation/move_base_planner.h"
 #include "wolf_navigation/tasks/waypoints/task_waypoints.h"
+#include "wolf_navigation/tasks/homing/task_homing.h"
 
 #define TOL 0.01
 
@@ -49,16 +50,18 @@ MoveBasePlanner::MoveBasePlanner()
   rt_gui::RtGuiClient::getIstance().init("wolf_panel","move_base_planner");
   #endif
 
-  // Create the tasks
+  // Create the tasks (FIXME plugin and or factory)
   Task::Ptr task_waypoints = std::make_shared<TaskWaypoints>(0,this,"waypoints");
   tasks_.push_back(task_waypoints);
+
+  Task::Ptr task_homing = std::make_shared<TaskHoming>(10,this,"homing");
+  tasks_.push_back(task_homing);
 
   //Task::Ptr task_waypoints1 = std::make_shared<TaskWaypoints>(1,this,"waypoints1");
   //tasks_.push_back(task_waypoints1);
   //
   //Task::Ptr task_waypoints3 = std::make_shared<TaskWaypoints>(3,this,"waypoints3");
   //tasks_.push_back(task_waypoints3);
-
 
  move_base_.reset(new MoveBaseClient("move_base", true));
 }
@@ -133,21 +136,6 @@ void MoveBasePlanner::loop()
     rate.sleep();
   }
 
-}
-
-void MoveBasePlanner::cancelGoal()
-{
-  move_base_->cancelGoal();
-}
-
-void MoveBasePlanner::cancelAllGoals()
-{
-  move_base_->cancelAllGoals();
-}
-
-void MoveBasePlanner::stopTrackingGoal()
-{
-  move_base_->stopTrackingGoal();
 }
 
 void MoveBasePlanner::requestToRun(Task* task)

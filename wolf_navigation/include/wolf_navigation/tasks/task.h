@@ -117,8 +117,6 @@ protected:
   double pause_time_;
   std::string status_;
 
-  Trigger goal_reached_;
-
 private:
 
   bool entry_executed_;

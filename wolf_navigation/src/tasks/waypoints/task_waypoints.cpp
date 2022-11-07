@@ -44,7 +44,7 @@ void TaskWaypoints::onRunning()
       goal_ = waypoints_->getCurrentWaypointGoal();
       pause_time_ = waypoints_->getCurrentWaypointPauseTime();
 
-      if (goal_reached_.update(move_base_planner_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED))
+      if (move_base_planner_->isGoalReached())
       {
         if(patrol_mode_)
           waypoints_->moveToNextWaypoint();
@@ -52,7 +52,7 @@ void TaskWaypoints::onRunning()
           waypoints_->removeWaypoint(id);
         ROS_INFO("reached waypoint %i",id);
       }
-      else if (move_base_planner_->getState() == actionlib::SimpleClientGoalState::ABORTED)
+      else if (move_base_planner_->isGoalAborted())
       {
         ROS_WARN("can not reach waypoint %i, aborted",id);
         setTrigger(Task::PAUSED);

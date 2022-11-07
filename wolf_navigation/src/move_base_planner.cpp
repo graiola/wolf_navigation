@@ -44,6 +44,8 @@ namespace wolf_navigation
 
 MoveBasePlanner::MoveBasePlanner()
   :timer_(0.0)
+  ,goal_reached_(false)
+  ,goal_aborted_(false)
 {
 
   #ifdef RT_GUI
@@ -125,6 +127,10 @@ void MoveBasePlanner::loop()
       {
         timer_= timer_ - dt;
       }
+
+      // Update the triggers
+      goal_reached_ = goal_reached_trigger_.update(move_base_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED);
+      goal_aborted_ = goal_aborted_trigger_.update(move_base_->getState() == actionlib::SimpleClientGoalState::ABORTED);
     }
 
 #ifdef RT_GUI
@@ -170,6 +176,16 @@ void MoveBasePlanner::reset()
 actionlib::SimpleClientGoalState MoveBasePlanner::getState()
 {
   return move_base_->getState();
+}
+
+bool MoveBasePlanner::isGoalReached()
+{
+  return goal_reached_;
+}
+
+bool MoveBasePlanner::isGoalAborted()
+{
+  return goal_aborted_;
 }
 
 

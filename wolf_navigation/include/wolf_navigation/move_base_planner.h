@@ -69,6 +69,10 @@ public:
 
   actionlib::SimpleClientGoalState getState();
 
+  bool isGoalReached();
+
+  bool isGoalAborted();
+
 protected:
 
   void reset();
@@ -83,6 +87,12 @@ private:
   //Costmap2DClient costmap_client_;
 
   double timer_;
+
+  Trigger goal_reached_trigger_;
+  bool goal_reached_;
+
+  Trigger goal_aborted_trigger_;
+  bool goal_aborted_;
 
 };
 

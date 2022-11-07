@@ -8,10 +8,10 @@ namespace wolf_navigation
 
 TaskHoming::TaskHoming(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name)
   :Task(priority,move_base_planner,task_name)
-  ,battery_control_(true)
   ,battery_level_visual_("100%")
+  ,battery_level_trigger_(10.0) // FIXME export
   ,battery_level_(1.0)
-  ,battery_level_trigger_(0.1) // FIXME export
+  ,battery_control_(true)
 {
   #ifdef RT_GUI
   rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Battery control"),&battery_control_);
@@ -46,7 +46,7 @@ void TaskHoming::onRunning()
     goal_ = home_->getGoal();
     pause_time_ = home_->getPauseTime();
 
-    if (goal_reached_.update(move_base_planner_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED))
+    if (move_base_planner_->isGoalReached())
       setTrigger(Task::FINISHED);
   }
   else
@@ -81,7 +81,7 @@ void TaskHoming::entryFinished()
 void TaskHoming::batteryLevelCallback(const sensor_msgs::BatteryState::ConstPtr &msg)
 {
   // http://docs.ros.org/en/noetic/api/sensor_msgs/html/msg/BatteryState.html
-  battery_level_ = static_cast<double>(msg->percentage); // between 0 and 1
+  battery_level_ = static_cast<double>(msg->percentage); // we assume it is between 0 and 100
   battery_level_visual_ = std::to_string(100.0 * battery_level_) + "%";
   if(battery_level_ <= battery_level_trigger_ && state_ != Task::RUNNING)
     setTrigger(Task::RUNNING);

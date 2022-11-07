@@ -47,10 +47,7 @@ void TaskHoming::onRunning()
     pause_time_ = home_->getPauseTime();
 
     if (goal_reached_.update(move_base_planner_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED))
-    {
-      ROS_INFO("reached home navpoint");
       setTrigger(Task::FINISHED);
-    }
   }
   else
   {
@@ -78,6 +75,7 @@ void TaskHoming::entryRunning()
 
 void TaskHoming::entryFinished()
 {
+  ROS_INFO("reached home navpoint");
 }
 
 void TaskHoming::batteryLevelCallback(const sensor_msgs::BatteryState::ConstPtr &msg)

@@ -63,7 +63,7 @@ public:
 
   friend MoveBasePlanner;
 
-  enum state_t {IDLE=0,RUNNING,PAUSED,FINISHED};
+  enum state_t {NONE=0,IDLE,RUNNING,PAUSED,FINISHED};
 
   typedef std::shared_ptr<Task> Ptr;
 

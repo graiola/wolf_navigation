@@ -148,6 +148,9 @@ void Task::update(double /*dt*/)
 
   prev_state_ = state_;
 
+  // cleanup the trigger
+  trigger_ = NONE;
+
   status_ = enumToString(state_);
 }
 

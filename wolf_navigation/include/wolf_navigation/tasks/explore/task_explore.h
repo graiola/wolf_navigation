@@ -65,12 +65,13 @@ private:
 
   void visualizeGoals();
 
+  void saveExploredMap(std::string mapname);
+
   ros::NodeHandle private_nh_;
   ros::NodeHandle relative_nh_;
   tf::TransformListener tf_listener_;
 
   ros::Publisher marker_array_publisher_;
-  ros::Publisher goals_pub_;
 
   frontier_exploration::FrontierSearch search_;
 
@@ -80,12 +81,12 @@ private:
   std_msgs::ColorRGBA red_;
   std_msgs::ColorRGBA green_;
 
-  std::vector<move_base_msgs::MoveBaseGoal> goals_;
   std::vector<move_base_msgs::MoveBaseGoal> goals_blacklist_;
 
   double prev_distance_;
   ros::Time last_progress_;
   ros::Duration progress_timeout_;
+  std::string map_name_;
 
   Costmap2DClient costmap_client_;
 

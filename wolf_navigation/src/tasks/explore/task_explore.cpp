@@ -1,7 +1,9 @@
 #include "wolf_navigation/tasks/explore/task_explore.h"
 #include "wolf_navigation/move_base_planner.h"
 
-#include <iostream>
+#include <wolf_navigation_utils/map_saver.h>
+
+using namespace wolf_navigation_utils;
 
 namespace wolf_navigation
 {
@@ -10,9 +12,10 @@ TaskExplore::TaskExplore(unsigned int priority, MoveBasePlanner* move_base_plann
   :Task(priority,move_base_planner,task_name)
   ,private_nh_("~")
   ,tf_listener_(ros::Duration(10.0))
-  ,prev_distance_(0)
-  ,costmap_client_(private_nh_, relative_nh_, &tf_listener_)
   ,last_markers_count_(0)
+  ,prev_distance_(0.0)
+  ,map_name_("map")
+  ,costmap_client_(private_nh_, relative_nh_, &tf_listener_)
 {
 
   // Colors definition
@@ -36,6 +39,7 @@ TaskExplore::TaskExplore(unsigned int priority, MoveBasePlanner* move_base_plann
   private_nh_.param("gain_scale", gain_scale_, 1.0);
   private_nh_.param("min_frontier_size", min_frontier_size, 0.5);
   private_nh_.param("visualize", visualize_, false);
+  private_nh_.param("save_map_to", map_name_);
 
   search_ = frontier_exploration::FrontierSearch(costmap_client_.getCostmap(),
                                                  potential_scale_, gain_scale_,
@@ -43,11 +47,9 @@ TaskExplore::TaskExplore(unsigned int priority, MoveBasePlanner* move_base_plann
 
   marker_array_publisher_ = private_nh_.advertise<visualization_msgs::MarkerArray>("frontiers", 10);
 
-  goals_pub_ = private_nh_.advertise<visualization_msgs::Marker>("goals", 10);
 
   #ifdef RT_GUI
-  //rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Battery control"),&battery_control_);
-  //rt_gui::RtGuiClient::getIstance().addLabel(getTaskName(),std::string("Battery level"),&battery_level_visual_);
+  rt_gui::RtGuiClient::getIstance().addText(getTaskName(),std::string("save_map_to"),boost::bind(&TaskExplore::saveExploredMap,this,_1),map_name_,false);
   #endif
 }
 
@@ -65,9 +67,6 @@ void TaskExplore::onPaused()
 
 void TaskExplore::onRunning()
 {
-  // publish goals
-  //if(visualize_)
-  //  visualizeGoals();
 
   auto robot_pose = costmap_client_.getRobotPose();
 
@@ -98,32 +97,33 @@ void TaskExplore::onRunning()
     return;
   }
 
+  ros::Time current_time = ros::Time::now();
+
   // send goal to move_base if we have something new to pursue
   goal.target_pose.pose.position = frontier->centroid;
   goal.target_pose.pose.orientation.w = 1.;
   goal.target_pose.header.frame_id = costmap_client_.getGlobalFrameID();
-  goal.target_pose.header.stamp = ros::Time::now();
+  goal.target_pose.header.stamp = current_time;
 
   goal_distance = frontier->min_distance;
 
   // time out if we are not making any progress
-  if (move_base_planner_->isGoalChanged() || prev_distance_ > goal_distance)
+  if (move_base_planner_->isGoalChanged() || goal_distance < prev_distance_)
   {
     // we have different goal or we made some progress
-    last_progress_ = ros::Time::now();
+    last_progress_ = current_time;
     prev_distance_ = goal_distance;
   }
   // black list if we've made no progress for a long time
-  if (ros::Time::now() - last_progress_ > progress_timeout_)
+  if (current_time - last_progress_  > progress_timeout_)
   {
     goals_blacklist_.push_back(goal);
     ROS_INFO("adding current goal to black list");
+    return;
   }
 
   goal_ = goal;
   pause_time_ = 0.0;
-
-  //goals_.push_back(goal);
 }
 
 void TaskExplore::onFinished()
@@ -144,6 +144,7 @@ void TaskExplore::entryRunning()
 
 void TaskExplore::entryFinished()
 {
+  saveExploredMap(map_name_);
 }
 
 bool TaskExplore::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, const double& radius)
@@ -177,32 +178,6 @@ bool TaskExplore::goalOnBlacklist(const geometry_msgs::Point& goal)
 bool TaskExplore::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal)
 {
   return goalOnBlacklist(goal.target_pose.pose.position);
-}
-
-void TaskExplore::visualizeGoals()
-{
-  visualization_msgs::Marker sphere_list;
-  sphere_list.header.frame_id = costmap_client_.getGlobalFrameID();
-  sphere_list.header.stamp = ros::Time::now();
-  sphere_list.ns = "goals";
-  sphere_list.action = visualization_msgs::Marker::ADD;
-  sphere_list.pose.orientation.w = 1.0;
-
-  sphere_list.id = 0;
-  sphere_list.type = visualization_msgs::Marker::SPHERE_LIST;
-
-  sphere_list.scale.x = sphere_list.scale.y = sphere_list.scale.z = 0.3;
-
-  for (std::size_t i=0; i<goals_.size(); ++i)
-  {
-    if(goalOnBlacklist(goals_[i]))
-      sphere_list.colors.push_back(red_);
-    else
-      sphere_list.colors.push_back(green_);
-    sphere_list.points.push_back(goals_[i].target_pose.pose.position);
-  }
-
-  goals_pub_.publish(sphere_list);
 }
 
 void TaskExplore::visualizeFrontiers(const std::vector<frontier_exploration::Frontier>& frontiers)
@@ -276,6 +251,19 @@ void TaskExplore::visualizeFrontiers(const std::vector<frontier_exploration::Fro
 
   last_markers_count_ = current_markers_count;
   marker_array_publisher_.publish(markers_msg);
+}
+
+void TaskExplore::saveExploredMap(std::string mapname)
+{
+  std::string path = "/tmp/";
+  int threshold_occupied = 65;
+  int threshold_free = 25;
+  MapSaver map_saver(mapname, path, threshold_occupied, threshold_free);
+
+  while(!map_saver.mapSaved() && ros::ok())
+    ros::spinOnce();
+
+  ROS_INFO("explored map saved to %s",std::string(path+mapname).c_str());
 }
 
 

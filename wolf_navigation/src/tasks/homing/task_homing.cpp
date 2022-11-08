@@ -1,8 +1,6 @@
 #include "wolf_navigation/tasks/homing/task_homing.h"
 #include "wolf_navigation/move_base_planner.h"
 
-#include <iostream>
-
 namespace wolf_navigation
 {
 

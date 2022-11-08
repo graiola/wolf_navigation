@@ -133,10 +133,9 @@ void Navpoint::createMarker(const unsigned int& id, const move_base_msgs::MoveBa
   marker_.pose.position.x = Navpoint.target_pose.pose.position.x;
   marker_.pose.position.y = Navpoint.target_pose.pose.position.y;
   marker_.pose.position.z = Navpoint.target_pose.pose.position.z;
-  marker_.pose.orientation.x = Navpoint.target_pose.pose.orientation.x;
-  marker_.pose.orientation.y = Navpoint.target_pose.pose.orientation.y;
-  marker_.pose.orientation.z = Navpoint.target_pose.pose.orientation.z;
-  marker_.pose.orientation.w = Navpoint.target_pose.pose.orientation.w;
+
+  marker_.pose.orientation = normalize(Navpoint.target_pose.pose.orientation);
+
   marker_.scale.x = 1.0;
   marker_.scale.y = 1.0;
   marker_.scale.z = 1.0;

@@ -108,7 +108,7 @@ protected:
 
   unsigned int priority_;
   std::string task_name_;
-  state_t trigger_;
+  std::atomic<state_t> trigger_;
   state_t state_;
   state_t prev_state_;
   MoveBasePlanner* move_base_planner_;

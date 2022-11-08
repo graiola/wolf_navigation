@@ -10,6 +10,10 @@ std::string enumToString(const Task::state_t& state)
   switch (state)
   {
 
+  case Task::state_t::NONE:
+    ret = "None";
+    break;
+
   case Task::state_t::IDLE:
     ret = "Idle";
     break;
@@ -75,6 +79,10 @@ void Task::update(double /*dt*/)
 {
   switch (state_)
   {
+
+  case NONE:
+    break;
+
   case IDLE:
 
     if(!entry_executed_)
@@ -144,12 +152,13 @@ void Task::update(double /*dt*/)
   };
 
   if(prev_state_ != state_) // state changed
+  {
     entry_executed_ = false;
+    // cleanup the trigger when state changed
+    trigger_ = NONE;
+  }
 
   prev_state_ = state_;
-
-  // cleanup the trigger
-  trigger_ = NONE;
 
   status_ = enumToString(state_);
 }

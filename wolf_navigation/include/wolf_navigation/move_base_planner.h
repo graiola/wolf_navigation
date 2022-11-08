@@ -73,6 +73,8 @@ public:
 
   bool isGoalAborted();
 
+  bool isGoalChanged();
+
 protected:
 
   void reset();
@@ -93,6 +95,8 @@ private:
 
   Trigger goal_aborted_trigger_;
   bool goal_aborted_;
+
+  bool same_goal_;
 
 };
 

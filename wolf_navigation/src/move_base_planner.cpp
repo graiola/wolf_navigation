@@ -15,6 +15,7 @@ MoveBasePlanner::MoveBasePlanner()
   :timer_(0.0)
   ,goal_reached_(false)
   ,goal_aborted_(false)
+  ,same_goal_(false)
 {
 
   #ifdef RT_GUI
@@ -34,12 +35,11 @@ MoveBasePlanner::MoveBasePlanner()
   //Task::Ptr task_waypoints3 = std::make_shared<TaskWaypoints>(3,this,"waypoints3");
   //tasks_.push_back(task_waypoints3);
 
- move_base_.reset(new MoveBaseClient("move_base", true));
+  move_base_.reset(new MoveBaseClient("move_base", true));
 }
 
 MoveBasePlanner::~MoveBasePlanner()
 {
-
 }
 
 void MoveBasePlanner::loop()
@@ -51,7 +51,6 @@ void MoveBasePlanner::loop()
 
   while(ros::ok())
   {
-
     // check if there is a running task, otherwise clean the running_task_
     bool is_any_running = false;
     if(running_task_.get()!=nullptr)
@@ -74,30 +73,28 @@ void MoveBasePlanner::loop()
 
     move_base_msgs::MoveBaseGoal goal = move_base_msgs::MoveBaseGoal();
     double pause_time = 0.0;
-    bool same_goal = false;
 
     if(running_task_.get()!=nullptr)
     {
       goal = running_task_.get()->getGoal();
       pause_time = running_task_.get()->getPauseTime();
 
-      // auto robot_pose = costmap_client_.getRobotPose();
-
       // check if we are pursuing the same goal
-      same_goal = prev_goal_ == goal;
+      same_goal_ = prev_goal_ == goal;
 
-      if(!same_goal && timer_ <= 0.0)
+      if(!same_goal_ && timer_ <= 0.0)
       {
+        ROS_DEBUG("moving to: [%f %f %f]",goal.target_pose.pose.position.x,goal.target_pose.pose.position.y,goal.target_pose.pose.position.z);
         move_base_->sendGoal(goal);
         timer_ = pause_time;
         prev_goal_ = goal;
       }
-      else if(move_base_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED)
+      else if(move_base_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED) // We are on goal, let's perform countdown
       {
         timer_= timer_ - dt;
       }
 
-      // Update the triggers
+      // update the triggers
       goal_reached_ = goal_reached_trigger_.update(move_base_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED);
       goal_aborted_ = goal_aborted_trigger_.update(move_base_->getState() == actionlib::SimpleClientGoalState::ABORTED);
     }
@@ -155,6 +152,11 @@ bool MoveBasePlanner::isGoalReached()
 bool MoveBasePlanner::isGoalAborted()
 {
   return goal_aborted_;
+}
+
+bool MoveBasePlanner::isGoalChanged()
+{
+  return same_goal_;
 }
 
 

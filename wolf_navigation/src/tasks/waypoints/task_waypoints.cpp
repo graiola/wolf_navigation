@@ -19,22 +19,18 @@ TaskWaypoints::TaskWaypoints(unsigned int priority, MoveBasePlanner* move_base_p
 
 TaskWaypoints::~TaskWaypoints()
 {
-
 }
 
 void TaskWaypoints::onIdle()
 {
-  //std::cout << task_name_ << " onIdle" << std::endl;
 }
 
 void TaskWaypoints::onPaused()
 {
-  //std::cout << task_name_ << " onPaused" << std::endl;
 }
 
 void TaskWaypoints::onRunning()
 {
-  //std::cout << task_name_ << " onRunning" << std::endl;
   if(waypoints_->getNumberOfWaypoints())
   {
     auto id = waypoints_->getCurrentWaypointId();
@@ -66,14 +62,12 @@ void TaskWaypoints::onRunning()
 
 void TaskWaypoints::onFinished()
 {
-  //std::cout << task_name_ << " onFinished" << std::endl;
 }
 
 void TaskWaypoints::entryIdle()
 {
   ROS_INFO("reset all waypoints");
   waypoints_->removeAllWaypoints();
-  //std::cout << task_name_ << " entryIdle" << std::endl;
 }
 
 void TaskWaypoints::entryPaused()
@@ -84,13 +78,11 @@ void TaskWaypoints::entryPaused()
 void TaskWaypoints::entryRunning()
 {
   ROS_INFO("start tracking waypoints");
-  //std::cout << task_name_ << " entryRunning" << std::endl;
 }
 
 void TaskWaypoints::entryFinished()
 {
   ROS_INFO("finished tracking waypoints");
-  //std::cout << task_name_ << " entryFinished" << std::endl;
 }
 
 

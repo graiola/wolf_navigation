@@ -36,7 +36,7 @@ public:
   typedef std::shared_ptr<TaskHoming> Ptr;
 
   TaskHoming(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name = "homing");
-  virtual ~TaskHoming();
+  virtual ~TaskHoming() override;
 
 protected:
 

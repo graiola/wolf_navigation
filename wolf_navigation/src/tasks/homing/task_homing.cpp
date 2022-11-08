@@ -26,17 +26,14 @@ TaskHoming::TaskHoming(unsigned int priority, MoveBasePlanner* move_base_planner
 
 TaskHoming::~TaskHoming()
 {
-
 }
 
 void TaskHoming::onIdle()
 {
-  //std::cout << task_name_ << " onIdle" << std::endl;
 }
 
 void TaskHoming::onPaused()
 {
-  //std::cout << task_name_ << " onPaused" << std::endl;
 }
 
 void TaskHoming::onRunning()

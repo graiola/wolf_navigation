@@ -23,17 +23,14 @@ MoveBasePlanner::MoveBasePlanner()
   #endif
 
   // Create the tasks (FIXME plugin and or factory)
-  Task::Ptr task_waypoints = std::make_shared<TaskWaypoints>(0,this,"waypoints");
+  Task::Ptr task_waypoints = std::make_shared<TaskWaypoints>(1,this,"waypoints");
   tasks_.push_back(task_waypoints);
 
   Task::Ptr task_homing = std::make_shared<TaskHoming>(10,this,"homing");
   tasks_.push_back(task_homing);
 
-  //Task::Ptr task_waypoints1 = std::make_shared<TaskWaypoints>(1,this,"waypoints1");
-  //tasks_.push_back(task_waypoints1);
-  //
-  //Task::Ptr task_waypoints3 = std::make_shared<TaskWaypoints>(3,this,"waypoints3");
-  //tasks_.push_back(task_waypoints3);
+  Task::Ptr task_explore = std::make_shared<TaskExplore>(0,this,"explore");
+  tasks_.push_back(task_explore);
 
   move_base_.reset(new MoveBaseClient("move_base", true));
 }

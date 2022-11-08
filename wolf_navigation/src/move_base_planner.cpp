@@ -1,42 +1,11 @@
 #include "wolf_navigation/move_base_planner.h"
 #include "wolf_navigation/tasks/waypoints/task_waypoints.h"
 #include "wolf_navigation/tasks/homing/task_homing.h"
+#include "wolf_navigation/tasks/explore/task_explore.h"
 
-#define TOL 0.01
-
-bool compare_priorities (const wolf_navigation::Task* first, const wolf_navigation::Task* second)
+inline bool compare_priorities (const wolf_navigation::Task* first, const wolf_navigation::Task* second)
 {
   return ( first->getPriority() >= second->getPriority() );
-}
-
-inline static double dist(const geometry_msgs::Point& one,
-                          const geometry_msgs::Point& two)
-{
-  double dx = one.x - two.x;
-  double dy = one.y - two.y;
-  double dist = sqrt(dx * dx + dy * dy);
-  return dist;
-}
-
-inline static double dist(const move_base_msgs::MoveBaseGoal& one,
-                          const move_base_msgs::MoveBaseGoal& two)
-{
-  return dist(one.target_pose.pose.position,two.target_pose.pose.position);
-}
-
-inline static bool operator==(const geometry_msgs::Point& one,
-                              const geometry_msgs::Point& two)
-{
-  double dx = one.x - two.x;
-  double dy = one.y - two.y;
-  double dist = sqrt(dx * dx + dy * dy);
-  return dist < TOL;
-}
-
-inline static bool operator==(const move_base_msgs::MoveBaseGoal& one,
-                              const move_base_msgs::MoveBaseGoal& two)
-{
-  return (one.target_pose.pose.position == two.target_pose.pose.position);
 }
 
 namespace wolf_navigation

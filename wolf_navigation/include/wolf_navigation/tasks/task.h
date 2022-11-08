@@ -30,6 +30,9 @@
 // ROS
 #include <move_base_msgs/MoveBaseGoal.h>
 
+// WoLF
+#include <wolf_navigation/tasks/common.h>
+
 #ifdef RT_GUI
 #include <rt_gui/rt_gui_client.h>
 #endif
@@ -37,24 +40,6 @@
 namespace wolf_navigation {
 
 class MoveBasePlanner;
-
-class Trigger
-{
-public:
-
-    Trigger()
-    {
-        old_value = false;
-    }
-    bool update(const bool& value)
-    {
-        bool res = (value && old_value != value ? true : false);
-        old_value = value;
-        return res;
-    }
-private:
-    bool old_value;
-};
 
 class Task
 {

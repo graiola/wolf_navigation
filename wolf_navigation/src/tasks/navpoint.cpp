@@ -1,5 +1,7 @@
 #include "wolf_navigation/tasks/navpoint.h"
+#include "wolf_navigation/tasks/common.h"
 #include <tf/transform_datatypes.h>
+
 
 Navpoint::Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal, std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server,
                    const std::string& name, const double &color_r, const double &color_g, const double &color_b)

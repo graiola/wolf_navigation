@@ -73,8 +73,6 @@ public:
 
   const double& getPauseTime();
 
-  //virtual bool makeGoal(const geometry_msgs::Pose& robot_pose, move_base_msgs::MoveBaseGoal& goal, double& goal_distance) = 0;
-
   virtual void onIdle() = 0;
   virtual void onPaused() = 0;
   virtual void onRunning() = 0;

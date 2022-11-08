@@ -86,7 +86,7 @@ void MoveBasePlanner::loop()
         timer_ = pause_time;
         prev_goal_ = goal;
       }
-      else if(move_base_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED) // We are on goal, let's perform countdown
+      else if(move_base_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED) // We are on goal, let's decrease the wait timer
       {
         timer_= timer_ - dt;
       }

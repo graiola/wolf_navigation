@@ -17,7 +17,6 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-#include <thread>
 #include "wolf_navigation/move_base_planner.h"
 
 int main(int argc, char** argv)

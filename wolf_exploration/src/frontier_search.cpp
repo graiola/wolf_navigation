@@ -1,5 +1,5 @@
-#include <wolf_navigation/tasks/explore/frontier_search.h>
-#include <wolf_navigation/tasks/explore/costmap_tools.h>
+#include <wolf_exploration/frontier_search.h>
+#include <wolf_exploration/costmap_tools.h>
 
 #include <mutex>
 

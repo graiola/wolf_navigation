@@ -23,8 +23,8 @@
 
 #include <wolf_navigation/tasks/task.h>
 
-#include <wolf_navigation/tasks/explore/costmap_client.h>
-#include <wolf_navigation/tasks/explore/frontier_search.h>
+#include <wolf_exploration/costmap_client.h>
+#include <wolf_exploration/frontier_search.h>
 
 #include <std_msgs/ColorRGBA.h>
 #include <visualization_msgs/MarkerArray.h>

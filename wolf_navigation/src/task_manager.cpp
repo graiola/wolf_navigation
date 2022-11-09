@@ -146,11 +146,6 @@ void TaskManager::reset()
   prev_goal_ = move_base_msgs::MoveBaseGoal();
 }
 
-actionlib::SimpleClientGoalState TaskManager::getState()
-{
-  return move_base_->getState();
-}
-
 bool TaskManager::isGoalReached()
 {
   return goal_reached_;

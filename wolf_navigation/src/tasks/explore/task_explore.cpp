@@ -49,7 +49,7 @@ TaskExplore::TaskExplore(unsigned int priority, MoveBasePlanner* move_base_plann
 
 
   #ifdef RT_GUI
-  rt_gui::RtGuiClient::getIstance().addText(getTaskName(),std::string("save_map_to"),boost::bind(&TaskExplore::saveExploredMap,this,_1),map_name_,false);
+  rt_gui::RtGuiClient::getIstance().addText(getTaskName(),std::string("save_map_to"),map_name_,boost::bind(&TaskExplore::saveExploredMap,this,_1),false);
   #endif
 }
 

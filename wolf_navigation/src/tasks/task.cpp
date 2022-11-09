@@ -1,5 +1,5 @@
 #include "wolf_navigation/tasks/task.h"
-#include "wolf_navigation/move_base_planner.h"
+#include "wolf_navigation/task_manager.h"
 
 namespace wolf_navigation
 {
@@ -34,18 +34,18 @@ std::string enumToString(const Task::state_t& state)
   return ret;
 }
 
-Task::Task(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string &task_name)
+void Task::init(unsigned int priority, TaskManager* task_manager, const std::string &task_name)
 {
   priority_ = priority;
   state_ = prev_state_ = trigger_ = IDLE;
   status_ = enumToString(state_);
-  move_base_planner_ = move_base_planner;
+  task_manager_ = task_manager;
   task_name_ = task_name;
   entry_executed_ = false;
 
   // create interface
   #ifdef RT_GUI
-  if(rt_gui::RtGuiClient::getIstance().isInitialized())
+  if(rt_gui::RtGuiClient::getIstance().init("wolf_panel",getTaskName()))
   {
     rt_gui::RtGuiClient::getIstance().addLabel(std::string(getTaskName()),std::string("Status"),    &status_  );
     rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Start"),   boost::bind(&Task::start,this)  );
@@ -161,6 +161,11 @@ void Task::update(double /*dt*/)
   prev_state_ = state_;
 
   status_ = enumToString(state_);
+
+#ifdef RT_GUI
+    rt_gui::RtGuiClient::getIstance().sync();
+#endif
+
 }
 
 void Task::changeState(state_t state)
@@ -200,7 +205,7 @@ const double &Task::getPauseTime()
 
 void Task::requestToRun()
 {
-  move_base_planner_->requestToRun(this);
+  task_manager_->requestToRun(this);
 }
 
 

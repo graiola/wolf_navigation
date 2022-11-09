@@ -25,6 +25,7 @@
 #include <wolf_navigation/tasks/navpoint.h>
 
 #include <sensor_msgs/BatteryState.h>
+#include <pluginlib/class_list_macros.h>
 
 namespace wolf_navigation {
 
@@ -33,10 +34,12 @@ class TaskHoming : public Task
 
 public:
 
-  typedef std::shared_ptr<TaskHoming> Ptr;
+  typedef boost::shared_ptr<TaskHoming> Ptr;
 
-  TaskHoming(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name = "homing");
+  TaskHoming() {}
   virtual ~TaskHoming() override;
+
+  virtual void init(unsigned int priority, TaskManager* task_manager, const std::string& task_name = "homing") override;
 
 protected:
 
@@ -73,6 +76,8 @@ private:
 };
 
 } // namespace
+
+PLUGINLIB_EXPORT_CLASS(wolf_navigation::TaskHoming, wolf_navigation::Task)
 
 #endif
 

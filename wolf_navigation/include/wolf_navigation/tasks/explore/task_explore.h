@@ -38,6 +38,7 @@ public:
 
   typedef std::shared_ptr<TaskExplore> Ptr;
 
+  TaskExplore() {}
   TaskExplore(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name = "explore");
   virtual ~TaskExplore() override;
 
@@ -88,7 +89,7 @@ private:
   ros::Duration progress_timeout_;
   std::string map_name_;
 
-  Costmap2DClient costmap_client_;
+  Costmap2DClient::Ptr costmap_client_;
 
   // parameters
   double potential_scale_;

@@ -34,6 +34,7 @@ public:
 
   typedef std::shared_ptr<TaskWaypoints> Ptr;
 
+  TaskWaypoints() {}
   TaskWaypoints(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name = "waypoints");
   virtual ~TaskWaypoints() override;
 

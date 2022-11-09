@@ -1,5 +1,5 @@
 #include "wolf_navigation/tasks/waypoints/task_waypoints.h"
-#include "wolf_navigation/move_base_planner.h"
+#include "wolf_navigation/task_manager.h"
 
 namespace wolf_navigation
 {

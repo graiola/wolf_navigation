@@ -39,21 +39,23 @@
 
 namespace wolf_navigation {
 
-class MoveBasePlanner;
+class TaskManager;
 
 class Task
 {
 
 public:
 
-  friend MoveBasePlanner;
+  friend TaskManager;
 
   enum state_t {NONE=0,IDLE,RUNNING,PAUSED,FINISHED};
 
-  typedef std::shared_ptr<Task> Ptr;
+  typedef boost::shared_ptr<Task> Ptr;
 
-  Task(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name = "task");
+  Task() {}
   virtual ~Task();
+
+  virtual void init(unsigned int priority, TaskManager* task_manager, const std::string& task_name = "task");
 
   void setTrigger(state_t trigger);
 
@@ -94,7 +96,7 @@ protected:
   std::atomic<state_t> trigger_;
   state_t state_;
   state_t prev_state_;
-  MoveBasePlanner* move_base_planner_;
+  TaskManager* task_manager_;
 
   move_base_msgs::MoveBaseGoal goal_;
   double pause_time_;

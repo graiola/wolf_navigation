@@ -1,5 +1,5 @@
 #include "wolf_navigation/tasks/explore/task_explore.h"
-#include "wolf_navigation/move_base_planner.h"
+#include "wolf_navigation/task_manager.h"
 
 #include <wolf_navigation_utils/map_saver.h>
 
@@ -15,7 +15,6 @@ TaskExplore::TaskExplore(unsigned int priority, MoveBasePlanner* move_base_plann
   ,last_markers_count_(0)
   ,prev_distance_(0.0)
   ,map_name_("map")
-  ,costmap_client_(private_nh_, relative_nh_, &tf_listener_)
 {
 
   // Colors definition
@@ -41,7 +40,9 @@ TaskExplore::TaskExplore(unsigned int priority, MoveBasePlanner* move_base_plann
   private_nh_.param("visualize", visualize_, false);
   private_nh_.param("save_map_to", map_name_);
 
-  search_ = frontier_exploration::FrontierSearch(costmap_client_.getCostmap(),
+  costmap_client_ = std::make_shared<Costmap2DClient>(private_nh_, relative_nh_, &tf_listener_);
+
+  search_ = frontier_exploration::FrontierSearch(costmap_client_->getCostmap(),
                                                  potential_scale_, gain_scale_,
                                                  min_frontier_size);
 
@@ -68,7 +69,7 @@ void TaskExplore::onPaused()
 void TaskExplore::onRunning()
 {
 
-  auto robot_pose = costmap_client_.getRobotPose();
+  auto robot_pose = costmap_client_->getRobotPose();
 
   move_base_msgs::MoveBaseGoal goal;
   double goal_distance;
@@ -102,7 +103,7 @@ void TaskExplore::onRunning()
   // send goal to move_base if we have something new to pursue
   goal.target_pose.pose.position = frontier->centroid;
   goal.target_pose.pose.orientation.w = 1.;
-  goal.target_pose.header.frame_id = costmap_client_.getGlobalFrameID();
+  goal.target_pose.header.frame_id = costmap_client_->getGlobalFrameID();
   goal.target_pose.header.stamp = current_time;
 
   goal_distance = frontier->min_distance;
@@ -161,7 +162,7 @@ bool TaskExplore::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, cons
 bool TaskExplore::goalOnBlacklist(const geometry_msgs::Point& goal)
 {
   constexpr static size_t tolerace = 5;
-  costmap_2d::Costmap2D* costmap2d = costmap_client_.getCostmap();
+  costmap_2d::Costmap2D* costmap2d = costmap_client_->getCostmap();
 
   // check if a goal is on the blacklist for goals that we're pursuing
   for (auto& current_goal : goals_blacklist_) {
@@ -186,7 +187,7 @@ void TaskExplore::visualizeFrontiers(const std::vector<frontier_exploration::Fro
   std::vector<visualization_msgs::Marker>& markers = markers_msg.markers;
   visualization_msgs::Marker m;
 
-  m.header.frame_id = costmap_client_.getGlobalFrameID();
+  m.header.frame_id = costmap_client_->getGlobalFrameID();
   m.header.stamp = ros::Time::now();
   m.ns = "frontiers";
   m.scale.x = 1.0;

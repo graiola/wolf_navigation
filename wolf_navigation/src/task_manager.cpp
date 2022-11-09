@@ -1,7 +1,6 @@
-#include "wolf_navigation/move_base_planner.h"
-#include "wolf_navigation/tasks/waypoints/task_waypoints.h"
-#include "wolf_navigation/tasks/homing/task_homing.h"
-#include "wolf_navigation/tasks/explore/task_explore.h"
+#include "wolf_navigation/task_manager.h"
+
+#include <pluginlib/class_loader.h>
 
 inline bool compare_priorities (const wolf_navigation::Task* first, const wolf_navigation::Task* second)
 {
@@ -11,35 +10,50 @@ inline bool compare_priorities (const wolf_navigation::Task* first, const wolf_n
 namespace wolf_navigation
 {
 
-MoveBasePlanner::MoveBasePlanner()
+TaskManager::TaskManager()
   :timer_(0.0)
   ,goal_reached_(false)
   ,goal_aborted_(false)
   ,same_goal_(false)
 {
 
-  #ifdef RT_GUI
-  rt_gui::RtGuiClient::getIstance().init("wolf_panel","move_base_planner");
-  #endif
+  //#ifdef RT_GUI
+  //rt_gui::RtGuiClient::getIstance().init("wolf_panel","move_base_planner");
+  //#endif
 
   // Create the tasks (FIXME plugin and or factory)
-  Task::Ptr task_waypoints = std::make_shared<TaskWaypoints>(1,this,"waypoints");
-  tasks_.push_back(task_waypoints);
+  //Task::Ptr task_waypoints = std::make_shared<TaskWaypoints>(1,this,"waypoints");
+  //tasks_.push_back(task_waypoints);
 
-  Task::Ptr task_homing = std::make_shared<TaskHoming>(10,this,"homing");
-  tasks_.push_back(task_homing);
+  //Task::Ptr task_homing = std::make_shared<TaskHoming>(10,this,"homing");
+  //tasks_.push_back(task_homing);
 
-  Task::Ptr task_explore = std::make_shared<TaskExplore>(0,this,"explore");
-  tasks_.push_back(task_explore);
+  //Task::Ptr task_explore = std::make_shared<TaskExplore>(0,this,"explore");
+  //tasks_.push_back(task_explore);
 
-  move_base_.reset(new MoveBaseClient("move_base", true));
+ // FIXME add factory
+ task_loader_.reset(new pluginlib::ClassLoader<Task>("wolf_navigation", "wolf_navigation::Task"));
+ try
+ {
+   tasks_.push_back(task_loader_->createInstance("wolf_navigation::TaskHoming"));
+   tasks_.back()->init(10,this,"homing");
+ }
+ catch(pluginlib::PluginlibException& ex)
+ {
+   ROS_ERROR("The wolf_navigation plugin failed to load for some reason. Error: %s", ex.what());
+ }
+
+ move_base_.reset(new MoveBaseClient("move_base", true));
 }
 
-MoveBasePlanner::~MoveBasePlanner()
+TaskManager::~TaskManager()
 {
+  // http://wiki.ros.org/pluginlib/Troubleshooting
+  for(unsigned int i=0;i<tasks_.size();i++)
+    tasks_[i].reset();
 }
 
-void MoveBasePlanner::loop()
+void TaskManager::loop()
 {
 
   double freq = 10; // FIXME Export
@@ -96,10 +110,6 @@ void MoveBasePlanner::loop()
       goal_aborted_ = goal_aborted_trigger_.update(move_base_->getState() == actionlib::SimpleClientGoalState::ABORTED);
     }
 
-#ifdef RT_GUI
-    rt_gui::RtGuiClient::getIstance().sync();
-#endif
-
     ros::spinOnce();
 
     rate.sleep();
@@ -107,7 +117,7 @@ void MoveBasePlanner::loop()
 
 }
 
-void MoveBasePlanner::requestToRun(Task* task)
+void TaskManager::requestToRun(Task* task)
 {
   if(running_task_.get()!=nullptr)
   {
@@ -129,29 +139,29 @@ void MoveBasePlanner::requestToRun(Task* task)
   }
 }
 
-void MoveBasePlanner::reset()
+void TaskManager::reset()
 {
   move_base_->cancelAllGoals();
   timer_ = 0.0;
   prev_goal_ = move_base_msgs::MoveBaseGoal();
 }
 
-actionlib::SimpleClientGoalState MoveBasePlanner::getState()
+actionlib::SimpleClientGoalState TaskManager::getState()
 {
   return move_base_->getState();
 }
 
-bool MoveBasePlanner::isGoalReached()
+bool TaskManager::isGoalReached()
 {
   return goal_reached_;
 }
 
-bool MoveBasePlanner::isGoalAborted()
+bool TaskManager::isGoalAborted()
 {
   return goal_aborted_;
 }
 
-bool MoveBasePlanner::isGoalChanged()
+bool TaskManager::isGoalChanged()
 {
   return same_goal_;
 }

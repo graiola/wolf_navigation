@@ -79,7 +79,7 @@
     </node>
 
     <!-- Run waypoints node -->
-    <node pkg="wolf_navigation" type="move_base_planner_node" respawn="false" name="move_base_planner_node" output="screen">
+    <node pkg="wolf_navigation" type="task_manager_node" respawn="false" name="task_manager_node" output="screen">
           <param name="robot_base_frame" value="$(arg base_frame)"/>
           <param name="costmap_topic" value="map"/>
           <param name="costmap_updates_topic" value="map_updates"/>

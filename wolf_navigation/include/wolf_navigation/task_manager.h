@@ -18,8 +18,8 @@
  *
 */
 
-#ifndef WOLF_NAVIGATION_MOVE_BASE_PLANNER
-#define WOLF_NAVIGATION_MOVE_BASE_PLANNER
+#ifndef WOLF_NAVIGATION_TASK_MANAGER
+#define WOLF_NAVIGATION_TASK_MANAGER
 
 
 #include <wolf_navigation/tasks/task.h>
@@ -40,7 +40,7 @@ typedef actionlib::SimpleActionClient<move_base_msgs::MoveBaseAction> MoveBaseCl
 
 namespace wolf_navigation {
 
-class MoveBasePlanner
+class TaskManager
 {
 
 public:
@@ -58,10 +58,10 @@ public:
       std::mutex mtx_;
   };
 
-  typedef std::shared_ptr<MoveBasePlanner> Ptr;
+  typedef std::shared_ptr<TaskManager> Ptr;
 
-  MoveBasePlanner();
-  ~MoveBasePlanner();
+  TaskManager();
+  ~TaskManager();
 
   void loop();
 
@@ -97,6 +97,8 @@ private:
   bool goal_aborted_;
 
   bool same_goal_;
+
+  std::shared_ptr<pluginlib::ClassLoader<Task> > task_loader_;
 
 };
 

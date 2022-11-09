@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2022 Gennaro Raiola
- * Author: Gennaro Raiola
+ * Author: Gennaro Raiola, Federico Rollo
  * email:  gennaro.raiola@gmail.com
  *
  * This program is free software: you can redistribute it and/or modify
@@ -15,41 +15,21 @@
  *
  * You should have received a copy of the GNU Lesser General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>
- *
 */
 
-#ifndef WOLF_EXPLORATION_COSTMAP_SERVER_H
-#define WOLF_EXPLORATION_COSTMAP_SERVER_H
+#include "wolf_navigation/task_manager.h"
 
-#include <costmap_2d/costmap_2d.h>
-#include <geometry_msgs/Pose.h>
-#include <map_msgs/OccupancyGridUpdate.h>
-#include <nav_msgs/OccupancyGrid.h>
-#include <ros/ros.h>
-#include <tf2_ros/transform_listener.h>
-#include <costmap_2d/costmap_2d_ros.h>
-
-namespace wolf_exploration
+int main(int argc, char** argv)
 {
-class Costmap2DServer
-{
-public:
+  std::string ns = "task_manager";
 
-  Costmap2DServer(const std::string &costmap_name);
+  ros::init(argc, argv, ns);
 
-  void start();
-  void stop();
-  void pause();
+  ros::NodeHandle n(ns); // load the relative namespace
 
-protected:
+  wolf_navigation::TaskManager task_manager;
 
-  std::shared_ptr<costmap_2d::Costmap2DROS> costmap_;
-  std::shared_ptr<tf2_ros::Buffer> buffer_;
-  std::shared_ptr<tf2_ros::TransformListener> tf_;
+  task_manager.loop();
 
-
-};
-
-}  // namespace explore
-
-#endif
+  return 0;
+}

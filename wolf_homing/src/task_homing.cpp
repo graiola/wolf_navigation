@@ -1,19 +1,25 @@
-#include "wolf_navigation/tasks/homing/task_homing.h"
-#include "wolf_navigation/move_base_planner.h"
+#include "wolf_homing/task_homing.h"
+#include <wolf_navigation/task_manager.h>
 
 namespace wolf_navigation
 {
 
-TaskHoming::TaskHoming(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name)
-  :Task(priority,move_base_planner,task_name)
-  ,battery_level_visual_("100%")
-  ,battery_level_trigger_(10.0) // FIXME export
-  ,battery_level_(1.0)
-  ,battery_control_(true)
+void TaskHoming::init(unsigned int priority, TaskManager* task_manager, const std::string& task_name)
 {
+
+  Task::init(priority,task_manager,task_name);
+
+  battery_level_visual_ = "100%";
+  battery_level_trigger_ = 10.0; // FIXME export
+  battery_level_ = 100.0;
+  battery_control_ = true;
+
   #ifdef RT_GUI
-  rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Battery control"),&battery_control_);
-  rt_gui::RtGuiClient::getIstance().addLabel(getTaskName(),std::string("Battery level"),&battery_level_visual_);
+  if(rt_gui::RtGuiClient::getIstance().isInitialized())
+  {
+    rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Battery control"),&battery_control_);
+    rt_gui::RtGuiClient::getIstance().addLabel(getTaskName(),std::string("Battery level"),&battery_level_visual_);
+  }
   #endif
 
   nh_ = ros::NodeHandle("wolf_navigation");
@@ -41,7 +47,7 @@ void TaskHoming::onRunning()
     goal_ = home_->getGoal();
     pause_time_ = home_->getPauseTime();
 
-    if (move_base_planner_->isGoalReached())
+    if (task_manager_->isGoalReached())
       setTrigger(Task::FINISHED);
   }
   else

@@ -45,7 +45,8 @@ void Task::init(unsigned int priority, TaskManager* task_manager, const std::str
 
   // create interface
   #ifdef RT_GUI
-  if(rt_gui::RtGuiClient::getIstance().init("wolf_panel",getTaskName()))
+  //if(rt_gui::RtGuiClient::getIstance().init("wolf_panel",getTaskName()))
+  if(rt_gui::RtGuiClient::getIstance().isInitialized())
   {
     rt_gui::RtGuiClient::getIstance().addLabel(std::string(getTaskName()),std::string("Status"),    &status_  );
     rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Start"),   boost::bind(&Task::start,this)  );
@@ -161,10 +162,6 @@ void Task::update(double /*dt*/)
   prev_state_ = state_;
 
   status_ = enumToString(state_);
-
-#ifdef RT_GUI
-    rt_gui::RtGuiClient::getIstance().sync();
-#endif
 
 }
 

@@ -33,9 +33,6 @@
   <depend>actionlib</depend>
   <depend>actionlib_msgs</depend>
   <depend>interactive_markers</depend>
-  <depend>map_msgs</depend>
-  <depend>costmap_2d</depend>
-  <depend>costmap_converter</depend>
   <depend>wolf_navigation_utils</depend>
 
 </package>

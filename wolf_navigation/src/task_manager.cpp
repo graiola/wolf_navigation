@@ -17,26 +17,22 @@ TaskManager::TaskManager()
   ,same_goal_(false)
 {
 
-  //#ifdef RT_GUI
-  //rt_gui::RtGuiClient::getIstance().init("wolf_panel","move_base_planner");
-  //#endif
+  #ifdef RT_GUI
+  rt_gui::RtGuiClient::getIstance().init("wolf_panel","wolf_navigation");
+  #endif
 
-  // Create the tasks (FIXME plugin and or factory)
-  //Task::Ptr task_waypoints = std::make_shared<TaskWaypoints>(1,this,"waypoints");
-  //tasks_.push_back(task_waypoints);
-
-  //Task::Ptr task_homing = std::make_shared<TaskHoming>(10,this,"homing");
-  //tasks_.push_back(task_homing);
-
-  //Task::Ptr task_explore = std::make_shared<TaskExplore>(0,this,"explore");
-  //tasks_.push_back(task_explore);
-
- // FIXME add factory
+ // FIXME add factory from yaml or param
  task_loader_.reset(new pluginlib::ClassLoader<Task>("wolf_navigation", "wolf_navigation::Task"));
  try
  {
    tasks_.push_back(task_loader_->createInstance("wolf_navigation::TaskHoming"));
    tasks_.back()->init(10,this,"homing");
+
+   tasks_.push_back(task_loader_->createInstance("wolf_navigation::TaskWaypoints"));
+   tasks_.back()->init(5,this,"waypoints");
+
+   tasks_.push_back(task_loader_->createInstance("wolf_navigation::TaskExploration"));
+   tasks_.back()->init(1,this,"exploration");
  }
  catch(pluginlib::PluginlibException& ex)
  {
@@ -109,6 +105,10 @@ void TaskManager::loop()
       goal_reached_ = goal_reached_trigger_.update(move_base_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED);
       goal_aborted_ = goal_aborted_trigger_.update(move_base_->getState() == actionlib::SimpleClientGoalState::ABORTED);
     }
+
+#ifdef RT_GUI
+    rt_gui::RtGuiClient::getIstance().sync();
+#endif
 
     ros::spinOnce();
 

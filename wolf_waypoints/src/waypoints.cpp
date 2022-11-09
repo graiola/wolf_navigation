@@ -1,4 +1,4 @@
-#include "wolf_navigation/tasks/waypoints/waypoints.h"
+#include "wolf_waypoints/waypoints.h"
 
 Waypoints::Waypoints()
   :nh_("wolf_navigation")

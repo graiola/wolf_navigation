@@ -1,15 +1,19 @@
-#include "wolf_navigation/tasks/waypoints/task_waypoints.h"
-#include "wolf_navigation/task_manager.h"
+#include "wolf_waypoints/task_waypoints.h"
+#include <wolf_navigation/task_manager.h>
 
 namespace wolf_navigation
 {
 
-TaskWaypoints::TaskWaypoints(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name)
-  :Task(priority,move_base_planner,task_name)
-  ,patrol_mode_(false)
+void TaskWaypoints::init(unsigned int priority, TaskManager* task_manager, const std::string& task_name)
 {
+
+  Task::init(priority,task_manager,task_name);
+
+  patrol_mode_ = false;
+
   #ifdef RT_GUI
-  rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),&patrol_mode_);
+  if(rt_gui::RtGuiClient::getIstance().isInitialized())
+    rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),&patrol_mode_);
   #endif
 
   waypoints_.reset(new Waypoints());
@@ -38,7 +42,7 @@ void TaskWaypoints::onRunning()
       goal_ = waypoints_->getCurrentWaypointGoal();
       pause_time_ = waypoints_->getCurrentWaypointPauseTime();
 
-      if (move_base_planner_->isGoalReached())
+      if (task_manager_->isGoalReached())
       {
         if(patrol_mode_)
           waypoints_->moveToNextWaypoint();
@@ -46,7 +50,7 @@ void TaskWaypoints::onRunning()
           waypoints_->removeWaypoint(id);
         ROS_INFO("reached waypoint %i",id);
       }
-      else if (move_base_planner_->isGoalAborted())
+      else if (task_manager_->isGoalAborted())
       {
         ROS_WARN("can not reach waypoint %i, aborted",id);
         setTrigger(Task::PAUSED);

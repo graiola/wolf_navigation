@@ -1,5 +1,5 @@
-#include "wolf_navigation/tasks/explore/task_explore.h"
-#include "wolf_navigation/task_manager.h"
+#include "wolf_exploration/task_exploration.h"
+#include <wolf_navigation/task_manager.h>
 
 #include <wolf_navigation_utils/map_saver.h>
 
@@ -8,14 +8,16 @@ using namespace wolf_navigation_utils;
 namespace wolf_navigation
 {
 
-TaskExplore::TaskExplore(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name)
-  :Task(priority,move_base_planner,task_name)
-  ,private_nh_("~")
-  ,tf_listener_(ros::Duration(10.0))
-  ,last_markers_count_(0)
-  ,prev_distance_(0.0)
-  ,map_name_("map")
+void TaskExploration::init(unsigned int priority, TaskManager* task_manager, const std::string& task_name)
 {
+
+  Task::init(priority,task_manager,task_name);
+
+  private_nh_ = ros::NodeHandle("~");
+  tf_listener_.reset(new tf::TransformListener(ros::Duration(10.0)));
+  last_markers_count_ = 0;
+  prev_distance_ = 0.0;
+  map_name_ = "map";
 
   // Colors definition
   blue_.r = 0;
@@ -40,7 +42,7 @@ TaskExplore::TaskExplore(unsigned int priority, MoveBasePlanner* move_base_plann
   private_nh_.param("visualize", visualize_, false);
   private_nh_.param("save_map_to", map_name_);
 
-  costmap_client_ = std::make_shared<Costmap2DClient>(private_nh_, relative_nh_, &tf_listener_);
+  costmap_client_ = std::make_shared<Costmap2DClient>(private_nh_, relative_nh_, tf_listener_.get());
 
   search_ = frontier_exploration::FrontierSearch(costmap_client_->getCostmap(),
                                                  potential_scale_, gain_scale_,
@@ -50,23 +52,23 @@ TaskExplore::TaskExplore(unsigned int priority, MoveBasePlanner* move_base_plann
 
 
   #ifdef RT_GUI
-  rt_gui::RtGuiClient::getIstance().addText(getTaskName(),std::string("save_map_to"),map_name_,boost::bind(&TaskExplore::saveExploredMap,this,_1),false);
+  rt_gui::RtGuiClient::getIstance().addText(getTaskName(),std::string("save_map_to"),map_name_,boost::bind(&TaskExploration::saveExploredMap,this,_1),false);
   #endif
 }
 
-TaskExplore::~TaskExplore()
+TaskExploration::~TaskExploration()
 {
 }
 
-void TaskExplore::onIdle()
+void TaskExploration::onIdle()
 {
 }
 
-void TaskExplore::onPaused()
+void TaskExploration::onPaused()
 {
 }
 
-void TaskExplore::onRunning()
+void TaskExploration::onRunning()
 {
 
   auto robot_pose = costmap_client_->getRobotPose();
@@ -109,7 +111,7 @@ void TaskExplore::onRunning()
   goal_distance = frontier->min_distance;
 
   // time out if we are not making any progress
-  if (move_base_planner_->isGoalChanged() || goal_distance < prev_distance_)
+  if (task_manager_->isGoalChanged() || goal_distance < prev_distance_)
   {
     // we have different goal or we made some progress
     last_progress_ = current_time;
@@ -127,28 +129,28 @@ void TaskExplore::onRunning()
   pause_time_ = 0.0;
 }
 
-void TaskExplore::onFinished()
+void TaskExploration::onFinished()
 {
 }
 
-void TaskExplore::entryIdle()
+void TaskExploration::entryIdle()
 {
 }
 
-void TaskExplore::entryPaused()
+void TaskExploration::entryPaused()
 {
 }
 
-void TaskExplore::entryRunning()
+void TaskExploration::entryRunning()
 {
 }
 
-void TaskExplore::entryFinished()
+void TaskExploration::entryFinished()
 {
   saveExploredMap(map_name_);
 }
 
-bool TaskExplore::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, const double& radius)
+bool TaskExploration::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, const double& radius)
 {
   // check if a goal is on the blacklist for goals that we're pursuing
   for (auto& current_goal : goals_blacklist_)
@@ -159,7 +161,7 @@ bool TaskExplore::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, cons
   return false;
 }
 
-bool TaskExplore::goalOnBlacklist(const geometry_msgs::Point& goal)
+bool TaskExploration::goalOnBlacklist(const geometry_msgs::Point& goal)
 {
   constexpr static size_t tolerace = 5;
   costmap_2d::Costmap2D* costmap2d = costmap_client_->getCostmap();
@@ -176,12 +178,12 @@ bool TaskExplore::goalOnBlacklist(const geometry_msgs::Point& goal)
   return false;
 }
 
-bool TaskExplore::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal)
+bool TaskExploration::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal)
 {
   return goalOnBlacklist(goal.target_pose.pose.position);
 }
 
-void TaskExplore::visualizeFrontiers(const std::vector<frontier_exploration::Frontier>& frontiers)
+void TaskExploration::visualizeFrontiers(const std::vector<frontier_exploration::Frontier>& frontiers)
 {
   visualization_msgs::MarkerArray markers_msg;
   std::vector<visualization_msgs::Marker>& markers = markers_msg.markers;
@@ -254,7 +256,7 @@ void TaskExplore::visualizeFrontiers(const std::vector<frontier_exploration::Fro
   marker_array_publisher_.publish(markers_msg);
 }
 
-void TaskExplore::saveExploredMap(std::string mapname)
+void TaskExploration::saveExploredMap(std::string mapname)
 {
   std::string path = "/tmp/";
   int threshold_occupied = 65;

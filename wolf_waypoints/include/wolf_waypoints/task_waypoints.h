@@ -23,7 +23,9 @@
 
 #include <wolf_navigation/tasks/task.h>
 
-#include "wolf_navigation/tasks/waypoints/waypoints.h"
+#include "wolf_waypoints/waypoints.h"
+
+#include <pluginlib/class_list_macros.h>
 
 namespace wolf_navigation {
 
@@ -35,12 +37,11 @@ public:
   typedef std::shared_ptr<TaskWaypoints> Ptr;
 
   TaskWaypoints() {}
-  TaskWaypoints(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name = "waypoints");
   virtual ~TaskWaypoints() override;
 
-protected:
+  virtual void init(unsigned int priority, TaskManager* task_manager, const std::string& task_name = "waypoints") override;
 
-  //virtual bool makeGoal(const geometry_msgs::Pose& robot_pose, move_base_msgs::MoveBaseGoal& goal, double& goal_distance) override;
+protected:
 
   virtual void onIdle() override;
   virtual void onPaused() override;
@@ -61,6 +62,8 @@ private:
 };
 
 } // namespace
+
+PLUGINLIB_EXPORT_CLASS(wolf_navigation::TaskWaypoints, wolf_navigation::Task)
 
 #endif
 

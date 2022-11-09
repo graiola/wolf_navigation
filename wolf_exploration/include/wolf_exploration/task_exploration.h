@@ -18,8 +18,8 @@
  *
 */
 
-#ifndef WOLF_NAVIGATION_TASK_EXPLORE
-#define WOLF_NAVIGATION_TASK_EXPLORE
+#ifndef WOLF_NAVIGATION_TASK_EXPLORATION
+#define WOLF_NAVIGATION_TASK_EXPLORATION
 
 #include <wolf_navigation/tasks/task.h>
 
@@ -29,18 +29,21 @@
 #include <std_msgs/ColorRGBA.h>
 #include <visualization_msgs/MarkerArray.h>
 
+#include <pluginlib/class_list_macros.h>
+
 namespace wolf_navigation {
 
-class TaskExplore : public Task
+class TaskExploration : public Task
 {
 
 public:
 
-  typedef std::shared_ptr<TaskExplore> Ptr;
+  typedef std::shared_ptr<TaskExploration> Ptr;
 
-  TaskExplore() {}
-  TaskExplore(unsigned int priority, MoveBasePlanner* move_base_planner, const std::string& task_name = "explore");
-  virtual ~TaskExplore() override;
+  TaskExploration() {}
+  virtual ~TaskExploration() override;
+
+  virtual void init(unsigned int priority, TaskManager* task_manager, const std::string& task_name = "explore") override;
 
 protected:
 
@@ -64,13 +67,11 @@ private:
 
   void visualizeFrontiers(const std::vector<frontier_exploration::Frontier>& frontiers);
 
-  void visualizeGoals();
-
   void saveExploredMap(std::string mapname);
 
   ros::NodeHandle private_nh_;
   ros::NodeHandle relative_nh_;
-  tf::TransformListener tf_listener_;
+  std::shared_ptr<tf::TransformListener> tf_listener_;
 
   ros::Publisher marker_array_publisher_;
 
@@ -100,6 +101,8 @@ private:
 };
 
 } // namespace
+
+PLUGINLIB_EXPORT_CLASS(wolf_navigation::TaskExploration, wolf_navigation::Task)
 
 #endif
 

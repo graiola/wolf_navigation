@@ -5,17 +5,11 @@ project(wolf_navigation)
 find_package(catkin REQUIRED COMPONENTS
   roscpp
   pluginlib
-
-  std_msgs  # wolf_navigation
-  nav_msgs  # wolf_navigation
-  actionlib # wolf_navigation
-  actionlib_msgs # wolf_navigation
-  interactive_markers # wolf_navigation
-
-  map_msgs # explore
-  costmap_2d # explore
-  costmap_converter # explore
-  wolf_navigation_utils # explore
+  std_msgs
+  nav_msgs
+  actionlib
+  actionlib_msgs
+  interactive_markers
 )
 
 find_package(rt_gui QUIET)

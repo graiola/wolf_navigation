@@ -10,11 +10,12 @@ inline bool compare_priorities (const wolf_navigation::Task* first, const wolf_n
 namespace wolf_navigation
 {
 
-TaskManager::TaskManager()
+TaskManager::TaskManager(const double &freq)
   :timer_(0.0)
   ,goal_reached_(false)
   ,goal_aborted_(false)
   ,same_goal_(false)
+  ,freq_(freq)
 {
 
   #ifdef RT_GUI
@@ -52,9 +53,8 @@ TaskManager::~TaskManager()
 void TaskManager::loop()
 {
 
-  double freq = 10; // FIXME Export
-  double dt = 1.0/freq;
-  ros::Rate rate(freq);
+  double dt = 1.0/freq_;
+  ros::Rate rate(freq_);
 
   while(ros::ok())
   {

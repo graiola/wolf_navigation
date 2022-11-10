@@ -60,7 +60,7 @@ public:
 
   typedef std::shared_ptr<TaskManager> Ptr;
 
-  TaskManager();
+  TaskManager(const double& freq = 10.0);
   ~TaskManager();
 
   void loop();
@@ -96,6 +96,8 @@ private:
   bool same_goal_;
 
   std::shared_ptr<pluginlib::ClassLoader<Task> > task_loader_;
+
+  double freq_;
 
 };
 

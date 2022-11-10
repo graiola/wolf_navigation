@@ -76,8 +76,11 @@ void Task::stop()
   setTrigger(Task::IDLE);
 }
 
-void Task::update(double /*dt*/)
+void Task::update(double dt)
 {
+
+  dt_ = dt;
+
   switch (state_)
   {
 

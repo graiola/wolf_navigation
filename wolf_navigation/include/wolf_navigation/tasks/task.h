@@ -102,6 +102,8 @@ protected:
   double pause_time_;
   std::string status_;
 
+  double dt_;
+
 private:
 
   bool entry_executed_;

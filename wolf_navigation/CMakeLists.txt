@@ -29,6 +29,8 @@ catkin_package(
   CATKIN_DEPENDS
     roscpp
     pluginlib
+  INCLUDE_DIRS include
+  LIBRARIES wolf_navigation
 )
 
 ###########

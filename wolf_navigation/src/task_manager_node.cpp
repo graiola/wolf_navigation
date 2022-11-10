@@ -21,13 +21,16 @@
 
 int main(int argc, char** argv)
 {
-  std::string ns = "task_manager";
+  std::string ns = "task_manager_node";
 
   ros::init(argc, argv, ns);
 
   ros::NodeHandle n(ns); // load the relative namespace
 
-  wolf_navigation::TaskManager task_manager;
+  double frequency = 10.0; // Hz
+  n.getParam("frequency",frequency);
+
+  wolf_navigation::TaskManager task_manager(frequency);
 
   task_manager.loop();
 

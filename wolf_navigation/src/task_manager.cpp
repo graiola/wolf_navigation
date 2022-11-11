@@ -10,7 +10,7 @@ inline bool compare_priorities (const wolf_navigation::Task* first, const wolf_n
 namespace wolf_navigation
 {
 
-TaskManager::TaskManager(const double &freq)
+TaskManager::TaskManager(const std::vector<TaskInfo>& tasks, const double &freq)
   :timer_(0.0)
   ,goal_reached_(false)
   ,goal_aborted_(false)
@@ -22,23 +22,24 @@ TaskManager::TaskManager(const double &freq)
   rt_gui::RtGuiClient::getIstance().init("wolf_panel","wolf_navigation");
   #endif
 
- // FIXME add factory from yaml or param
+ // FIXME add factory
  task_loader_.reset(new pluginlib::ClassLoader<Task>("wolf_navigation", "wolf_navigation::Task"));
- try
- {
-   tasks_.push_back(task_loader_->createInstance("wolf_navigation::TaskHoming"));
-   tasks_.back()->init(10,this,"homing");
 
-   tasks_.push_back(task_loader_->createInstance("wolf_navigation::TaskWaypoints"));
-   tasks_.back()->init(5,this,"waypoints");
-
-   tasks_.push_back(task_loader_->createInstance("wolf_navigation::TaskExploration"));
-   tasks_.back()->init(1,this,"exploration");
- }
- catch(pluginlib::PluginlibException& ex)
+ for(unsigned int i=0;i<tasks.size();i++)
  {
-   ROS_ERROR("The wolf_navigation plugin failed to load for some reason. Error: %s", ex.what());
- }
+   try
+   {
+       ROS_INFO("Loading plugin %s with name %s and priority %i",tasks[i].plugin_.c_str(),tasks[i].name_.c_str(),tasks[i].priority_);
+       tasks_.push_back(task_loader_->createInstance(tasks[i].plugin_));
+       tasks_.back()->init(tasks[i].priority_,this,tasks[i].name_);
+
+   }
+   catch(pluginlib::PluginlibException& ex)
+   {
+     ROS_ERROR("The %s plugin failed to load for some reason. Error: %s", tasks[i].plugin_.c_str(), ex.what());
+     return;
+   }
+  }
 
  move_base_.reset(new MoveBaseClient("move_base", true));
 }

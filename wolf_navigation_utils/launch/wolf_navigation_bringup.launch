@@ -81,6 +81,7 @@
     <!-- Run waypoints node -->
     <node pkg="wolf_navigation" type="task_manager_node" respawn="false" name="task_manager_node" output="screen">
           <param name="frequency" value="10.0"/>
+          <rosparam file="$(find wolf_navigation)/params/plugins.yaml" command="load"/>
     </node>
 
 </launch>

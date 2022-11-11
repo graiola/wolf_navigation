@@ -19,6 +19,8 @@
 
 #include "wolf_navigation/task_manager.h"
 
+using namespace wolf_navigation;
+
 int main(int argc, char** argv)
 {
   std::string ns = "task_manager_node";
@@ -30,7 +32,35 @@ int main(int argc, char** argv)
   double frequency = 10.0; // Hz
   n.getParam("frequency",frequency);
 
-  wolf_navigation::TaskManager task_manager(frequency);
+  std::vector<std::string> plugins;
+  n.getParam("plugins",plugins);
+
+  std::vector<std::string> names;
+  n.getParam("names",names);
+
+  std::vector<int> priorities;
+  n.getParam("priorities",priorities);
+
+  // Checks
+  if(plugins.size()!=names.size() && plugins.size()!=priorities.size())
+  {
+    ROS_ERROR("Lists have a different size, please check plugins.xml");
+    return 1;
+  }
+  if(plugins.empty())
+  {
+    ROS_ERROR("Plugins list is empty, please check plugins.xml");
+    return 1;
+  }
+
+  std::vector<TaskManager::TaskInfo> tasks;
+  for(unsigned int i=0; i<plugins.size(); i++)
+  {
+    tasks.push_back(TaskManager::TaskInfo(plugins[i],names[i],static_cast<unsigned int>(priorities[i])));
+    ROS_INFO("Loading plugin %s with name %s and priority %i",plugins[i].c_str(),names[i].c_str(),priorities[i]);
+  }
+
+  TaskManager task_manager(tasks,frequency);
 
   task_manager.loop();
 

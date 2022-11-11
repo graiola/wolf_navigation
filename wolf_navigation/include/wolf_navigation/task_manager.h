@@ -45,6 +45,24 @@ class TaskManager
 
 public:
 
+  struct TaskInfo
+  {
+
+  public:
+
+    TaskInfo(std::string plugin, std::string name, unsigned int priority)
+    {
+      plugin_ = plugin;
+      name_ = name;
+      priority_ = priority;
+    }
+
+    std::string plugin_;
+    std::string name_;
+    unsigned int priority_;
+
+  };
+
   struct RunningTask // Monitor for the running task
   {
     public:
@@ -60,7 +78,7 @@ public:
 
   typedef std::shared_ptr<TaskManager> Ptr;
 
-  TaskManager(const double& freq = 10.0);
+  TaskManager(const std::vector<TaskInfo>& tasks, const double& freq = 10.0);
   ~TaskManager();
 
   void loop();

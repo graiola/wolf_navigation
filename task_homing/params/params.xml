@@ -1,0 +1,4 @@
+task_homing:
+  battery_level_trigger: 10.0
+  battery_topic: "/task_homing/battery_state"
+

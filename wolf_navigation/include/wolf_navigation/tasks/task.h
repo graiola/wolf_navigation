@@ -91,6 +91,9 @@ protected:
   void requestToRun();
   void changeState(state_t state);
 
+  ros::NodeHandle nh_;
+  double dt_;
+
   unsigned int priority_;
   std::string task_name_;
   std::atomic<state_t> trigger_;
@@ -102,7 +105,6 @@ protected:
   double pause_time_;
   std::string status_;
 
-  double dt_;
 
 private:
 

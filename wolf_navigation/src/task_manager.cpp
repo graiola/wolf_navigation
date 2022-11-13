@@ -22,6 +22,7 @@ TaskManager::TaskManager(const std::vector<TaskInfo>& tasks, const double &freq)
   rt_gui::RtGuiClient::getIstance().init("wolf_panel","wolf_navigation");
   #endif
 
+
  // FIXME add factory
  task_loader_.reset(new pluginlib::ClassLoader<Task>("wolf_navigation", "wolf_navigation::Task"));
 

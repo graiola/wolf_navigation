@@ -78,7 +78,10 @@
         <remap from="cmd_vel" to="$(arg command_vel)"/>
     </node>
 
-    <!-- Run waypoints node -->
+
+    <!-- Loading plugins params -->
+    <rosparam file="$(find task_exploration)/params/params.yaml" command="load" subst_value="true"/>
+    <!-- Spawn the task manager node -->
     <node pkg="wolf_navigation" type="task_manager_node" respawn="false" name="task_manager_node" output="screen">
           <param name="frequency" value="10.0"/>
           <rosparam file="$(find wolf_navigation)/params/plugins.yaml" command="load"/>

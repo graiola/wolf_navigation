@@ -42,6 +42,7 @@ void Task::init(unsigned int priority, TaskManager* task_manager, const std::str
   task_manager_ = task_manager;
   task_name_ = task_name;
   entry_executed_ = false;
+  nh_ = ros::NodeHandle(task_name);
 
   // create interface
   #ifdef RT_GUI

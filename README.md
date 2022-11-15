@@ -8,9 +8,19 @@ Federico Rollo, Gennaro Raiola
 
 ## How to use it:
 The package provides the following features:
-1) Navigation in known and unknown enviroments
-2) Waypoints selection for navigation
-3) Exploration and mapping
+- Navigation in known and unknown enviroments
+- Waypoints selection for navigation and patroling
+- Exploration and mapping
+- Homing procedure
+
+#### Tasks
+
+WoLF navigations is based on the concept of tasks; each task is a separate behaviour with its own state machine defined as:
+
+XXXX
+
+Each task provides a basic graphic interface
+
 
 #### 1) Navigation:
 
@@ -21,13 +31,13 @@ To perform navigation in a known enviroment you need a map already created and s
 To launch the navigation in the saved map type in the terminal:
 
 ```
-roslaunch wolf_navigation_utils wolf_navigation.launch map_file:=MAP_FILE
+roslaunch wolf_navigation_utils wolf_navigation.launch mapping:=false world_name:=MAP_FILE
 ```
 
 otherwise, to perform navigation in a unknown enviroment: 
 
 ```
-roslaunch wolf_navigation_utils wolf_navigation.launch mapping:=true
+roslaunch wolf_navigation_utils wolf_navigation.launch
 ```
 
 #### 2) Waypoints:
@@ -76,3 +86,4 @@ sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan \
                      ros-${ROS_DISTRO}-costmap-2d              \
                      -y
 ```
+

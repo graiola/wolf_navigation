@@ -13,6 +13,7 @@ find_package(catkin REQUIRED COMPONENTS
     tf2_eigen
     rt_gui
     message_filters
+    interactive_markers
     )
 
 catkin_package(
@@ -31,7 +32,7 @@ add_executable(odom_publisher_node src/odom_publisher.cpp src/estimators.cpp src
 target_link_libraries(odom_publisher_node ${catkin_LIBRARIES})
 
 # utils library
-add_library(wolf_navigation_utils src/map_saver.cpp)
+add_library(wolf_navigation_utils src/map_saver.cpp src/navpoint.cpp)
 target_link_libraries(wolf_navigation_utils ${catkin_LIBRARIES})
 
 install(TARGETS odom_publisher_node wolf_navigation_utils
@@ -49,4 +50,8 @@ install(DIRECTORY launch/
 
 install(DIRECTORY maps/
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/maps
+  PATTERN ".svn" EXCLUDE)
+
+install(DIRECTORY media/
+  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/media
   PATTERN ".svn" EXCLUDE)

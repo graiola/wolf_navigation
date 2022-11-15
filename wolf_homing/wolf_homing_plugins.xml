@@ -1,5 +1,0 @@
-<library path="lib/libwolf_homing">
-  <class type="wolf_navigation::TaskHoming" base_class_type="wolf_navigation::Task">
-    <description>This is the homing task plugin for wolf_navigation.</description>
-  </class>
-</library>

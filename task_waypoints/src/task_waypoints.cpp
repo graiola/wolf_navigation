@@ -1,0 +1,93 @@
+#include "task_waypoints/task_waypoints.h"
+#include <task_interface/task_manager.h>
+
+using namespace task_interface;
+
+namespace task_waypoints
+{
+
+void TaskWaypoints::init(unsigned int priority, TaskManager* task_manager, const std::string& task_name)
+{
+
+  Task::init(priority,task_manager,task_name);
+
+  patrol_mode_ = false;
+
+  #ifdef RT_GUI
+  if(rt_gui::RtGuiClient::getIstance().isInitialized())
+    rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),&patrol_mode_);
+  #endif
+
+  waypoints_.reset(new Waypoints(nh_));
+}
+
+TaskWaypoints::~TaskWaypoints()
+{
+}
+
+void TaskWaypoints::onIdle()
+{
+}
+
+void TaskWaypoints::onPaused()
+{
+}
+
+void TaskWaypoints::onRunning()
+{
+  if(waypoints_->getNumberOfWaypoints())
+  {
+    auto id = waypoints_->getCurrentWaypointId();
+    if(id != -1)
+    {
+
+      goal_ = waypoints_->getCurrentWaypointGoal();
+      pause_time_ = waypoints_->getCurrentWaypointPauseTime();
+
+      if (task_manager_->isGoalReached())
+      {
+        if(patrol_mode_)
+          waypoints_->moveToNextWaypoint();
+        else
+          waypoints_->removeWaypoint(id);
+        ROS_INFO("reached waypoint %i",id);
+      }
+      else if (task_manager_->isGoalAborted())
+      {
+        ROS_WARN("can not reach waypoint %i, aborted",id);
+        setTrigger(Task::PAUSED);
+      }
+    }
+  }
+  else {
+    setTrigger(Task::FINISHED);
+  }
+}
+
+void TaskWaypoints::onFinished()
+{
+}
+
+void TaskWaypoints::entryIdle()
+{
+  ROS_INFO("reset all waypoints");
+  waypoints_->removeAllWaypoints();
+}
+
+void TaskWaypoints::entryPaused()
+{
+  ROS_INFO("stop tracking the current waypoint");
+}
+
+void TaskWaypoints::entryRunning()
+{
+  ROS_INFO("start tracking waypoints");
+}
+
+void TaskWaypoints::entryFinished()
+{
+  ROS_INFO("finished tracking waypoints");
+}
+
+
+}  // namespace

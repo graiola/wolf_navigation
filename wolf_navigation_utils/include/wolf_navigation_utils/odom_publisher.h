@@ -34,7 +34,7 @@
 
 #include "wolf_navigation_utils/estimators.h"
 
-namespace wolf_navigation {
+namespace wolf_navigation_utils {
 
 class OdomPublisher
 {

@@ -1,6 +1,6 @@
 #include "wolf_navigation_utils/odom_publisher.h"
 
-using namespace wolf_navigation;
+using namespace wolf_navigation_utils;
 
 // https://en.wikipedia.org/wiki/Weighted_arithmetic_mean
 Eigen::Vector6d weightedArithmeticMean(const Eigen::Vector6d& mu1, const Eigen::Vector6d mu2, const Eigen::Matrix6d& var1, const Eigen::Matrix6d& var2)

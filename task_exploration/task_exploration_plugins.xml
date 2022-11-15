@@ -1,0 +1,5 @@
+<library path="lib/libtask_exploration">
+  <class type="task_exploration::TaskExploration" base_class_type="task_interface::Task">
+    <description>This is the exploration task plugin for wolf_navigation.</description>
+  </class>
+</library>

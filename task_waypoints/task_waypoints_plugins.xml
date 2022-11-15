@@ -1,0 +1,5 @@
+<library path="lib/libtask_waypoints">
+  <class type="task_waypoints::TaskWaypoints" base_class_type="task_interface::Task">
+    <description>This is the waypoints task plugin for wolf_navigation.</description>
+  </class>
+</library>

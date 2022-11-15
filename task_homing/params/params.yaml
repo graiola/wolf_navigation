@@ -1,0 +1,5 @@
+task_homing:
+  battery_control: true
+  battery_level_trigger: 10.0
+  battery_topic: "/task_homing/battery_state"
+  home_topic: "/task_homing/home"

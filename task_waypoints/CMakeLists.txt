@@ -5,7 +5,8 @@ project(task_waypoints)
 find_package(catkin REQUIRED COMPONENTS
   roscpp
   pluginlib
-  wolf_navigation
+  task_interface
+  wolf_navigation_utils
 )
 
 find_package(rt_gui QUIET)
@@ -24,6 +25,8 @@ catkin_package(
   CATKIN_DEPENDS
     roscpp
     pluginlib
+    task_interface
+    wolf_navigation_utils
 )
 
 ###########

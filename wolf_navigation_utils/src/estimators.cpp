@@ -1,6 +1,6 @@
 #include "wolf_navigation_utils/estimators.h"
 
-using namespace wolf_navigation;
+using namespace wolf_navigation_utils;
 
 void TrackingCameraEstimator::update()
 {

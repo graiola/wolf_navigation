@@ -13,7 +13,7 @@
 #include <deque>
 #include <mutex>
 
-#include "wolf_navigation/tasks/navpoint.h"
+#include "wolf_navigation_utils/navpoint.h"
 
 class Waypoints
 {

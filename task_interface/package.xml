@@ -1,28 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>wolf_navigation</name>
+  <name>task_interface</name>
   <version>0.0.1</version>
 
-  <description> This is a package containing various tools for exploration of enviroments </description>
+  <description> This package provides the virtual interface to implement navigation tasks to be used with the task_manager. </description>
 
   <author email="gennaro.raiola@gmail.com"> Gennaro Raiola </author>
   <maintainer email="gennaro.raiola@gmail.com"> Gennaro Raiola </maintainer>
 
   <license>GNU General Public License v3.0</license>
-
-  <!-- acknowledgements
-
-  <author>Charles DuHadway</author>
-  <url>http://ros.org/wiki/explore</url>
-
-  <author>Paul Bovbel</author>
-  <url>https://github.com/paulbovbel/frontier_exploration</url>
-
-   <author>Jiri Horner</author>
-   <url>https://github.com/hrnr/m-explore</url>
-
-  -->
 
   <buildtool_depend>catkin</buildtool_depend>
 
@@ -32,7 +19,6 @@
   <depend>nav_msgs</depend>
   <depend>actionlib</depend>
   <depend>actionlib_msgs</depend>
-  <depend>interactive_markers</depend>
   <depend>wolf_navigation_utils</depend>
 
 </package>

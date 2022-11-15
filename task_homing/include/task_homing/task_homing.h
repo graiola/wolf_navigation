@@ -21,15 +21,15 @@
 #ifndef TASK_HOMING
 #define TASK_HOMING
 
-#include <wolf_navigation/tasks/task.h>
-#include <wolf_navigation/tasks/navpoint.h>
+#include <task_interface/task_interface.h>
+#include <wolf_navigation_utils/navpoint.h>
 
 #include <sensor_msgs/BatteryState.h>
 #include <pluginlib/class_list_macros.h>
 
 namespace task_homing {
 
-class TaskHoming : public wolf_navigation::Task
+class TaskHoming : public task_interface::Task
 {
 
 public:
@@ -39,7 +39,7 @@ public:
   TaskHoming() {}
   virtual ~TaskHoming() override;
 
-  virtual void init(unsigned int priority, wolf_navigation::TaskManager* task_manager, const std::string& task_name = "task_homing") override;
+  virtual void init(unsigned int priority, task_interface::TaskManager* task_manager, const std::string& task_name = "task_homing") override;
 
 protected:
 
@@ -59,8 +59,6 @@ private:
 
   void addHomeCallback(const geometry_msgs::PoseStamped& home);
 
-  ros::NodeHandle nh_;
-
   std::string battery_level_visual_;
   double battery_level_trigger_;
   double battery_level_;
@@ -77,7 +75,7 @@ private:
 
 } // namespace
 
-PLUGINLIB_EXPORT_CLASS(task_homing::TaskHoming, wolf_navigation::Task)
+PLUGINLIB_EXPORT_CLASS(task_homing::TaskHoming, task_interface::Task)
 
 #endif
 

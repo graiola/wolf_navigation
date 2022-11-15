@@ -1,7 +1,7 @@
-#include "wolf_navigation/tasks/task.h"
-#include "wolf_navigation/task_manager.h"
+#include "task_interface/task_interface.h"
+#include "task_interface/task_manager.h"
 
-namespace wolf_navigation
+namespace task_interface
 {
 
 std::string enumToString(const Task::state_t& state)

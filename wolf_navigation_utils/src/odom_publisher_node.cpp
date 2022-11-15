@@ -43,7 +43,7 @@ int main(int argc, char** argv)
 
   ros::NodeHandle n(ns); // load the relative namespace
 
-  wolf_navigation::OdomPublisher odom_publisher(n);
+  wolf_navigation_utils::OdomPublisher odom_publisher(n);
   odom_publisher.init();
 
   ros::spin();

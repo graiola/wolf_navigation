@@ -21,7 +21,7 @@
 #ifndef TASK_EXPLORATION_H
 #define TASK_EXPLORATION_H
 
-#include <wolf_navigation/tasks/task.h>
+#include <task_interface/task_interface.h>
 
 #include <task_exploration/costmap_client.h>
 #include <task_exploration/frontier_search.h>
@@ -33,7 +33,7 @@
 
 namespace task_exploration {
 
-class TaskExploration : public wolf_navigation::Task
+class TaskExploration : public task_interface::Task
 {
 
 public:
@@ -43,7 +43,7 @@ public:
   TaskExploration() {}
   virtual ~TaskExploration() override;
 
-  virtual void init(unsigned int priority, wolf_navigation::TaskManager* task_manager, const std::string& task_name = "task_exploration") override;
+  virtual void init(unsigned int priority, task_interface::TaskManager* task_manager, const std::string& task_name = "task_exploration") override;
 
 protected:
 
@@ -100,7 +100,7 @@ private:
 
 } // namespace
 
-PLUGINLIB_EXPORT_CLASS(task_exploration::TaskExploration, wolf_navigation::Task)
+PLUGINLIB_EXPORT_CLASS(task_exploration::TaskExploration, task_interface::Task)
 
 #endif
 

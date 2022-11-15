@@ -1,5 +1,5 @@
-#include "wolf_navigation/tasks/navpoint.h"
-#include "wolf_navigation/tasks/common.h"
+#include "wolf_navigation_utils/navpoint.h"
+#include "wolf_navigation_utils/common.h"
 #include <tf/transform_datatypes.h>
 
 
@@ -140,7 +140,7 @@ void Navpoint::createMarker(const unsigned int& id, const move_base_msgs::MoveBa
   marker_.scale.y = 1.0;
   marker_.scale.z = 1.0;
   marker_.color = color;
-  marker_.mesh_resource = "package://wolf_navigation/media/navpoint.dae";
+  marker_.mesh_resource = "package://wolf_navigation_utils/media/navpoint.dae";
 }
 
 

@@ -1,6 +1,5 @@
 #include "task_exploration/costmap_server.h"
 
-
 using namespace costmap_2d;
 using namespace tf2_ros;
 

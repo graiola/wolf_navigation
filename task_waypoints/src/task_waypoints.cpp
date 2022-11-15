@@ -1,7 +1,7 @@
 #include "task_waypoints/task_waypoints.h"
-#include <wolf_navigation/task_manager.h>
+#include <task_interface/task_manager.h>
 
-using namespace wolf_navigation;
+using namespace task_interface;
 
 namespace task_waypoints
 {

@@ -1,5 +1,5 @@
-#ifndef WOLF_NAVIGATION_NAVPOINT_H
-#define WOLF_NAVIGATION_NAVPOINT_H
+#ifndef WOLF_NAVIGATION_UTILS_NAVPOINT_H
+#define WOLF_NAVIGATION_UTILS_NAVPOINT_H
 
 #include <ros/ros.h>
 #include <ros/time.h>

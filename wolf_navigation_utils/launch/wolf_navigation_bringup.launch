@@ -81,10 +81,12 @@
 
     <!-- Loading plugins params -->
     <rosparam file="$(find task_exploration)/params/params.yaml" command="load" subst_value="true"/>
+    <rosparam file="$(find task_homing)/params/params.yaml" command="load" subst_value="true"/>
+    <rosparam file="$(find task_waypoints)/params/params.yaml" command="load" subst_value="true"/>
     <!-- Spawn the task manager node -->
-    <node pkg="wolf_navigation" type="task_manager_node" respawn="false" name="task_manager_node" output="screen">
+    <node pkg="task_interface" type="task_manager_node" respawn="false" name="task_manager_node" output="screen">
           <param name="frequency" value="10.0"/>
-          <rosparam file="$(find wolf_navigation)/params/plugins.yaml" command="load"/>
+          <rosparam file="$(find task_interface)/params/plugins.yaml" command="load"/>
     </node>
 
 </launch>

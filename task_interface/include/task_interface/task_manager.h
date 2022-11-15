@@ -18,11 +18,11 @@
  *
 */
 
-#ifndef WOLF_NAVIGATION_TASK_MANAGER
-#define WOLF_NAVIGATION_TASK_MANAGER
+#ifndef TASK_MANAGER_H
+#define TASK_MANAGER_H
 
 
-#include <wolf_navigation/tasks/task.h>
+#include <task_interface/task_interface.h>
 
 // STD
 #include <mutex>
@@ -38,7 +38,7 @@
 
 typedef actionlib::SimpleActionClient<move_base_msgs::MoveBaseAction> MoveBaseClient;
 
-namespace wolf_navigation {
+namespace task_interface {
 
 class TaskManager
 {

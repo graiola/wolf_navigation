@@ -1,7 +1,7 @@
 #include "task_homing/task_homing.h"
-#include <wolf_navigation/task_manager.h>
+#include <task_interface/task_manager.h>
 
-using namespace wolf_navigation;
+using namespace task_interface;
 
 namespace task_homing
 {
@@ -13,11 +13,13 @@ void TaskHoming::init(unsigned int priority, TaskManager* task_manager, const st
 
   battery_level_visual_ = "100%";
   battery_level_ = 100.0;
-  battery_control_ = true;
 
+  nh_.param("battery_control", battery_control_, true);
   nh_.param("battery_level_trigger", battery_level_trigger_, 10.0);
   std::string battery_topic = "battery_state";
   nh_.param("battery_topic", battery_topic);
+  std::string home_topic = "home";
+  nh_.param("home_topic", home_topic);
 
   #ifdef RT_GUI
   if(rt_gui::RtGuiClient::getIstance().isInitialized())
@@ -29,7 +31,7 @@ void TaskHoming::init(unsigned int priority, TaskManager* task_manager, const st
 
   interactive_marker_server_ = std::make_shared<interactive_markers::InteractiveMarkerServer>("home");
   battery_sub_ = nh_.subscribe(battery_topic, 10, &TaskHoming::batteryStateCallback, this);
-  add_home_sub_ = nh_.subscribe("home", 10, &TaskHoming::addHomeCallback, this);
+  add_home_sub_ = nh_.subscribe(home_topic, 10, &TaskHoming::addHomeCallback, this);
 }
 
 TaskHoming::~TaskHoming()

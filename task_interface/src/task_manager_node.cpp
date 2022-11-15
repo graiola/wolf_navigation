@@ -17,9 +17,9 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>
 */
 
-#include "wolf_navigation/task_manager.h"
+#include "task_interface/task_manager.h"
 
-using namespace wolf_navigation;
+using namespace task_interface;
 
 int main(int argc, char** argv)
 {

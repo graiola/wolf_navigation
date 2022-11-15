@@ -9,7 +9,7 @@ find_package(catkin REQUIRED COMPONENTS
   costmap_2d
   costmap_converter
   wolf_navigation_utils
-  wolf_navigation
+  task_interface
 )
 
 find_package(rt_gui QUIET)
@@ -31,7 +31,7 @@ catkin_package(
     costmap_2d
     costmap_converter
     wolf_navigation_utils
-    wolf_navigation
+    task_interface
 )
 
 ###########

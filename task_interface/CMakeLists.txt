@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.1)
-project(wolf_navigation)
+project(task_interface)
 
 ## Find catkin macros and libraries
 find_package(catkin REQUIRED COMPONENTS
@@ -9,13 +9,13 @@ find_package(catkin REQUIRED COMPONENTS
   nav_msgs
   actionlib
   actionlib_msgs
-  interactive_markers
+  wolf_navigation_utils
 )
 
 find_package(rt_gui QUIET)
 
 if(${rt_gui_FOUND})
-    message("Found rt_gui, creating interfaces for wolf_navigation.")
+    message("Found rt_gui, creating interfaces for task_interface.")
     add_definitions(-DRT_GUI)
 else()
     message("rt_gui not found.")
@@ -29,8 +29,9 @@ catkin_package(
   CATKIN_DEPENDS
     roscpp
     pluginlib
+    wolf_navigation_utils
   INCLUDE_DIRS include
-  LIBRARIES wolf_navigation
+  LIBRARIES task_interface
 )
 
 ###########
@@ -47,25 +48,16 @@ include_directories(
   include
 )
 
-#add_library(wolf_navigation_waypoints
-#  src/tasks/task.cpp
-#  src/tasks/navpoint.cpp
-#  src/tasks/waypoints/waypoints.cpp
-#  src/tasks/waypoints/task_waypoints.cpp
-#)
-#target_link_libraries(wolf_navigation_waypoints ${catkin_LIBRARIES} ${rt_gui_LIBRARIES})
-#
-add_library(wolf_navigation
-  src/tasks/task.cpp
-  src/tasks/navpoint.cpp
+add_library(task_interface
+  src/task_interface.cpp
 )
-target_link_libraries(wolf_navigation ${catkin_LIBRARIES} ${rt_gui_LIBRARIES})
+target_link_libraries(task_interface ${catkin_LIBRARIES} ${rt_gui_LIBRARIES})
 
 add_executable(task_manager_node
   src/task_manager.cpp
   src/task_manager_node.cpp
 )
-target_link_libraries(task_manager_node wolf_navigation ${catkin_LIBRARIES})
+target_link_libraries(task_manager_node task_interface ${catkin_LIBRARIES})
 
 
 #############
@@ -73,15 +65,11 @@ target_link_libraries(task_manager_node wolf_navigation ${catkin_LIBRARIES})
 #############
 
 # install nodes
-install(TARGETS wolf_navigation task_manager_node
+install(TARGETS task_interface task_manager_node
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
-
-install(DIRECTORY media/
-  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/media)
-
 
 install(DIRECTORY params/
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/params

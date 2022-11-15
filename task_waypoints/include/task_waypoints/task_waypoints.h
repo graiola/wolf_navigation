@@ -21,7 +21,7 @@
 #ifndef TASK_WAYPOINTS
 #define TASK_WAYPOINTS
 
-#include <wolf_navigation/tasks/task.h>
+#include <task_interface/task_interface.h>
 
 #include "task_waypoints/waypoints.h"
 
@@ -29,7 +29,7 @@
 
 namespace task_waypoints {
 
-class TaskWaypoints : public wolf_navigation::Task
+class TaskWaypoints : public task_interface::Task
 {
 
 public:
@@ -39,7 +39,7 @@ public:
   TaskWaypoints() {}
   virtual ~TaskWaypoints() override;
 
-  virtual void init(unsigned int priority, wolf_navigation::TaskManager* task_manager, const std::string& task_name = "task_waypoints") override;
+  virtual void init(unsigned int priority, task_interface::TaskManager* task_manager, const std::string& task_name = "task_waypoints") override;
 
 protected:
 
@@ -63,7 +63,7 @@ private:
 
 } // namespace
 
-PLUGINLIB_EXPORT_CLASS(task_waypoints::TaskWaypoints, wolf_navigation::Task)
+PLUGINLIB_EXPORT_CLASS(task_waypoints::TaskWaypoints, task_interface::Task)
 
 #endif
 

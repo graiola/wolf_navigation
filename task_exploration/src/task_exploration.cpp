@@ -1,10 +1,10 @@
 #include "task_exploration/task_exploration.h"
-#include <wolf_navigation/task_manager.h>
+#include <task_interface/task_manager.h>
 
 #include <wolf_navigation_utils/map_saver.h>
 
 using namespace wolf_navigation_utils;
-using namespace wolf_navigation;
+using namespace task_interface;
 
 namespace task_exploration
 {

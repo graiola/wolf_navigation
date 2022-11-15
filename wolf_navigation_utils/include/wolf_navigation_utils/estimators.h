@@ -106,7 +106,7 @@ inline void rpyToRotTranspose(const double& roll, const double& pitch, const dou
 }
 
 
-namespace wolf_navigation
+namespace wolf_navigation_utils
 {
 
 // The tracking camera provides us the following transform: odom_T_trackingcamera

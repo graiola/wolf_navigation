@@ -1,13 +1,13 @@
-#include "wolf_navigation/task_manager.h"
+#include "task_interface/task_manager.h"
 
 #include <pluginlib/class_loader.h>
 
-inline bool compare_priorities (const wolf_navigation::Task* first, const wolf_navigation::Task* second)
+inline bool compare_priorities (const task_interface::Task* first, const task_interface::Task* second)
 {
   return ( first->getPriority() >= second->getPriority() );
 }
 
-namespace wolf_navigation
+namespace task_interface
 {
 
 TaskManager::TaskManager(const std::vector<TaskInfo>& tasks, const double &freq)
@@ -19,12 +19,11 @@ TaskManager::TaskManager(const std::vector<TaskInfo>& tasks, const double &freq)
 {
 
   #ifdef RT_GUI
-  rt_gui::RtGuiClient::getIstance().init("wolf_panel","wolf_navigation");
+  rt_gui::RtGuiClient::getIstance().init("wolf_panel","task_interface");
   #endif
 
-
  // FIXME add factory
- task_loader_.reset(new pluginlib::ClassLoader<Task>("wolf_navigation", "wolf_navigation::Task"));
+ task_loader_.reset(new pluginlib::ClassLoader<Task>("task_interface", "task_interface::Task"));
 
  for(unsigned int i=0;i<tasks.size();i++)
  {

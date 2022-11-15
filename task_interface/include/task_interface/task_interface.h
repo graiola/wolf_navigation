@@ -18,8 +18,8 @@
  *
 */
 
-#ifndef WOLF_NAVIGATION_TASK
-#define WOLF_NAVIGATION_TASK
+#ifndef TASK_INTERFACE_H
+#define TASK_INTERFACE_H
 
 // STD
 #include <mutex>
@@ -31,13 +31,13 @@
 #include <move_base_msgs/MoveBaseGoal.h>
 
 // WoLF
-#include <wolf_navigation/tasks/common.h>
+#include <wolf_navigation_utils/common.h>
 
 #ifdef RT_GUI
 #include <rt_gui/rt_gui_client.h>
 #endif
 
-namespace wolf_navigation {
+namespace task_interface {
 
 class TaskManager;
 

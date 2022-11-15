@@ -1,12 +1,11 @@
-#include "wolf_exploration/frontier_search.h"
+#include <wolf_exploration/frontier_search.h>
+#include <wolf_exploration/costmap_tools.h>
 
 #include <mutex>
 
 #include <costmap_2d/cost_values.h>
 #include <costmap_2d/costmap_2d.h>
 #include <geometry_msgs/Point.h>
-
-#include "wolf_exploration/costmap_tools.h"
 
 namespace frontier_exploration
 {

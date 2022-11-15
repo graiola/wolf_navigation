@@ -1,0 +1,212 @@
+#include "wolf_navigation/tasks/task.h"
+#include "wolf_navigation/task_manager.h"
+
+namespace wolf_navigation
+{
+
+std::string enumToString(const Task::state_t& state)
+{
+  std::string ret = "Idle";
+  switch (state)
+  {
+
+  case Task::state_t::NONE:
+    ret = "None";
+    break;
+
+  case Task::state_t::IDLE:
+    ret = "Idle";
+    break;
+
+  case Task::state_t::RUNNING:
+    ret = "Running";
+    break;
+
+  case Task::state_t::PAUSED:
+    ret = "Paused";
+    break;
+
+  case Task::state_t::FINISHED:
+    ret = "Finished";
+    break;
+  };
+
+  return ret;
+}
+
+void Task::init(unsigned int priority, TaskManager* task_manager, const std::string &task_name)
+{
+  priority_ = priority;
+  state_ = prev_state_ = trigger_ = IDLE;
+  status_ = enumToString(state_);
+  task_manager_ = task_manager;
+  task_name_ = task_name;
+  entry_executed_ = false;
+
+  // create interface
+  #ifdef RT_GUI
+  //if(rt_gui::RtGuiClient::getIstance().init("wolf_panel",getTaskName()))
+  if(rt_gui::RtGuiClient::getIstance().isInitialized())
+  {
+    rt_gui::RtGuiClient::getIstance().addLabel(std::string(getTaskName()),std::string("Status"),    &status_  );
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Start"),   boost::bind(&Task::start,this)  );
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Pause"),   boost::bind(&Task::pause,this)  );
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Stop"),    boost::bind(&Task::stop ,this)  );
+  }
+  #endif
+}
+
+Task::~Task()
+{
+
+}
+
+void Task::start()
+{
+  setTrigger(Task::RUNNING);
+}
+
+void Task::pause()
+{
+  setTrigger(Task::PAUSED);
+}
+
+void Task::stop()
+{
+  setTrigger(Task::IDLE);
+}
+
+void Task::update(double dt)
+{
+
+  dt_ = dt;
+
+  switch (state_)
+  {
+
+  case NONE:
+    break;
+
+  case IDLE:
+
+    if(!entry_executed_)
+    {
+      entryIdle();
+      entry_executed_ = true;
+    }
+
+    onIdle();
+
+    if(trigger_ == RUNNING)
+      requestToRun();
+
+    break;
+
+  case RUNNING:
+
+    if(!entry_executed_)
+    {
+      entryRunning();
+      entry_executed_ = true;
+    }
+
+    onRunning();
+    if(trigger_ == PAUSED)
+      state_ = PAUSED;
+    else if(trigger_ == FINISHED)
+      state_ = FINISHED;
+    else if(trigger_ == IDLE)
+      state_ = IDLE;
+
+    break;
+
+  case PAUSED:
+
+    if(!entry_executed_)
+    {
+      entryPaused();
+      entry_executed_ = true;
+    }
+
+    onPaused();
+
+    if(trigger_ == IDLE)
+      state_ = IDLE;
+    else if(trigger_ == RUNNING)
+      requestToRun();
+
+    break;
+
+  case FINISHED:
+
+    if(!entry_executed_)
+    {
+      entryFinished();
+      entry_executed_ = true;
+    }
+
+    onFinished();
+
+    if(trigger_ == IDLE)
+      state_ = IDLE;
+    else if(trigger_ == RUNNING)
+      requestToRun();
+
+    break;
+  };
+
+  if(prev_state_ != state_) // state changed
+  {
+    entry_executed_ = false;
+    // cleanup the trigger when state changed
+    trigger_ = NONE;
+  }
+
+  prev_state_ = state_;
+
+  status_ = enumToString(state_);
+
+}
+
+void Task::changeState(state_t state)
+{
+  state_ = state;
+}
+
+void Task::setTrigger(state_t trigger)
+{
+  trigger_ = trigger;
+}
+
+Task::state_t Task::getState() const
+{
+  return state_;
+}
+
+unsigned int Task::getPriority() const
+{
+  return priority_;
+}
+
+const std::string &Task::getTaskName()
+{
+  return task_name_;
+}
+
+const move_base_msgs::MoveBaseGoal &Task::getGoal()
+{
+  return goal_;
+}
+
+const double &Task::getPauseTime()
+{
+  return pause_time_;
+}
+
+void Task::requestToRun()
+{
+  task_manager_->requestToRun(this);
+}
+
+
+}  // namespace

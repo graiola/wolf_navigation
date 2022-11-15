@@ -19,8 +19,8 @@
  * original code and license notice here: http://wiki.ros.org/explore_lite
 */
 
-#ifndef WOLF_EXPLORATION_FRONTIER_SEARCH_H
-#define WOLF_EXPLORATION_FRONTIER_SEARCH_H
+#ifndef WOLF_NAVIGATION_FRONTIER_SEARCH_H
+#define WOLF_NAVIGATION_FRONTIER_SEARCH_H
 
 #include <costmap_2d/costmap_2d.h>
 

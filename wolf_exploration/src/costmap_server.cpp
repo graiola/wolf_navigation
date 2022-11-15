@@ -4,7 +4,7 @@
 using namespace costmap_2d;
 using namespace tf2_ros;
 
-namespace wolf_exploration
+namespace wolf_navigation
 {
 
 Costmap2DServer::Costmap2DServer(const std::string& costmap_name)

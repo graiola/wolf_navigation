@@ -30,11 +30,14 @@
 #include <tf/tf.h>
 #include <tf/transform_listener.h>
 
-namespace wolf_exploration
+namespace wolf_navigation
 {
 class Costmap2DClient
 {
 public:
+
+  typedef std::shared_ptr<Costmap2DClient> Ptr;
+
   /**
    * @brief Contructs client and start listening
    * @details Constructor will block until first map update is received and

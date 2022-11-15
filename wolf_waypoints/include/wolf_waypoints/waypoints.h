@@ -1,5 +1,5 @@
-#ifndef WOLF_WAYPOINTS_WAYPOINTS_H
-#define WOLF_WAYPOINTS_WAYPOINTS_H
+#ifndef WOLF_NAVIGATION_WAYPOINTS_H
+#define WOLF_NAVIGATION_WAYPOINTS_H
 
 #include <ros/ros.h>
 #include <ros/time.h>
@@ -13,20 +13,16 @@
 #include <deque>
 #include <mutex>
 
-#include "wolf_waypoints/waypoint.h"
-
-typedef actionlib::SimpleActionClient<move_base_msgs::MoveBaseAction> MoveBaseClient;
+#include "wolf_navigation/tasks/navpoint.h"
 
 class Waypoints
 {
 
 public:
 
-  const std::string CLASS_NAME = "Waypoints";
-
   typedef std::shared_ptr<Waypoints> Ptr;
 
-  Waypoints(ros::NodeHandle& nh, std::shared_ptr<MoveBaseClient> move_base);
+  Waypoints();
 
   ~Waypoints()  {}
 
@@ -36,13 +32,11 @@ public:
 
   void addWaypoint(const geometry_msgs::PointStamped& waypoint);
 
+  void addWaypointCallback(const geometry_msgs::PoseStamped& waypoint);
+
   move_base_msgs::MoveBaseGoal getCurrentWaypointGoal();
 
   int getCurrentWaypointId();
-
-  void cancelGoal();
-
-  void cancelAllGoals();
 
   void removeCurrentWaypoint();
 
@@ -54,16 +48,19 @@ public:
 
   unsigned int getNumberOfWaypoints();
 
+  double getCurrentWaypointPauseTime();
+
 private:
 
-  Waypoint *getWaypoint(const int& idx) const;
+  Navpoint *getWaypoint(const int& idx) const;
 
-  ros::NodeHandle& nh_;
-  std::deque<Waypoint::Ptr> list_;
+  ros::NodeHandle nh_;
+  std::deque<Navpoint::Ptr> list_;
   std::mutex mtx_;
 
-  std::shared_ptr<MoveBaseClient> move_base_;
+  //std::shared_ptr<MoveBaseClient> move_base_;
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
+  ros::Subscriber add_waypoint_sub_;
 };
 
 #endif

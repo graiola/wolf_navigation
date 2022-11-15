@@ -1,10 +1,10 @@
-#include "wolf_exploration/costmap_client.h"
+#include <wolf_exploration/costmap_client.h>
 
 #include <functional>
 #include <mutex>
 #include <string>
 
-namespace wolf_exploration
+namespace wolf_navigation
 {
 // static translation table to speed things up
 std::array<unsigned char, 256> init_translation_table();

@@ -1,4 +1,4 @@
-task_exploration:
+exploration:
   robot_base_frame: $(arg base_frame)
   costmap_topic: "/move_base/global_costmap/costmap"
   costmap_updates_topic: "/move_base/global_costmap/costmap_updates"

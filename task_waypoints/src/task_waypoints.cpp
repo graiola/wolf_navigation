@@ -11,14 +11,16 @@ void TaskWaypoints::init(unsigned int priority, TaskManager* task_manager, const
 
   Task::init(priority,task_manager,task_name);
 
-  patrol_mode_ = false;
+  nh_.param("patrol_mode", patrol_mode_, false);
+  std::string waypoints_topic = "/waypoints";
+  nh_.param("waypoints_topic", waypoints_topic);
 
   #ifdef RT_GUI
   if(rt_gui::RtGuiClient::getIstance().isInitialized())
     rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),&patrol_mode_);
   #endif
 
-  waypoints_.reset(new Waypoints(nh_));
+  waypoints_.reset(new Waypoints(waypoints_topic));
 }
 
 TaskWaypoints::~TaskWaypoints()

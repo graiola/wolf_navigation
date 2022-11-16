@@ -16,9 +16,9 @@ void TaskHoming::init(unsigned int priority, TaskManager* task_manager, const st
 
   nh_.param("battery_control", battery_control_, true);
   nh_.param("battery_level_trigger", battery_level_trigger_, 10.0);
-  std::string battery_topic = "battery_state";
+  std::string battery_topic = "/battery_state";
   nh_.param("battery_topic", battery_topic);
-  std::string home_topic = "home";
+  std::string home_topic = "/home";
   nh_.param("home_topic", home_topic);
 
   #ifdef RT_GUI

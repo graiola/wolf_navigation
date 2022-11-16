@@ -22,7 +22,7 @@ public:
 
   typedef std::shared_ptr<Waypoints> Ptr;
 
-  Waypoints(ros::NodeHandle nh);
+  Waypoints(const std::string &waypoints_topic = "/waypoints");
 
   ~Waypoints()  {}
 

@@ -1,0 +1,3 @@
+waypoints:
+  patrol_mode: false
+  waypoints_topic: "/waypoints"

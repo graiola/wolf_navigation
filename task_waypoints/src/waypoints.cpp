@@ -1,10 +1,9 @@
 #include "task_waypoints/waypoints.h"
 
-Waypoints::Waypoints(ros::NodeHandle nh)
-  :nh_(nh)
+Waypoints::Waypoints(const std::string& waypoints_topic)
 {
   interactive_marker_server_ = std::make_shared<interactive_markers::InteractiveMarkerServer>("waypoints");
-  add_waypoint_sub_ = nh_.subscribe("waypoints", 1000, &Waypoints::addWaypointCallback, this);
+  add_waypoint_sub_ = nh_.subscribe(waypoints_topic, 1000, &Waypoints::addWaypointCallback, this);
 }
 
 void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal)

@@ -29,6 +29,7 @@
 
 // ROS
 #include <move_base_msgs/MoveBaseGoal.h>
+#include <std_srvs/Empty.h>
 
 // WoLF
 #include <wolf_navigation_utils/common.h>
@@ -66,6 +67,8 @@ public:
   void start();
 
   void pause();
+
+  void reset();
 
   void stop();
 
@@ -109,6 +112,19 @@ protected:
 private:
 
   bool entry_executed_;
+
+  bool start(std_srvs::Empty::Request& req, std_srvs::Empty::Response& res);
+
+  bool pause(std_srvs::Empty::Request& req, std_srvs::Empty::Response& res);
+
+  bool reset(std_srvs::Empty::Request& req, std_srvs::Empty::Response& res);
+
+  bool stop(std_srvs::Empty::Request& req, std_srvs::Empty::Response& res);
+
+  ros::ServiceServer start_;
+  ros::ServiceServer pause_;
+  ros::ServiceServer reset_;
+  ros::ServiceServer stop_;
 
 };
 

@@ -46,15 +46,20 @@ void Task::init(unsigned int priority, TaskManager* task_manager, const std::str
 
   // create interface
   #ifdef RT_GUI
-  //if(rt_gui::RtGuiClient::getIstance().init("wolf_panel",getTaskName()))
   if(rt_gui::RtGuiClient::getIstance().isInitialized())
   {
-    rt_gui::RtGuiClient::getIstance().addLabel(std::string(getTaskName()),std::string("Status"),    &status_  );
-    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Start"),   boost::bind(&Task::start,this)  );
-    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Pause"),   boost::bind(&Task::pause,this)  );
-    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Stop"),    boost::bind(&Task::stop ,this)  );
+    rt_gui::RtGuiClient::getIstance().addLabel(std::string(getTaskName()),  std::string("Status"),  &status_  );
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Start"),   boost::bind(&Task::start ,this)  );
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Pause"),   boost::bind(&Task::pause ,this)  );
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Reset"),   boost::bind(&Task::reset ,this)  );
+    rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Stop"),    boost::bind(&Task::stop  ,this)  );
   }
   #endif
+
+  start_ = nh_.advertiseService("start", &Task::start ,this);
+  pause_ = nh_.advertiseService("pause", &Task::pause ,this);
+  reset_ = nh_.advertiseService("reset", &Task::reset ,this);
+  stop_  = nh_.advertiseService("stop",  &Task::stop ,this);
 }
 
 Task::~Task()
@@ -72,9 +77,14 @@ void Task::pause()
   setTrigger(Task::PAUSED);
 }
 
-void Task::stop()
+void Task::reset()
 {
   setTrigger(Task::IDLE);
+}
+
+void Task::stop()
+{
+  setTrigger(Task::FINISHED);
 }
 
 void Task::update(double dt)
@@ -209,5 +219,28 @@ void Task::requestToRun()
   task_manager_->requestToRun(this);
 }
 
+bool Task::start(std_srvs::Empty::Request &/*req*/, std_srvs::Empty::Response &/*res*/)
+{
+  start();
+  return true;
+}
+
+bool Task::pause(std_srvs::Empty::Request &/*req*/, std_srvs::Empty::Response &/*res*/)
+{
+  pause();
+  return true;
+}
+
+bool Task::reset(std_srvs::Empty::Request &/*req*/, std_srvs::Empty::Response &/*res*/)
+{
+  reset();
+  return true;
+}
+
+bool Task::stop(std_srvs::Empty::Request &/*req*/, std_srvs::Empty::Response &/*res*/)
+{
+  stop();
+  return true;
+}
 
 }  // namespace

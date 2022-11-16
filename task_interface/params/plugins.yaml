@@ -1,3 +1,3 @@
 plugins: ["task_exploration::TaskExploration","task_waypoints::TaskWaypoints","task_homing::TaskHoming",]
 priorities: [0,1,10]
-names: ["task_exploration","task_waypoints","task_homing"]
+names: ["exploration","waypoints","homing"]

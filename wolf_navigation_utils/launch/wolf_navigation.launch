@@ -25,7 +25,7 @@
     <arg name="artifacts_mapping" default="false" />
     <arg name="command_vel" default="/$(arg robot_name)/wolf_controller/twist" />
     <arg name="odom" default="true" />
-    <arg name="rviz_gui" value="true" />
+    <arg name="rviz_gui" default="true" />
 
     <include file="$(find wolf_navigation_utils)/launch/wolf_navigation_bringup.launch">
         <arg name="world_name" value="$(arg world_name)" />

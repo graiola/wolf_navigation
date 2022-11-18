@@ -1,4 +1,4 @@
-# WoLF: Whole-body Locomotion Framework for quadruped robots
+# WoLF - Navigation: A navigation stack for the Whole-body Locomotion Framework for quadruped robots
 
 This package contains the navigation stack that can be used in combination with [WoLF](https://github.com/graiola/wolf-setup).
 
@@ -34,22 +34,28 @@ roslaunch wolf_navigation_utils wolf_navigation.launch
 
 ### 2. Tasks:
 
-WoLF navigation gives the possibility to create different navigation tasks as plugin libraries that can be loaded at execution time. Each task adehers to a common virtual interface defined by a `task_interface`. This interface defines a basic API with the ROS world (services and GUI) and a state machine which handle the task execution: 
+WoLF navigation gives the possibility to create different navigation tasks as plugin libraries that can be loaded at run time. Each task adheres to a common virtual interface defined by a  `task_interface`. This interface defines a basic API with the ROS world (services and GUI) and a state machine that manages the task execution:
 
-XXXX
+XXX
 
-The different tasks are loaded in the `task_manager` which manages their execution based on the tasks' priority.
-A task with higher priority can preempt a task with lower priority.
-By default the tasks loaded by the manager are the following: `homing, exploration and waypoints`.
+The various tasks are loaded into the `task_manager` which manages their execution based on their priority.
+Therefore, a higher priority task can preempt a lower priority task without user intervention.
+The default tasks loaded by the manager are the following: `homing, exploration and waypoints`.
 
 #### Homing:
 
-for example the homing task is define a homing procedure in case the battery gets too low, therefore we can assing a higher priority. 
+The homing task is used to define a home position on the map. This position can be used to move the robot back if a certain condition is triggered, e.g. when the battery level drops below a certain threshold. 
+By default, this task is set to a higher priority.
+
+XXX
 
 #### Exploration:
 
+XXX
+
 #### Waypoints:
 
+XXX
 
 ## Dependencies:
 
@@ -91,7 +97,7 @@ To enable the velodyne simulation using the gpu with gazebo type the following c
  sudo apt update &&  sudo apt upgrade -y
  ```
  
- ## Notes:
+## Notes:
 
 To select the gazebo environment and the robot to use please take a look at the [wolf_gazebo_resources](https://github.com/graiola/wolf_gazebo_resources) and
 [wolf_descriptions](https://github.com/graiola/wolf_descriptions) packages.

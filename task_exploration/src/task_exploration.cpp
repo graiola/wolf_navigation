@@ -134,6 +134,7 @@ void TaskExploration::onFinished()
 
 void TaskExploration::entryIdle()
 {
+  goals_blacklist_.clear();
 }
 
 void TaskExploration::entryPaused()

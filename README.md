@@ -1,30 +1,22 @@
 # WoLF: Whole-body Locomotion Framework for quadruped robots
 
-This package contains the navigation stack to be used with [WoLF](https://github.com/graiola/wolf-setup).
+This package contains the navigation stack that can be used in combination with [WoLF](https://github.com/graiola/wolf-setup).
 
-## Maintainers:
+## Features:
 
-Federico Rollo, Gennaro Raiola
-
-## How to use it:
 The package provides the following features:
-- Navigation in known and unknown enviroments
-- Waypoints selection for navigation and patroling
-- Exploration and mapping
-- Homing procedure
 
-#### Tasks
+1. **Navigation and localization** in known and unknown enviroments.
+2.  **Tasks scheduling and execution**:
+	* **Homing** procedure to get the robot back to a default position in the map.
+	* **Exploration** of unknown enviroments.
+	* **Waypoints** navigation and patroling.
 
-WoLF navigations is based on the concept of tasks; each task is a separate behaviour with its own state machine defined as:
+### 1. Navigation and localization:
 
-XXXX
-
-Each task provides a basic graphic interface
-
-
-#### 1) Navigation:
-
-![spot_nav](https://user-images.githubusercontent.com/76060218/153372357-cba270e2-ee80-4032-a45b-91c43fe6bcfb.png)
+<div align="center">
+<img src="docs/imgs/spot_nav.png" width="500" height="300" />
+</div>
 
 To perform navigation in a known enviroment you need a map already created and saved in `https://github.com/graiola/wolf_navigation/tree/master/wolf_navigation_utils/maps`.
 
@@ -40,31 +32,32 @@ otherwise, to perform navigation in a unknown enviroment:
 roslaunch wolf_navigation_utils wolf_navigation.launch
 ```
 
-#### 2) Waypoints:
+### 2. Tasks:
 
+WoLF navigation gives the possibility to create different navigation tasks as plugin libraries that can be loaded at execution time. Each task adehers to a common virtual interface defined by a `task_interface`. This interface defines a basic API with the ROS world (services and GUI) and a state machine which handle the task execution: 
 
-#### 3) Exploration:
+XXXX
 
+The different tasks are loaded in the `task_manager` which manages their execution based on the tasks' priority.
+A task with higher priority can preempt a task with lower priority.
+By default the tasks loaded by the manager are the following: `homing, exploration and waypoints`.
 
-#### Notes:
+#### Homing:
 
-To select the gazebo environment and the robot to use please take a look at the [wolf_gazebo_resources](https://github.com/graiola/wolf_gazebo_resources) and
-[wolf_descriptions](https://github.com/graiola/wolf_descriptions) packages.
+for example the homing task is define a homing procedure in case the battery gets too low, therefore we can assing a higher priority. 
+
+#### Exploration:
+
+#### Waypoints:
+
 
 ## Dependencies:
 
-#### Set velodyne gpus dependencies for gazebo:
+### WoLF dependencies:
 
-To enable the velodyne simulation using the gpu with gazebo type the following commands in the terminal: 
- ```
- sudo sh -c 'echo "deb http://packages.osrfoundation.org/gazebo/ubuntu $(lsb_release -sc) main" > /etc/apt/sources.list.d/gazebo-stable.list'
- sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys D2486D2DD83DB69272AFE98867170598AF249743
- ```
- ```
- sudo apt update &&  sudo apt upgrade -y
- ```
+XXX
 
-#### ROS dependencies:
+### ROS dependencies:
 
 To install the required ros dependencies use the following command:
 
@@ -87,3 +80,18 @@ sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan \
                      -y
 ```
 
+### Velodyne gpus dependencies for gazebo:
+
+To enable the velodyne simulation using the gpu with gazebo type the following commands in the terminal: 
+ ```
+ sudo sh -c 'echo "deb http://packages.osrfoundation.org/gazebo/ubuntu $(lsb_release -sc) main" > /etc/apt/sources.list.d/gazebo-stable.list'
+ sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys D2486D2DD83DB69272AFE98867170598AF249743
+ ```
+ ```
+ sudo apt update &&  sudo apt upgrade -y
+ ```
+ 
+ ## Notes:
+
+To select the gazebo environment and the robot to use please take a look at the [wolf_gazebo_resources](https://github.com/graiola/wolf_gazebo_resources) and
+[wolf_descriptions](https://github.com/graiola/wolf_descriptions) packages.

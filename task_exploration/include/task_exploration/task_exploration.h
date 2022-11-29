@@ -22,9 +22,9 @@
 #define TASK_EXPLORATION_H
 
 #include <task_interface/task_interface.h>
-
-#include <task_exploration/costmap_client.h>
 #include <task_exploration/frontier_search.h>
+
+#include <wolf_navigation_utils/costmap/costmap_client.h>
 
 #include <std_msgs/ColorRGBA.h>
 #include <visualization_msgs/MarkerArray.h>
@@ -65,7 +65,7 @@ private:
 
   bool goalOnBlacklist(const geometry_msgs::Point& point);
 
-  void visualizeFrontiers(const std::vector<frontier_exploration::Frontier>& frontiers);
+  void visualizeFrontiers(const std::vector<Frontier>& frontiers);
 
   void saveExploredMap(std::string mapname);
 
@@ -73,7 +73,7 @@ private:
 
   ros::Publisher marker_array_publisher_;
 
-  frontier_exploration::FrontierSearch search_;
+  FrontierSearch search_;
 
   size_t last_markers_count_;
 
@@ -88,7 +88,7 @@ private:
   ros::Duration progress_timeout_;
   std::string map_name_;
 
-  Costmap2DClient::Ptr costmap_client_;
+  wolf_navigation_utils::Costmap2DClient::Ptr costmap_client_;
 
   // parameters
   double potential_scale_;

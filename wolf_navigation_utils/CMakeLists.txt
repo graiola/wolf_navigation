@@ -13,12 +13,14 @@ find_package(catkin REQUIRED COMPONENTS
     tf2_eigen
     rt_gui
     message_filters
+    costmap_2d
+    costmap_converter
     interactive_markers
     )
 
 catkin_package(
     INCLUDE_DIRS include
-    LIBRARIES wolf_navigation_utils
+    LIBRARIES common_utils costmap_utils
     )
 
 include_directories(
@@ -28,14 +30,17 @@ include_directories(
 )
 
 # odom publisher node
-add_executable(odom_publisher_node src/odom_publisher.cpp src/estimators.cpp src/odom_publisher_node.cpp)
+add_executable(odom_publisher_node src/odom/odom_publisher.cpp src/odom/estimators.cpp src/odom/odom_publisher_node.cpp)
 target_link_libraries(odom_publisher_node ${catkin_LIBRARIES})
 
 # utils library
-add_library(wolf_navigation_utils src/map_saver.cpp src/navpoint.cpp)
-target_link_libraries(wolf_navigation_utils ${catkin_LIBRARIES})
+add_library(common_utils src/common/map_saver.cpp src/common/navpoint.cpp)
+target_link_libraries(common_utils ${catkin_LIBRARIES})
 
-install(TARGETS odom_publisher_node wolf_navigation_utils
+add_library(costmap_utils src/costmap/costmap_client.cpp src/costmap/costmap_server.cpp)
+target_link_libraries(costmap_utils ${catkin_LIBRARIES})
+
+install(TARGETS odom_publisher_node common_utils costmap_utils
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

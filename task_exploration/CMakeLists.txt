@@ -28,8 +28,6 @@ catkin_package(
   CATKIN_DEPENDS
     roscpp
     pluginlib
-    costmap_2d
-    costmap_converter
     wolf_navigation_utils
     task_interface
 )
@@ -49,8 +47,6 @@ include_directories(
 )
 
 add_library(task_exploration
-  src/costmap_client.cpp
-  src/costmap_server.cpp
   src/frontier_search.cpp
   src/task_exploration.cpp
 )

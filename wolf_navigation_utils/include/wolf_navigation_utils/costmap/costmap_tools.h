@@ -19,15 +19,15 @@
  * original code and license notice here: http://wiki.ros.org/explore_lite
 */
 
-#ifndef TASK_EXPLORATION_COSTMAP_TOOLS_H
-#define TASK_EXPLORATION_COSTMAP_TOOLS_H
+#ifndef WOLF_NAVIGATION_UTILS_COSTMAP_TOOLS_H
+#define WOLF_NAVIGATION_UTILS_COSTMAP_TOOLS_H
 
 #include <costmap_2d/costmap_2d.h>
 #include <geometry_msgs/PointStamped.h>
 #include <geometry_msgs/PolygonStamped.h>
 #include <ros/ros.h>
 
-namespace frontier_exploration
+namespace wolf_navigation_utils
 {
 /**
  * @brief Determine 4-connected neighbourhood of an input cell, checking for map

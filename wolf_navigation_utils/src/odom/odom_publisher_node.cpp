@@ -31,7 +31,7 @@
 #include <tf2_eigen/tf2_eigen.h>
 #include <nav_msgs/Odometry.h>
 
-#include "wolf_navigation_utils/odom_publisher.h"
+#include "wolf_navigation_utils/odom/odom_publisher.h"
 
 #define NODE_NAME "odom_publisher_node"
 

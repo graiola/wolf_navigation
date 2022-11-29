@@ -59,6 +59,8 @@ protected:
 
 private:
 
+  void searchFrontiers();
+
   bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, const double &radius);
 
   bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal);
@@ -89,6 +91,8 @@ private:
   std::string map_name_;
 
   Costmap2DClient::Ptr costmap_client_;
+
+  std::vector<frontier_exploration::Frontier> frontiers_;
 
   // parameters
   double potential_scale_;

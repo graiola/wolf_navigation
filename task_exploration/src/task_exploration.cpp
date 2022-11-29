@@ -70,31 +70,31 @@ void TaskExploration::onPaused()
 void TaskExploration::onRunning()
 {
 
-  auto robot_pose = costmap_client_->getRobotPose();
+  if (task_manager_->isGoalReached() || task_manager_->isGoalAborted())
+    searchFrontiers();
 
   move_base_msgs::MoveBaseGoal goal;
   double goal_distance;
 
-  auto frontiers = search_.searchFrom(robot_pose.position);
-  if (frontiers.empty())
+  if (frontiers_.empty())
   {
-    ROS_INFO("no more frontiers left to explore");
+    ROS_INFO("No more frontiers left to explore");
     setTrigger(state_t::FINISHED);
     return;
   }
 
   // publish frontiers as visualization markers
   if (visualize_)
-    visualizeFrontiers(frontiers);
+    visualizeFrontiers(frontiers_);
 
   // find FIRST non blacklisted frontier
-  auto frontier = std::find_if_not(frontiers.begin(), frontiers.end(), [this](const frontier_exploration::Frontier& f)
+  auto frontier = std::find_if_not(frontiers_.begin(), frontiers_.end(), [this](const frontier_exploration::Frontier& f)
   {
     return goalOnBlacklist(f.centroid);
   });
-  if (frontier == frontiers.end())
+  if (frontier == frontiers_.end())
   {
-    ROS_INFO("no more reachable frontiers left to explore");
+    ROS_INFO("No more reachable frontiers left to explore");
     setTrigger(state_t::FINISHED);
     return;
   }
@@ -120,7 +120,8 @@ void TaskExploration::onRunning()
   if (current_time - last_progress_  > progress_timeout_)
   {
     goals_blacklist_.push_back(goal);
-    ROS_INFO("adding current goal to black list");
+    ROS_INFO("Adding current goal to black list");
+    searchFrontiers();
     return;
   }
 
@@ -142,11 +143,18 @@ void TaskExploration::entryPaused()
 
 void TaskExploration::entryRunning()
 {
+  searchFrontiers();
 }
 
 void TaskExploration::entryFinished()
 {
   saveExploredMap(map_name_);
+}
+
+void TaskExploration::searchFrontiers()
+{
+  auto robot_pose = costmap_client_->getRobotPose();
+  frontiers_ = search_.searchFrom(robot_pose.position);
 }
 
 bool TaskExploration::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, const double& radius)

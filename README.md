@@ -1,60 +1,69 @@
-# WoLF: Whole-body Locomotion Framework for quadruped robots
+# WoLF - Navigation: A navigation stack for the Whole-body Locomotion Framework for quadruped robots
 
-This package contains the navigation stack to be used with [WoLF](https://github.com/graiola/wolf-setup).
+This package contains the navigation stack that can be used in combination with [WoLF](https://github.com/graiola/wolf-setup).
 
-## Maintainers:
+## Features:
 
-Federico Rollo, Gennaro Raiola
-
-## How to use it:
 The package provides the following features:
-1) Navigation in known and unknown enviroments
-2) Waypoints selection for navigation
-3) Exploration and mapping
 
-#### 1) Navigation:
+1. **Navigation and localization** in known and unknown enviroments.
+2.  **Tasks scheduling and execution**:
+	* **Homing** procedure to get the robot back to a default position in the map.
+	* **Exploration** of unknown enviroments.
+	* **Waypoints** navigation and patroling.
 
-![spot_nav](https://user-images.githubusercontent.com/76060218/153372357-cba270e2-ee80-4032-a45b-91c43fe6bcfb.png)
+### 1. Navigation and localization:
+
+<div align="center">
+<img src="docs/imgs/spot_nav.png" width="500" height="300" />
+</div>
 
 To perform navigation in a known enviroment you need a map already created and saved in `https://github.com/graiola/wolf_navigation/tree/master/wolf_navigation_utils/maps`.
 
 To launch the navigation in the saved map type in the terminal:
 
 ```
-roslaunch wolf_navigation_utils wolf_navigation.launch map_file:=MAP_FILE
+roslaunch wolf_navigation_utils wolf_navigation.launch mapping:=false world_name:=MAP_FILE
 ```
 
 otherwise, to perform navigation in a unknown enviroment: 
 
 ```
-roslaunch wolf_navigation_utils wolf_navigation.launch mapping:=true
+roslaunch wolf_navigation_utils wolf_navigation.launch
 ```
 
-#### 2) Waypoints:
+### 2. Tasks:
 
+WoLF navigation gives the possibility to create different navigation tasks as plugin libraries that can be loaded at run time. Each task adheres to a common virtual interface defined by a  `task_interface`. This interface defines a basic API with the ROS world (services and GUI) and a state machine that manages the task execution:
 
-#### 3) Exploration:
+XXX
 
+The various tasks are loaded into the `task_manager` which manages their execution based on their priority.
+Therefore, a higher priority task can preempt a lower priority task without user intervention.
+The default tasks loaded by the manager are the following: `homing, exploration and waypoints`.
 
-#### Notes:
+#### Homing:
 
-To select the gazebo environment and the robot to use please take a look at the [wolf_gazebo_resources](https://github.com/graiola/wolf_gazebo_resources) and
-[wolf_descriptions](https://github.com/graiola/wolf_descriptions) packages.
+The homing task is used to define a home position on the map. This position can be used to move the robot back if a certain condition is triggered, e.g. when the battery level drops below a certain threshold. 
+By default, this task is set to a higher priority.
+
+XXX
+
+#### Exploration:
+
+XXX
+
+#### Waypoints:
+
+XXX
 
 ## Dependencies:
 
-#### Set velodyne gpus dependencies for gazebo:
+### WoLF dependencies:
 
-To enable the velodyne simulation using the gpu with gazebo type the following commands in the terminal: 
- ```
- sudo sh -c 'echo "deb http://packages.osrfoundation.org/gazebo/ubuntu $(lsb_release -sc) main" > /etc/apt/sources.list.d/gazebo-stable.list'
- sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys D2486D2DD83DB69272AFE98867170598AF249743
- ```
- ```
- sudo apt update &&  sudo apt upgrade -y
- ```
+XXX
 
-#### ROS dependencies:
+### ROS dependencies:
 
 To install the required ros dependencies use the following command:
 
@@ -76,3 +85,19 @@ sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan \
                      ros-${ROS_DISTRO}-costmap-2d              \
                      -y
 ```
+
+### Velodyne gpus dependencies for gazebo:
+
+To enable the velodyne simulation using the gpu with gazebo type the following commands in the terminal: 
+ ```
+ sudo sh -c 'echo "deb http://packages.osrfoundation.org/gazebo/ubuntu $(lsb_release -sc) main" > /etc/apt/sources.list.d/gazebo-stable.list'
+ sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys D2486D2DD83DB69272AFE98867170598AF249743
+ ```
+ ```
+ sudo apt update &&  sudo apt upgrade -y
+ ```
+ 
+## Notes:
+
+To select the gazebo environment and the robot to use please take a look at the [wolf_gazebo_resources](https://github.com/graiola/wolf_gazebo_resources) and
+[wolf_descriptions](https://github.com/graiola/wolf_descriptions) packages.

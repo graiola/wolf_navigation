@@ -1,7 +1,7 @@
 exploration:
   robot_base_frame: $(arg base_frame)
-  costmap_topic: "/move_base/global_costmap/costmap"
-  costmap_updates_topic: "/move_base/global_costmap/costmap_updates"
+  costmap_topic: "/map"
+  costmap_updates_topic: "/map_updates"
   visualize: true
   progress_timeout: 30.0
   potential_scale: 3.0

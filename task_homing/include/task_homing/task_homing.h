@@ -22,7 +22,8 @@
 #define TASK_HOMING
 
 #include <task_interface/task_interface.h>
-#include <wolf_navigation_utils/navpoint.h>
+#include <wolf_navigation_utils/common/navpoint.h>
+#include <wolf_navigation_utils/costmap/costmap_client.h>
 
 #include <sensor_msgs/BatteryState.h>
 #include <pluginlib/class_list_macros.h>
@@ -67,7 +68,11 @@ private:
   ros::Subscriber battery_sub_;
   ros::Subscriber add_home_sub_;
 
+  bool initial_home_set_;
   Navpoint::Ptr home_;
+
+  wolf_navigation_utils::Costmap2DClient::Ptr costmap_client_;
+  std::shared_ptr<tf::TransformListener> tf_listener_;
 
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
 

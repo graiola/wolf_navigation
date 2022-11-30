@@ -18,7 +18,7 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal)
   tf2Scalar roll, pitch, yaw;
   mat.getEulerYPR(yaw,pitch,roll);
 
-  ROS_INFO("add waypoint %i -> [x: %f, y: %f, z: %f, r: %f, p: %f, y: %f]",
+  ROS_INFO("Add waypoint %i -> [x: %f, y: %f, z: %f, r: %f, p: %f, y: %f]",
            id,goal.target_pose.pose.position.x,goal.target_pose.pose.position.y,goal.target_pose.pose.position.z,roll,pitch,yaw);
 
   list_.push_back(std::make_shared<Navpoint>(id,goal,interactive_marker_server_));

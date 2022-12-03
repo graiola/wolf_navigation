@@ -19,8 +19,8 @@
  * original code and license notice here: http://wiki.ros.org/explore_lite
 */
 
-#ifndef task_exploration_COSTMAP_CLIENT_H
-#define task_exploration_COSTMAP_CLIENT_H
+#ifndef WOLF_NAVIGATION_UTILS_COSTMAP_CLIENT_H
+#define WOLF_NAVIGATION_UTILS_COSTMAP_CLIENT_H
 
 #include <costmap_2d/costmap_2d.h>
 #include <geometry_msgs/Pose.h>
@@ -30,7 +30,7 @@
 #include <tf/tf.h>
 #include <tf/transform_listener.h>
 
-namespace task_exploration
+namespace wolf_navigation_utils
 {
 class Costmap2DClient
 {

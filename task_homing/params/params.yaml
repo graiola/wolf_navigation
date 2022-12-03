@@ -3,3 +3,7 @@ homing:
   battery_level_trigger: 10.0
   battery_topic: "/battery_state"
   home_topic: "/home"
+  robot_base_frame: $(arg base_frame)
+  costmap_topic: "/map"
+  costmap_updates_topic: "/map_updates"
+  transform_tolerance: 2.0

@@ -1,5 +1,5 @@
-#include "wolf_navigation_utils/navpoint.h"
-#include "wolf_navigation_utils/common.h"
+#include "wolf_navigation_utils/common/navpoint.h"
+#include "wolf_navigation_utils/common/common.h"
 #include <tf/transform_datatypes.h>
 
 

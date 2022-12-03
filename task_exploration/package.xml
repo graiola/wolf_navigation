@@ -28,9 +28,6 @@
 
   <depend>roscpp</depend>
   <depend>pluginlib</depend>
-  <depend>map_msgs</depend>
-  <depend>costmap_2d</depend>
-  <depend>costmap_converter</depend>
   <depend>wolf_navigation_utils</depend>
   <depend>task_interface</depend>
   <depend condition="$rt_gui_FOUND == True">rt_gui</depend>

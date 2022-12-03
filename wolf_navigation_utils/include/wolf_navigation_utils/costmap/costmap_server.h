@@ -18,8 +18,8 @@
  *
 */
 
-#ifndef TASK_EXPLORATION_COSTMAP_SERVER_H
-#define TASK_EXPLORATION_COSTMAP_SERVER_H
+#ifndef WOLF_NAVIGATION_UTILS_COSTMAP_SERVER_H
+#define WOLF_NAVIGATION_UTILS_COSTMAP_SERVER_H
 
 #include <costmap_2d/costmap_2d.h>
 #include <geometry_msgs/Pose.h>
@@ -29,7 +29,7 @@
 #include <tf2_ros/transform_listener.h>
 #include <costmap_2d/costmap_2d_ros.h>
 
-namespace task_exploration
+namespace wolf_navigation_utils
 {
 class Costmap2DServer
 {

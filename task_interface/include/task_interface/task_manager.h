@@ -78,6 +78,7 @@ public:
 
   typedef std::shared_ptr<TaskManager> Ptr;
 
+  TaskManager(const double& freq = 10.0);
   TaskManager(const std::vector<TaskInfo>& tasks, const double& freq = 10.0);
   ~TaskManager();
 
@@ -96,6 +97,8 @@ protected:
   void reset();
 
 private:
+
+  bool loadTask(const TaskInfo& task);
 
   std::vector<Task::Ptr> tasks_;
   RunningTask running_task_;

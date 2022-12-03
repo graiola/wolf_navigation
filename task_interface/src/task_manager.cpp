@@ -10,38 +10,25 @@ inline bool compare_priorities (const task_interface::Task* first, const task_in
 namespace task_interface
 {
 
-TaskManager::TaskManager(const std::vector<TaskInfo>& tasks, const double &freq)
+TaskManager::TaskManager(const double &freq)
   :timer_(0.0)
   ,goal_reached_(false)
   ,goal_aborted_(false)
   ,same_goal_(false)
   ,freq_(freq)
 {
-
-  #ifdef RT_GUI
+#ifdef RT_GUI
   rt_gui::RtGuiClient::getIstance().init("wolf_panel","task_interface");
-  #endif
+#endif
+  task_loader_.reset(new pluginlib::ClassLoader<Task>("task_interface", "task_interface::Task"));
+  move_base_.reset(new MoveBaseClient("move_base", true));
+}
 
- // FIXME add factory
- task_loader_.reset(new pluginlib::ClassLoader<Task>("task_interface", "task_interface::Task"));
-
- for(unsigned int i=0;i<tasks.size();i++)
- {
-   try
-   {
-       ROS_INFO("Loading plugin %s with name %s and priority %i",tasks[i].plugin_.c_str(),tasks[i].name_.c_str(),tasks[i].priority_);
-       tasks_.push_back(task_loader_->createInstance(tasks[i].plugin_));
-       tasks_.back()->init(tasks[i].priority_,this,tasks[i].name_);
-
-   }
-   catch(pluginlib::PluginlibException& ex)
-   {
-     ROS_ERROR("The %s plugin failed to load for some reason. Error: %s", tasks[i].plugin_.c_str(), ex.what());
-     return;
-   }
-  }
-
- move_base_.reset(new MoveBaseClient("move_base", true));
+TaskManager::TaskManager(const std::vector<TaskInfo>& tasks, const double &freq)
+  :TaskManager(freq)
+{
+  for(unsigned int i=0;i<tasks.size();i++)
+    loadTask(tasks[i]);
 }
 
 TaskManager::~TaskManager()
@@ -49,6 +36,23 @@ TaskManager::~TaskManager()
   // http://wiki.ros.org/pluginlib/Troubleshooting
   for(unsigned int i=0;i<tasks_.size();i++)
     tasks_[i].reset();
+}
+
+bool TaskManager::loadTask(const TaskInfo& task)
+{
+  try
+  {
+    ROS_INFO("Loading plugin %s with name %s and priority %i",task.plugin_.c_str(),task.name_.c_str(),task.priority_);
+    tasks_.push_back(task_loader_->createInstance(task.plugin_));
+    tasks_.back()->init(task.priority_,this,task.name_);
+
+  }
+  catch(pluginlib::PluginlibException& ex)
+  {
+    ROS_ERROR("The %s plugin failed to load for some reason. Error: %s", task.plugin_.c_str(), ex.what());
+    return false;
+  }
+  return true;
 }
 
 void TaskManager::loop()

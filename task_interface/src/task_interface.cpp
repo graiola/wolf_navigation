@@ -64,7 +64,9 @@ void Task::init(unsigned int priority, TaskManager* task_manager, const std::str
 
 Task::~Task()
 {
-
+  #ifdef RT_GUI
+  rt_gui::RtGuiClient::getIstance().remove(getTaskName());
+  #endif
 }
 
 void Task::start()

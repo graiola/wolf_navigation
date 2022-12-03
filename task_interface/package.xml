@@ -19,6 +19,7 @@
   <depend>nav_msgs</depend>
   <depend>actionlib</depend>
   <depend>actionlib_msgs</depend>
+  <depend>message_generation</depend>
   <depend>wolf_navigation_utils</depend>
 
 </package>

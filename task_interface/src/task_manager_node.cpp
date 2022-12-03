@@ -57,7 +57,7 @@ int main(int argc, char** argv)
   for(unsigned int i=0; i<plugins.size(); i++)
     tasks.push_back(TaskManager::TaskInfo(plugins[i],names[i],static_cast<unsigned int>(priorities[i])));
 
-  TaskManager task_manager(tasks,frequency);
+  TaskManager task_manager(n,tasks,frequency);
 
   task_manager.loop();
 

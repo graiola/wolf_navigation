@@ -25,6 +25,7 @@ void TaskWaypoints::init(unsigned int priority, TaskManager* task_manager, const
 
 TaskWaypoints::~TaskWaypoints()
 {
+  waypoints_->removeAllWaypoints();
 }
 
 void TaskWaypoints::onIdle()

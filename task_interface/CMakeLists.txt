@@ -70,10 +70,13 @@ add_executable(task_manager_node
 )
 target_link_libraries(task_manager_node task_interface ${catkin_LIBRARIES})
 
-
 #############
 ## Install ##
 #############
+
+catkin_install_python(PROGRAMS scripts/task_spawner.py
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
 
 # install nodes
 install(TARGETS task_interface task_manager_node

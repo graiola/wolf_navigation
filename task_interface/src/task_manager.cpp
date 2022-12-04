@@ -96,7 +96,7 @@ bool TaskManager::unloadTask(const std::string& task_name)
     }
   }
 
-  if(idx_to_remove)
+  if(idx_to_remove>=0)
   {
     tasks_.erase(tasks_.begin()+idx_to_remove);
     return true;

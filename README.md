@@ -1,4 +1,4 @@
-# WoLF - Navigation: A navigation stack for the Whole-body Locomotion Framework for quadruped robots
+# wolf_navigation: a navigation stack for the whole-body locomotion framework for quadruped robots (WoLF)
 
 This package contains the navigation stack that can be used in combination with [WoLF](https://github.com/graiola/wolf-setup).
 

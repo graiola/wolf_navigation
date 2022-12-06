@@ -44,9 +44,11 @@ void Task::init(unsigned int priority, TaskManager* task_manager, const std::str
   entry_executed_ = false;
   nh_ = ros::NodeHandle(task_name);
 
+  nh_.param("task_gui", spawn_interface_, false);
+
   // create interface
   #ifdef RT_GUI
-  if(rt_gui::RtGuiClient::getIstance().isInitialized())
+  if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
   {
     rt_gui::RtGuiClient::getIstance().addLabel(std::string(getTaskName()),  std::string("Status"),  &status_  );
     rt_gui::RtGuiClient::getIstance().addTrigger(std::string(getTaskName()),std::string("Start"),   boost::bind(&Task::start ,this)  );
@@ -65,7 +67,8 @@ void Task::init(unsigned int priority, TaskManager* task_manager, const std::str
 Task::~Task()
 {
   #ifdef RT_GUI
-  rt_gui::RtGuiClient::getIstance().remove(getTaskName());
+  if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
+    rt_gui::RtGuiClient::getIstance().remove(getTaskName());
   #endif
 }
 

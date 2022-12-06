@@ -11,7 +11,6 @@ find_package(catkin REQUIRED COMPONENTS
     tf2
     tf2_ros
     tf2_eigen
-    rt_gui
     message_filters
     costmap_2d
     costmap_converter

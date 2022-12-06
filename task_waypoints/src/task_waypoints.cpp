@@ -16,7 +16,7 @@ void TaskWaypoints::init(unsigned int priority, TaskManager* task_manager, const
   nh_.param("waypoints_topic", waypoints_topic);
 
   #ifdef RT_GUI
-  if(rt_gui::RtGuiClient::getIstance().isInitialized())
+  if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
     rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),&patrol_mode_);
   #endif
 

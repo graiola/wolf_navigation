@@ -108,6 +108,7 @@ protected:
   double pause_time_;
   std::string status_;
 
+  bool spawn_interface_;
 
 private:
 

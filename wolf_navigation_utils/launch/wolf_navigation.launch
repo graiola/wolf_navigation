@@ -26,6 +26,7 @@
     <arg name="command_vel" default="/$(arg robot_name)/wolf_controller/twist" />
     <arg name="odom" default="true" />
     <arg name="rviz_gui" default="true" />
+    <arg name="task_gui" default="true" />
 
     <include file="$(find wolf_navigation_utils)/launch/wolf_navigation_bringup.launch">
         <arg name="world_name" value="$(arg world_name)" />
@@ -50,6 +51,7 @@
         <arg name="artifacts_mapping" value="$(arg artifacts_mapping)" />
         <arg name="command_vel" value="$(arg command_vel)" />
         <arg name="odom" value="$(arg odom)" />
+        <arg name="task_gui" value="$(arg task_gui)" />
     </include>
 
     <!-- Launch the controller -->

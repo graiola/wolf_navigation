@@ -23,6 +23,8 @@
 
 
 #include <task_interface/task_interface.h>
+#include <task_interface/TaskInfo.h>
+#include <task_interface/TaskName.h>
 
 // STD
 #include <mutex>
@@ -78,7 +80,8 @@ public:
 
   typedef std::shared_ptr<TaskManager> Ptr;
 
-  TaskManager(const std::vector<TaskInfo>& tasks, const double& freq = 10.0);
+  TaskManager(ros::NodeHandle& nh, const double& freq = 10.0);
+  TaskManager(ros::NodeHandle& nh, const std::vector<TaskInfo>& tasks, const double& freq = 10.0);
   ~TaskManager();
 
   void loop();
@@ -91,11 +94,21 @@ public:
 
   bool isGoalChanged();
 
+  bool loadTaskService(task_interface::TaskInfo::Request& req,
+                       task_interface::TaskInfo::Response& res);
+
+  bool unloadTaskService(task_interface::TaskName::Request& req,
+                         task_interface::TaskName::Response& res);
+
 protected:
 
   void reset();
 
 private:
+
+  bool loadTask(const TaskInfo& task);
+
+  bool unloadTask(const std::string& task_name);
 
   std::vector<Task::Ptr> tasks_;
   RunningTask running_task_;
@@ -116,6 +129,11 @@ private:
   std::shared_ptr<pluginlib::ClassLoader<Task> > task_loader_;
 
   double freq_;
+
+  ros::ServiceServer load_task_;
+  ros::ServiceServer unload_task_;
+
+  std::mutex mtx_;
 
 };
 

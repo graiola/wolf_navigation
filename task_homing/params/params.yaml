@@ -1,4 +1,5 @@
 homing:
+  task_gui: $(arg task_gui)
   battery_control: true
   battery_level_trigger: 10.0
   battery_topic: "/battery_state"

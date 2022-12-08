@@ -9,10 +9,20 @@ find_package(catkin REQUIRED COMPONENTS
   nav_msgs
   actionlib
   actionlib_msgs
+  message_generation
   wolf_navigation_utils
 )
 
 find_package(rt_gui QUIET)
+
+add_service_files(
+  FILES
+  TaskInfo.srv
+  TaskName.srv
+)
+
+generate_messages()
+
 
 if(${rt_gui_FOUND})
     message("Found rt_gui, creating interfaces for task_interface.")
@@ -51,6 +61,7 @@ include_directories(
 add_library(task_interface
   src/task_interface.cpp
 )
+add_dependencies(task_interface ${task_interface_EXPORTED_TARGETS})
 target_link_libraries(task_interface ${catkin_LIBRARIES} ${rt_gui_LIBRARIES})
 
 add_executable(task_manager_node
@@ -59,10 +70,13 @@ add_executable(task_manager_node
 )
 target_link_libraries(task_manager_node task_interface ${catkin_LIBRARIES})
 
-
 #############
 ## Install ##
 #############
+
+catkin_install_python(PROGRAMS scripts/task_spawner.py
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
 
 # install nodes
 install(TARGETS task_interface task_manager_node

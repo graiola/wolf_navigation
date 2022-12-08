@@ -52,11 +52,11 @@ void TaskWaypoints::onRunning()
           waypoints_->moveToNextWaypoint();
         else
           waypoints_->removeWaypoint(id);
-        ROS_INFO("reached waypoint %i",id);
+        ROS_INFO("Reached waypoint %i",id);
       }
       else if (task_manager_->isGoalAborted())
       {
-        ROS_WARN("can not reach waypoint %i, aborted",id);
+        ROS_WARN("Can not reach waypoint %i, aborted",id);
         setTrigger(Task::PAUSED);
       }
     }
@@ -72,23 +72,23 @@ void TaskWaypoints::onFinished()
 
 void TaskWaypoints::entryIdle()
 {
-  ROS_INFO("reset all waypoints");
+  ROS_INFO("Reset all waypoints");
   waypoints_->removeAllWaypoints();
 }
 
 void TaskWaypoints::entryPaused()
 {
-  ROS_INFO("stop tracking the current waypoint");
+  ROS_INFO("Stop tracking the current waypoint");
 }
 
 void TaskWaypoints::entryRunning()
 {
-  ROS_INFO("start tracking waypoints");
+  ROS_INFO("Start tracking waypoints");
 }
 
 void TaskWaypoints::entryFinished()
 {
-  ROS_INFO("finished tracking waypoints");
+  ROS_INFO("Finished tracking waypoints");
 }
 
 

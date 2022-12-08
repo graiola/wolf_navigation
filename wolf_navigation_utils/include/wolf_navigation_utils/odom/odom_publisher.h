@@ -32,7 +32,7 @@
 #include <message_filters/subscriber.h>
 #include <message_filters/time_synchronizer.h>
 
-#include "wolf_navigation_utils/estimators.h"
+#include "wolf_navigation_utils/odom/estimators.h"
 
 namespace wolf_navigation_utils {
 

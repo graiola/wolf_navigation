@@ -1,7 +1,7 @@
 #include "task_exploration/task_exploration.h"
 #include <task_interface/task_manager.h>
 
-#include <wolf_navigation_utils/map_saver.h>
+#include <wolf_navigation_utils/common/map_saver.h>
 
 using namespace wolf_navigation_utils;
 using namespace task_interface;
@@ -43,7 +43,7 @@ void TaskExploration::init(unsigned int priority, TaskManager* task_manager, con
 
   costmap_client_ = std::make_shared<Costmap2DClient>(nh_, tf_listener_.get());
 
-  search_ = frontier_exploration::FrontierSearch(costmap_client_->getCostmap(),
+  search_ = FrontierSearch(costmap_client_->getCostmap(),
                                                  potential_scale_, gain_scale_,
                                                  min_frontier_size);
 
@@ -78,7 +78,7 @@ void TaskExploration::onRunning()
   auto frontiers = search_.searchFrom(robot_pose.position);
   if (frontiers.empty())
   {
-    ROS_INFO("no more frontiers left to explore");
+    ROS_INFO("No more frontiers left to explore");
     setTrigger(state_t::FINISHED);
     return;
   }
@@ -88,13 +88,13 @@ void TaskExploration::onRunning()
     visualizeFrontiers(frontiers);
 
   // find FIRST non blacklisted frontier
-  auto frontier = std::find_if_not(frontiers.begin(), frontiers.end(), [this](const frontier_exploration::Frontier& f)
+  auto frontier = std::find_if_not(frontiers.begin(), frontiers.end(), [this](const Frontier& f)
   {
     return goalOnBlacklist(f.centroid);
   });
   if (frontier == frontiers.end())
   {
-    ROS_INFO("no more reachable frontiers left to explore");
+    ROS_INFO("No more reachable frontiers left to explore");
     setTrigger(state_t::FINISHED);
     return;
   }
@@ -120,7 +120,7 @@ void TaskExploration::onRunning()
   if (current_time - last_progress_  > progress_timeout_)
   {
     goals_blacklist_.push_back(goal);
-    ROS_INFO("adding current goal to black list");
+    ROS_INFO("Adding current goal to black list");
     return;
   }
 
@@ -183,7 +183,7 @@ bool TaskExploration::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal)
   return goalOnBlacklist(goal.target_pose.pose.position);
 }
 
-void TaskExploration::visualizeFrontiers(const std::vector<frontier_exploration::Frontier>& frontiers)
+void TaskExploration::visualizeFrontiers(const std::vector<Frontier>& frontiers)
 {
   visualization_msgs::MarkerArray markers_msg;
   std::vector<visualization_msgs::Marker>& markers = markers_msg.markers;
@@ -266,7 +266,7 @@ void TaskExploration::saveExploredMap(std::string mapname)
   while(!map_saver.mapSaved() && ros::ok())
     ros::spinOnce();
 
-  ROS_INFO("explored map saved to %s",std::string(path+mapname).c_str());
+  ROS_INFO("Explored map saved to %s",std::string(path+mapname).c_str());
 }
 
 

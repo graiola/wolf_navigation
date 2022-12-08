@@ -1,4 +1,4 @@
-#include "wolf_navigation_utils/odom_publisher.h"
+#include "wolf_navigation_utils/odom/odom_publisher.h"
 
 using namespace wolf_navigation_utils;
 

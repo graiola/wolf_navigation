@@ -32,7 +32,7 @@
 #include <std_srvs/Empty.h>
 
 // WoLF
-#include <wolf_navigation_utils/common.h>
+#include <wolf_navigation_utils/common/common.h>
 
 #ifdef RT_GUI
 #include <rt_gui/rt_gui_client.h>

@@ -1,5 +1,5 @@
 #include <task_exploration/frontier_search.h>
-#include <task_exploration/costmap_tools.h>
+#include <wolf_navigation_utils/costmap/costmap_tools.h>
 
 #include <mutex>
 
@@ -7,8 +7,11 @@
 #include <costmap_2d/costmap_2d.h>
 #include <geometry_msgs/Point.h>
 
-namespace frontier_exploration
+using namespace wolf_navigation_utils;
+
+namespace task_exploration
 {
+
 using costmap_2d::LETHAL_OBSTACLE;
 using costmap_2d::NO_INFORMATION;
 using costmap_2d::FREE_SPACE;

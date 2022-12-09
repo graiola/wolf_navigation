@@ -7,7 +7,7 @@ This package contains the navigation stack that can be used in combination with 
 The package provides the following features:
 
 1. **Navigation and localization** in known and unknown enviroments.
-2.  **Tasks scheduling and execution**:
+2. **Tasks scheduling and execution**:
 	* **Homing** procedure to get the robot back to a default position in the map.
 	* **Exploration** of unknown enviroments.
 	* **Waypoints** navigation and patroling.
@@ -65,6 +65,8 @@ If you want to use this package in combination with `wolf_controller`, please fo
 
 - [wolf_rviz_plugin](https://github.com/graiola/wolf_rviz_plugin) to use interactive markers for waypoints and homing position.
 - [rt_gui](https://github.com/graiola/rt_gui) to activate the wolf_panel in rviz.
+- [wolf_gazebo_resources](https://github.com/graiola/wolf_gazebo_resources) to select the gazebo environment in which to navigate.
+- [wolf_descriptions](https://github.com/graiola/wolf_descriptions) for the robot descriptions.
 
 #### Note:
 
@@ -73,6 +75,8 @@ If you don't have the wolf_controller you can still run the navigation by provid
 ```
 roslaunch wolf_navigation_utils wolf_navigation.launch launch_controller:=false
 ```
+
+be sure to remap the `/cmd_vel` from `move_base` to your own controller.
 
 ### ROS dependencies:
 
@@ -107,8 +111,3 @@ To enable the velodyne simulation using the gpu with gazebo type the following c
  ```
  sudo apt update &&  sudo apt upgrade -y
  ```
- 
-## Notes:
-
-To select the gazebo environment and the robot to use please take a look at the [wolf_gazebo_resources](https://github.com/graiola/wolf_gazebo_resources) and
-[wolf_descriptions](https://github.com/graiola/wolf_descriptions) packages.

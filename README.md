@@ -61,7 +61,18 @@ XXX
 
 ### WoLF dependencies:
 
-XXX
+If you want to use this package in combination with `wolf_controller`, please follow these [instructions](https://github.com/graiola/wolf-setup#system-installation-for-ubuntu-1804---2004). You can also run `wolf_navigation` without `wolf_controller`, in this case you may need to clone and compile the following packages:
+
+- [wolf_rviz_plugin](https://github.com/graiola/wolf_rviz_plugin) to use interactive markers for waypoints and homing position.
+- [rt_gui](https://github.com/graiola/rt_gui) to activate the wolf_panel in rviz.
+
+#### Note:
+
+If you don't have the wolf_controller you can still run the navigation by providing your own controller and launching:
+
+```
+roslaunch wolf_navigation_utils wolf_navigation.launch launch_controller:=false
+```
 
 ### ROS dependencies:
 

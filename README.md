@@ -1,6 +1,7 @@
 # wolf_navigation: a navigation stack for the whole-body locomotion framework for quadruped robots (WoLF)
 
-This package contains the navigation stack that can be used in combination with [WoLF](https://github.com/graiola/wolf-setup). For a quick demo check out our docker container available [here](https://github.com/graiola/wolf-setup#demos).
+This package contains the navigation stack that can be used in combination with [WoLF](https://github.com/graiola/wolf-setup). 
+For a quick demo check out our docker container available [here](https://github.com/graiola/wolf-setup#demos).
 
 ## Features:
 
@@ -18,7 +19,7 @@ The package provides the following features:
 <img src="docs/imgs/spot_nav.png" width="500" height="300" />
 </div>
 
-To perform navigation in a known enviroment you need a map already created and saved in the map folder located in `/wolf_navigation_utils/maps`.
+To perform navigation in a known enviroment you need a map already created and saved in the map folder located in `./wolf_navigation_utils/maps`.
 
 To launch the navigation in the saved map type in the terminal:
 
@@ -34,17 +35,17 @@ roslaunch wolf_navigation_utils wolf_navigation.launch
 
 ### 2. Tasks:
 
-WoLF navigation gives the possibility to create different navigation tasks as plugin libraries that can be loaded at run time. Each task adheres to a common virtual interface defined by a `task_interface`. This interface defines a basic API with the ROS world (services and GUI) and a state machine that manages the task execution:
+`wolf_navigation` gives the possibility to create different navigation tasks as plugin libraries that can be loaded at run time. Each task adheres to a common virtual interface defined by a `task_interface`. This interface defines a basic API with the ROS world (services and GUI) and a state machine that manages the task execution:
 
 XXX
 
 The various tasks are loaded into the `task_manager` which manages their execution based on their priority.
 Therefore, a higher priority task can preempt a lower priority task without user intervention.
-The default tasks loaded by the manager are defined in `/task_interface/params/plugins.yaml`. We provide the following tasks as default: `homing, exploration and waypoints`.
+The default tasks loaded by the manager are defined in `./task_interface/params/plugins.yaml`. We provide the following default tasks: `homing, exploration and waypoints`.
 
 #### Homing:
 
-The homing task is used to define a home position on the map. This position can be used to move the robot back if a certain condition is triggered, e.g. when the battery level drops below a certain threshold. When navigation is started, the home position is defined as the starting robot position w.r.t the map frame.
+The homing task is used to define a home position on the map. This position can be used to move the robot back if a certain condition is triggered, e.g. when the battery level drops below a certain threshold. When navigation is started, the home position is set as the starting robot position w.r.t the map frame.
 By default, this task is set to a higher priority.
 
 XXX

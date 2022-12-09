@@ -28,6 +28,7 @@
 #include <vector>
 
 // ROS
+#include <ros/ros.h>
 #include <move_base_msgs/MoveBaseGoal.h>
 #include <std_srvs/Empty.h>
 

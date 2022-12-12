@@ -37,7 +37,9 @@ roslaunch wolf_navigation_utils wolf_navigation.launch
 
 `wolf_navigation` gives the possibility to create different navigation tasks as plugin libraries that can be loaded at run time. Each task adheres to a common virtual interface defined by a `task_interface`. This interface defines a basic API with the ROS world (services and GUI) and a state machine that manages the task execution:
 
-XXX
+<div align="center">
+<img src="docs/imgs/state_machine.png" width="500" height="300" />
+</div>
 
 The various tasks are loaded into the `task_manager` which manages their execution based on their priority.
 Therefore, a higher priority task can preempt a lower priority task without user intervention.
@@ -48,15 +50,25 @@ The default tasks loaded by the manager are defined in `./task_interface/params/
 The homing task is used to define a home position on the map. This position can be used to move the robot back if a certain condition is triggered, e.g. when the battery level drops below a certain threshold. When navigation is started, the home position is set as the starting robot position w.r.t the map frame.
 By default, this task is set to a higher priority.
 
-XXX
+<div align="center">
+<img src="docs/imgs/homing.png" width="500" height="300" />
+</div>
 
 #### Exploration:
 
-XXX
+The exploration task is based on the the ROS package [explore_lite](http://wiki.ros.org/explore_lite) by Jiri Horner. With this task the robot will greedly explore its environment until no frontiers can be found. When the exploration is over (i.e. no more frontiers are available to explore) the map is saved and it can be used later to navigate in the explored map.
+
+<div align="center">
+<img src="docs/imgs/exploration.png" width="500" height="300" />
+</div>
 
 #### Waypoints:
 
-XXX
+The waypoints task allows the user to define a set of waypoints for the robot to follow. The waypoints are represented by interactive markers that can be used to: 1) define the waypoint position and orientation in the map, 2) the time the robot has to stop when the waypoint is reached. Furthermore, it is possible to have the robot perform a patrolling routine between waypoints.
+
+<div align="center">
+<img src="docs/imgs/waypoints.png" width="500" height="300" />
+</div>
 
 ## Dependencies:
 

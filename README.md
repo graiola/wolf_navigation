@@ -1,6 +1,7 @@
 # wolf_navigation: a navigation stack for the whole-body locomotion framework for quadruped robots (WoLF)
 
-This package contains the navigation stack that can be used in combination with [WoLF](https://github.com/graiola/wolf-setup). 
+This package contains the navigation stack that can be used in combination with [WoLF](https://github.com/graiola/wolf-setup).
+
 For a quick demo check out our docker container available [here](https://github.com/graiola/wolf-setup#demos) or the following videos with a Unitree Go1 robot navigating and exploring our lab:
 
 <div align="center">

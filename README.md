@@ -2,7 +2,7 @@
 
 This package contains the navigation stack that can be used in combination with [WoLF](https://github.com/graiola/wolf-setup).
 
-For a quick demo check out our docker container available [here](https://github.com/graiola/wolf-setup#demos) or the following videos with a Unitree Go1 robot navigating and exploring our lab:
+For a quick demo check out our docker container [here](https://github.com/graiola/wolf-setup#demos) or the following videos with a Unitree Go1 robot  autonomously navigating and exploring our lab:
 
 <div align="center">
 	<a href="https://youtu.be/aB8KpeUhPTM"> <img src="docs/imgs/go1_waypoints.png" width="300" height="200" /> </a>
@@ -70,7 +70,7 @@ The exploration task is based on the the ROS package [explore_lite](http://wiki.
 
 #### Waypoints:
 
-The waypoints task allows the user to define a set of waypoints for the robot to follow. The waypoints are represented by interactive markers that can be used to: 1) define the waypoint position and orientation in the map, 2) the time the robot has to stop when the waypoint is reached. Furthermore, it is possible to have the robot perform a patrolling routine between waypoints.
+The waypoints task allows the user to define a series of waypoints for the robot to follow. Waypoints are represented by interactive markers that can be used to: 1) define the position and orientation of the waypoint in the map, 2) the time the robot has to stop when the waypoint is reached. Furthermore, it is possible to have the robot perform a patrolling routine between waypoints.
 
 <div align="center">
 <img src="docs/imgs/waypoints.png" width="500" height="300" />
@@ -95,11 +95,11 @@ If you don't have the `wolf_controller` you can still run the navigation by prov
 roslaunch wolf_navigation_utils wolf_navigation.launch launch_controller:=false
 ```
 
-be sure to remap the `/cmd_vel` from `move_base` to your own controller.
+be sure to remap the topic `/cmd_vel` required by `move_base` to the one provided by your own controller.
 
 ### ROS dependencies:
 
-To install the required ros dependencies use the following command:
+To install the required ROS dependencies use the following command:
 
 ```
 sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan \

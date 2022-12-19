@@ -13,10 +13,10 @@ find_package(catkin REQUIRED COMPONENTS
 find_package(rt_gui QUIET)
 
 if(${rt_gui_FOUND})
-    message("Found rt_gui, creating interfaces for ${PROJECT_NAME}")
+    message(STATUS "Found rt_gui, creating interfaces for ${PROJECT_NAME}")
     add_definitions(-DRT_GUI)
 else()
-    message("rt_gui not found.")
+    message(STATUS "rt_gui not found.")
 endif()
 
 ###################################

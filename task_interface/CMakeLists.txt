@@ -25,7 +25,7 @@ generate_messages()
 
 
 if(${rt_gui_FOUND})
-    message("Found rt_gui, creating interfaces for task_interface.")
+    message(STATUS "Found rt_gui, creating interfaces for task_interface.")
     add_definitions(-DRT_GUI)
 else()
     message("rt_gui not found.")

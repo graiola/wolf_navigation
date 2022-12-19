@@ -2,12 +2,16 @@
 
 This package contains the navigation stack that can be used in combination with [WoLF](https://github.com/graiola/wolf-setup).
 
-For a quick demo check out our docker container [here](https://github.com/graiola/wolf-setup#demos) or the following videos with a Unitree Go1 robot  autonomously navigating and exploring our lab:
+For a quick demo check out our docker container [here](https://github.com/graiola/wolf-setup#demos) or the following videos with a Unitree Go1 robot autonomously navigating and exploring our lab:
 
 <div align="center">
 	<a href="https://youtu.be/aB8KpeUhPTM"> <img src="docs/imgs/go1_waypoints.png" width="300" height="200" /> </a>
 	<a href="https://youtu.be/Al37m3KcpcM"> <img src="docs/imgs/go1_exploring.png" width="300" height="200" /> </a>
 </div>
+
+## Authors:
+
+Gennaro Raiola, Federico Rollo, Andrea Zunino.
 
 ## Features:
 
@@ -108,7 +112,7 @@ sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan \
                      ros-${ROS_DISTRO}-velodyne-gazebo-plugins \
                      ros-${ROS_DISTRO}-velodyne-description    \
                      ros-${ROS_DISTRO}-hector-mapping          \
-		     ros-${ROS_DISTRO}-hector-gazebo-plugins   \
+                     ros-${ROS_DISTRO}-hector-gazebo-plugins   \
                      ros-${ROS_DISTRO}-move-base               \
                      ros-${ROS_DISTRO}-global-planner          \
                      ros-${ROS_DISTRO}-dwa-local-planner       \
@@ -118,16 +122,17 @@ sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan \
                      ros-${ROS_DISTRO}-gmapping                \
                      ros-${ROS_DISTRO}-costmap-converter       \
                      ros-${ROS_DISTRO}-costmap-2d              \
+                     ros-${ROS_DISTRO}-robot-localization      \
                      -y
 ```
 
 ### Velodyne gpus dependencies for gazebo:
 
 To enable the velodyne simulation using the gpu with gazebo type the following commands in the terminal: 
- ```
- sudo sh -c 'echo "deb http://packages.osrfoundation.org/gazebo/ubuntu $(lsb_release -sc) main" > /etc/apt/sources.list.d/gazebo-stable.list'
- sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys D2486D2DD83DB69272AFE98867170598AF249743
- ```
- ```
- sudo apt update &&  sudo apt upgrade -y
- ```
+```
+sudo sh -c 'echo "deb http://packages.osrfoundation.org/gazebo/ubuntu $(lsb_release -sc) main" > /etc/apt/sources.list.d/gazebo-stable.list'
+sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys D2486D2DD83DB69272AFE98867170598AF249743
+```
+```
+sudo apt update &&  sudo apt upgrade -y
+```

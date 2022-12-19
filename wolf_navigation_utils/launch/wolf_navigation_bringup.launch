@@ -87,7 +87,6 @@
     <!-- Spawn the task manager node -->
     <node pkg="task_interface" type="task_manager_node" respawn="false" name="task_manager_node" output="screen">
           <param name="frequency" value="10.0"/>
-          <param name="task_gui" value="$(arg task_gui)" />
           <rosparam file="$(find task_interface)/params/plugins.yaml" command="load"/>
     </node>
 

@@ -11,8 +11,7 @@
     <arg name="y_init_pose" default="0"/>
     <arg name="z_init_pose" default="0"/>
     <arg name="yaw_init_pose" default="0"/>
-    <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name)_map.yaml" />
-    <arg name="robot_params" default="" />
+    <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
 
     <!--Map loading -->
     <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file)" respawn="false">

@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <launch>
 
+    <arg name="robot_name" default="spot"/>
     <arg name="world_name" default="empty" />
     <arg name="task_period" default="0.001" />
     <arg name="gazebo_debug" default="false" />
@@ -16,8 +17,6 @@
     <arg name="base_frame" default="base_footprint"/>
     <arg name="scan_topic" default="scan"/>
     <arg name="lidar_pointcloud_topic" default="velodyne_points"/>
-    <arg name="depth_camera_name" default="d435"/>
-    <arg name="robot_params" default="" />
     <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
     <arg name="mapping" default="true" />
     <arg name="artifacts_mapping" default="false" />
@@ -26,10 +25,28 @@
     <arg name="odom_twist_in_local_frame" default="false" />
     <arg name="initial_height_offset" default="false" />
     <arg name="task_gui" default="true" />
+    <arg name="outdoor" default="false" />
+    <arg name="robot_params" default="$(eval find(arg('robot_name') + '_description') + '/params/navigation')"/>
+
+    <!-- Filter the lidar pointcloud -->
+    <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
+        <param name="flat_height" value="-0.25"/>
+        <param name="slope" value="1.0"/>
+        <param name="new_frame" value="base_footprint"/>
+        <param name="pc_topic" value="$(arg lidar_pointcloud_topic)" />
+    </node>
+
+    <!-- Filter the depth camera pointcloud -->
+    <!-- <node pkg="wolf_navigation_utils" type="slope_filter_node" name="depth_filter" output="screen">
+        <param name="flat_height" value="-0.25"/>
+        <param name="slope" value="1.0"/>
+        <param name="new_frame" value="base_footprint"/>
+        <param name="pc_topic" value="$(arg depth_camera_name)/depth/points" />
+    </node> -->
 
     <!-- Convert from PointCould2 to Laserscan -->
     <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
-        <remap from="cloud_in" to="/$(arg lidar_pointcloud_topic)"/>
+        <remap from="cloud_in" to="/$(arg lidar_pointcloud_topic)_filtered"/>
         <param name="use_inf" value="false"/>
         <param name="range_max" value="200"/>
         <param name="max_height" value="0.7"/>
@@ -57,14 +74,26 @@
         <rosparam file="$(arg robot_params)/odom_params.yaml" command="load" subst_value="true"/>
     </node>
 
-    <!-- Run AMCL localization -->
-    <include file="$(find wolf_navigation_utils)/launch/wolf_localization.launch" unless="$(arg mapping)">
-        <arg name="base_frame" default="$(arg base_frame)"/>
-        <arg name="odom_frame" default="$(arg odom_frame)"/>
-        <arg name="scan_topic" default="$(arg scan_topic)"/>
-        <arg name="map_file" default="$(arg map_file)" />
-        <arg name="robot_params" default="$(arg robot_params)" />
-    </include>
+    <!-- Localization -->
+    <group unless="$(arg mapping)">
+        <!-- Run AMCL for indoor localization -->
+        <include file="$(find wolf_navigation_utils)/launch/wolf_indoor_localization.launch" unless="$(arg outdoor)">
+            <arg name="base_frame" default="$(arg base_frame)"/>
+            <arg name="odom_frame" default="$(arg odom_frame)"/>
+            <arg name="scan_topic" default="$(arg scan_topic)"/>
+            <arg name="map_file"   default="$(arg map_file)" />
+        </include>
+        <!-- Run EKF for outdoor localization -->
+        <include file="$(find wolf_navigation_utils)/launch/wolf_outdoor_localization.launch" if="$(arg outdoor)">
+            <arg name="base_frame"   default="$(arg base_frame)"/>
+            <arg name="odom_frame"   default="$(arg odom_frame)"/>
+            <arg name="map_frame"    default="$(arg global_frame)" />
+            <arg name="robot_params" default="$(arg robot_params)" />
+            <arg name="gps_topic"    default="/$(arg robot_name)/gps/fix" />
+            <arg name="imu_topic"    default="/$(arg robot_name)/trunk_imu/data" />
+            <arg name="odom_topic"   default="/t265/odom" /> <!-- FIXME -->
+        </include>
+    </group>
 
     <!-- Run move base -->
     <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">

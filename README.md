@@ -123,6 +123,9 @@ sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan \
                      ros-${ROS_DISTRO}-costmap-converter       \
                      ros-${ROS_DISTRO}-costmap-2d              \
                      ros-${ROS_DISTRO}-robot-localization      \
+                     ros-${ROS_DISTRO}-pcl-ros                 \
+                     ros-${ROS_DISTRO}-pcl-conversions         \
+                     ros-${ROS_DISTRO}-rviz-satellite          \
                      -y
 ```
 

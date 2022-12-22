@@ -13,9 +13,10 @@
 float flat_height;
 float slope_threshold;
 
-std::string flat_frame = "map";
-std::string new_frame  = "base_footprint";
-std::string pc_topic   = "velodyne_points";
+std::string flat_frame    = "map";
+std::string new_frame     = "base_footprint";
+std::string pc_topic_in   = "velodyne_points";
+std::string pc_topic_out  = "velodyne_points_filtered";
 
 ros::Publisher filtered_pc_pub;
 tf2_ros::Buffer tf_buffer;
@@ -35,19 +36,20 @@ int main(int argc, char *argv[])
   // The slope parameter is the upper bound of a height to distance ratio that determines
   // whether a point in a point cloud at a certain location is an obstacle or not
   ros::NodeHandle private_nh("~");
-  private_nh.param<float>("flat_height", flat_height, -0.25);
-  private_nh.param<float>("slope", slope_threshold, 1.0);
-  private_nh.getParam("flat_frame", flat_frame);
-  private_nh.getParam("new_frame",  new_frame);
-  private_nh.getParam("pc_topic",   pc_topic);
+  private_nh.param<float>("flat_height", flat_height,   -0.25);
+  private_nh.param<float>("slope",       slope_threshold, 1.0);
+  private_nh.getParam("flat_frame",      flat_frame);
+  private_nh.getParam("new_frame",       new_frame);
+  private_nh.getParam("pc_topic_in",     pc_topic_in);
+  private_nh.getParam("pc_topic_out",    pc_topic_out);
 
   // Set up a publisher for the filtered point cloud
   // and initialize the buffer so we can lookup transforms
-  filtered_pc_pub = nh.advertise<sensor_msgs::PointCloud2>(pc_topic+"_filtered", 1);
+  filtered_pc_pub = nh.advertise<sensor_msgs::PointCloud2>(pc_topic_out, 1);
   tf2_ros::TransformListener tf_listener(tf_buffer);
 
   // Subscribe to the original point cloud topic
-  ros::Subscriber original_pc_sub = nh.subscribe(pc_topic, 1, &filter_pc);
+  ros::Subscriber original_pc_sub = nh.subscribe(pc_topic_in, 1, &filter_pc);
 
   // Start listening for data and trigger the callback when possible
   ros::spin();

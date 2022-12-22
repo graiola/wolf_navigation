@@ -1,69 +1,138 @@
 <?xml version="1.0" ?>
 <launch>
 
+    <!-- Common args -->
     <arg name="robot_name" default="spot"/>
     <arg name="world_name" default="empty" />
-    <arg name="task_period" default="0.001" />
-    <arg name="gazebo_debug" default="false" />
-    <arg name="gazebo_gui" default="false" />
-    <arg name="rqt_gui" default="false" />
-    <arg name="input_device" default="keyboard" />
-    <arg name="gazebo" default="true" />
-    <arg name="engine" default="ode" />
-    <arg name="launch_controller" default="true" />
-    <arg name="local_planner" default="teb_local_planner/TebLocalPlannerROS" />
-    <arg name="global_planner" default="navfn/NavfnROS"/>
-    <arg name="global_frame" default="map"/>
-    <arg name="odom_frame" default="odom"/>
-    <arg name="base_frame" default="base_footprint"/>
-    <arg name="scan_topic" default="scan"/>
-    <arg name="lidar_pointcloud_topic" default="velodyne_points"/>
-    <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
-    <arg name="mapping" default="true" />
-    <arg name="command_vel" default="/$(arg robot_name)/wolf_controller/twist" />
-    <arg name="odom" default="true" />
-    <arg name="rviz_gui" default="true" />
-    <arg name="task_gui" default="true" />
-    <arg name="outdoor" default="false" />
 
-    <include file="$(find wolf_navigation_utils)/launch/wolf_navigation_bringup.launch">
-        <arg name="robot_name" value="$(arg robot_name)"/>
-        <arg name="world_name" value="$(arg world_name)" />
-        <arg name="task_period" value="$(arg task_period)" />
-        <arg name="gazebo_debug" value="$(arg gazebo_debug)" />
-        <arg name="gazebo_gui" value="$(arg gazebo_gui)" />
-        <arg name="rqt_gui" value="$(arg rqt_gui)" />
-        <arg name="input_device" value="$(arg input_device)" />
-        <arg name="gazebo" value="$(arg gazebo)" />
-        <arg name="engine" value="$(arg engine)" />
-        <arg name="local_planner" value="$(arg local_planner)" />
-        <arg name="global_planner" value="$(arg global_planner)"/>
+    <!-- WoLF navigation args -->
+    <arg name="global_frame" default="map"/>
+    <arg name="odom_frame"   default="odom"/>
+    <arg name="base_frame"   default="base_footprint"/>
+    <arg name="scan_topic"   default="/scan"/>
+    <arg name="lidar_topic"  default="/velodyne_points"/>
+    <arg name="mapping"      default="true" />
+    <arg name="outdoor"      default="false" />
+    <arg name="odom"         default="true" />
+    <arg name="task_gui"     default="true" />
+    <arg name="rviz_gui"     default="true" />
+
+    <!-- WoLF controller args -->
+    <arg name="task_period"       default="0.001" />
+    <arg name="gazebo_debug"      default="false" />
+    <arg name="gazebo_gui"        default="false" />
+    <arg name="rqt_gui"           default="false" />
+    <arg name="input_device"      default="keyboard" />
+    <arg name="gazebo"            default="true" />
+    <arg name="engine"            default="ode" />
+    <arg name="launch_controller" default="true" />
+
+    <!-- Move base args -->
+    <arg name="local_planner"  default="teb_local_planner/TebLocalPlannerROS" />
+    <arg name="global_planner" default="navfn/NavfnROS"/>
+    <arg name="cmd_vel_topic"  default="/$(arg robot_name)/wolf_controller/twist" />
+
+    <!-- Robot specific navigation params -->
+    <arg name="robot_params" default="$(eval find(arg('robot_name') + '_description') + '/params/navigation')"/>
+
+    <!-- Map server file -->
+    <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
+
+    <!-- Map loading -->
+    <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file)" respawn="false" unless="$(arg mapping)">
+        <param name="frame_id" value="$(arg global_frame)"/>
+    </node>
+
+    <!-- Filter the lidar pointcloud -->
+    <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
+         <param name="flat_height"  value="-0.25"/>
+         <param name="slope"        value="1.0"/>
+         <param name="new_frame"    value="$(arg base_frame)"/>
+         <param name="pc_topic_in"  value="$(arg lidar_topic)" />
+         <param name="pc_topic_out" value="$(arg lidar_topic)_filtered" />
+    </node>
+
+    <!-- Filter the depth camera pointcloud -->
+    <!--
+    <node pkg="wolf_navigation_utils" type="slope_filter_node" name="depth_filter" output="screen">
+        <param name="flat_height" value="-0.25"/>
+        <param name="slope" value="1.0"/>
+        <param name="new_frame" value="$(arg base_frame)"/>
+        <param name="pc_topic_in"  value="$(arg depth_topic)" />
+        <param name="pc_topic_out" value="$(arg depth_topic)_filtered" />
+    </node>
+    -->
+
+    <!-- Convert from PointCould2 to Laserscan -->
+    <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
+        <remap from="cloud_in"   to="/$(arg lidar_topic)_filtered"/>
+        <remap from="scan"       to="$(arg scan_topic)" />
+        <param name="use_inf"    value="false"/>
+        <param name="range_max"  value="200"/>
+        <param name="max_height" value="0.7"/>
+    </node>
+
+    <!-- Launch outdoor navigation -->
+    <include file="$(find wolf_navigation_utils)/launch/wolf_outdoor_navigation.launch" if="$(arg outdoor)" >
+        <arg name="robot_params" value="$(arg robot_params)"/>
         <arg name="global_frame" value="$(arg global_frame)"/>
-        <arg name="odom_frame" value="$(arg odom_frame)"/>
-        <arg name="base_frame" value="$(arg base_frame)"/>
-        <arg name="scan_topic" value="$(arg scan_topic)"/>
-        <arg name="lidar_pointcloud_topic" value="$(arg lidar_pointcloud_topic)"/>
-        <arg name="map_file" value="$(arg map_file)" />
-        <arg name="mapping" value="$(arg mapping)" />
-        <arg name="command_vel" value="$(arg command_vel)" />
-        <arg name="odom" value="$(arg odom)" />
-        <arg name="task_gui" value="$(arg task_gui)" />
-        <arg name="outdoor" value="$(arg outdoor)" />
+        <arg name="odom_frame"   value="$(arg odom_frame)"/>
+        <arg name="base_frame"   value="$(arg base_frame)"/>
+        <arg name="scan_topic"   value="$(arg scan_topic)"/>
+        <arg name="gps_topic"    value="/$(arg robot_name)/gps/fix" />
+        <arg name="imu_topic"    value="/$(arg robot_name)/trunk_imu/data" />
+        <arg name="mapping"      value="$(arg mapping)" />
+        <arg name="odom"         value="$(arg odom)" />
     </include>
 
-    <!-- Launch the controller -->
+    <!-- Launch indoor navigation -->
+    <include file="$(find wolf_navigation_utils)/launch/wolf_indoor_navigation.launch" unless="$(arg outdoor)" >
+        <arg name="robot_params" value="$(arg robot_params)"/>
+        <arg name="global_frame" value="$(arg global_frame)"/>
+        <arg name="odom_frame"   value="$(arg odom_frame)"/>
+        <arg name="base_frame"   value="$(arg base_frame)"/>
+        <arg name="scan_topic"   value="$(arg scan_topic)"/>
+        <arg name="lidar_topic"  value="$(arg lidar_topic)"/>
+        <arg name="mapping"      value="$(arg mapping)" />
+        <arg name="odom"         value="$(arg odom)" />
+    </include>
+
+    <!-- Run move base -->
+    <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">
+        <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="global_costmap" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="local_costmap" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/move_base_params.yaml" command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/local_costmap_params.yaml" command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/global_costmap_params.yaml" command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/planners_params.yaml" command="load" subst_value="true"/>
+        <param name="base_local_planner"  value="$(arg local_planner)"/>
+        <param name="base_global_planner" value="$(arg global_planner)"/>
+        <remap from="cmd_vel" to="$(arg cmd_vel_topic)"/>
+    </node>
+
+    <!-- Loading default navigation plugins params -->
+    <rosparam file="$(find task_exploration)/params/params.yaml" command="load" subst_value="true"/>
+    <rosparam file="$(find task_homing)/params/params.yaml" command="load" subst_value="true"/>
+    <rosparam file="$(find task_waypoints)/params/params.yaml" command="load" subst_value="true"/>
+    <!-- Spawn the WoLF navigation task manager -->
+    <node pkg="task_interface" type="task_manager_node" respawn="false" name="task_manager_node" output="screen">
+          <param name="frequency" value="10.0"/>
+          <rosparam file="$(find task_interface)/params/plugins.yaml" command="load"/>
+    </node>
+
+    <!-- Launch the WoLF controller -->
     <include file="$(find wolf_controller)/launch/wolf_controller_bringup.launch" if="$(arg launch_controller)" >
-        <arg name="sensors" value="true" />
-        <arg name="robot_name" value="$(arg robot_name)" />
-        <arg name="world_name" value="$(arg world_name)" />
-        <arg name="task_period" value="$(arg task_period)" />
-        <arg name="rqt_gui" value="$(arg rqt_gui)"/>
-        <arg name="rviz_gui" value="false"/>
-        <arg name="gazebo_gui" value="$(arg gazebo_gui)"/>
+        <arg name="sensors"      value="true" />
+        <arg name="robot_name"   value="$(arg robot_name)" />
+        <arg name="world_name"   value="$(arg world_name)" />
+        <arg name="task_period"  value="$(arg task_period)" />
+        <arg name="rqt_gui"      value="$(arg rqt_gui)"/>
+        <arg name="rviz_gui"     value="false"/>
+        <arg name="gazebo_gui"   value="$(arg gazebo_gui)"/>
         <arg name="gazebo_debug" value="$(arg gazebo_debug)"/>
-        <arg name="gazebo" default="$(arg gazebo)" />
+        <arg name="gazebo"       value="$(arg gazebo)" />
         <arg name="input_device" value="$(arg input_device)"/>
-        <arg name="engine" value="$(arg engine)"/>
+        <arg name="engine"       value="$(arg engine)"/>
     </include>
 
     <!-- Rviz -->

@@ -61,6 +61,7 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
 
   geometry_msgs::PointStamped origin;
   geometry_msgs::TransformStamped transformStamped;
+
   try
   {
     // Find the transform between the real and fake sensor frame,
@@ -68,19 +69,21 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
     // so that we have point cloud data in the fake sensor frame
     transformStamped = tf_buffer.lookupTransform(pc->header.frame_id,
       flat_frame, ros::Time(0), ros::Duration(5.0));
-    geometry_msgs::PointStamped tempOrigin;
-    tempOrigin.point.x = 0;
-    tempOrigin.point.y = 0;
-    tempOrigin.point.z = flat_height;
-    tempOrigin.header = transformStamped.header;
-    tf2::doTransform(tempOrigin, origin, transformStamped);
-    tf2::doTransform(*pc, result, transformStamped);
   }
   catch (tf2::TransformException &ex)
   {
+    // Otherwise keep going. This is necessary if we don't have the map available at the beginning, for
+    // example when we are using ACML for localization (i.e. to create the map)
     ROS_WARN("%s",ex.what());
-    return;
   }
+
+  geometry_msgs::PointStamped tempOrigin;
+  tempOrigin.point.x = 0;
+  tempOrigin.point.y = 0;
+  tempOrigin.point.z = flat_height;
+  tempOrigin.header = transformStamped.header;
+  tf2::doTransform(tempOrigin, origin, transformStamped);
+  tf2::doTransform(*pc, result, transformStamped);
 
   // Filter the point cloud data.
   // If a point's slope in the point cloud is less than the slope_threshold
@@ -131,7 +134,6 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
       }
     }
   }
-
   // Publish the filtered point cloud so move_base can use it
   pcl::toROSMsg(*publishBody, result);
   result.header.frame_id = new_frame;

@@ -19,11 +19,9 @@
     <arg name="lidar_pointcloud_topic" default="velodyne_points"/>
     <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
     <arg name="mapping" default="true" />
-    <arg name="artifacts_mapping" default="false" />
     <arg name="command_vel" default="" />
     <arg name="odom" default="true" />
     <arg name="odom_twist_in_local_frame" default="false" />
-    <arg name="initial_height_offset" default="false" />
     <arg name="task_gui" default="true" />
     <arg name="outdoor" default="false" />
     <arg name="robot_params" default="$(eval find(arg('robot_name') + '_description') + '/params/navigation')"/>

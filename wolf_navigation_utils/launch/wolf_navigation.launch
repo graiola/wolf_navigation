@@ -20,7 +20,6 @@
     <arg name="lidar_pointcloud_topic" default="velodyne_points"/>
     <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
     <arg name="mapping" default="true" />
-    <arg name="artifacts_mapping" default="false" />
     <arg name="command_vel" default="/$(arg robot_name)/wolf_controller/twist" />
     <arg name="odom" default="true" />
     <arg name="rviz_gui" default="true" />
@@ -46,7 +45,6 @@
         <arg name="lidar_pointcloud_topic" value="$(arg lidar_pointcloud_topic)"/>
         <arg name="map_file" value="$(arg map_file)" />
         <arg name="mapping" value="$(arg mapping)" />
-        <arg name="artifacts_mapping" value="$(arg artifacts_mapping)" />
         <arg name="command_vel" value="$(arg command_vel)" />
         <arg name="odom" value="$(arg odom)" />
         <arg name="task_gui" value="$(arg task_gui)" />

@@ -3,11 +3,12 @@ topics:
    compress: true # enable bz2 compression
    rate: 10.0 # rate limit
  - name: "/tf_static"
+ - name: "/odom" # topic name
    compress: true # enable bz2 compression
    rate: 10.0 # rate limit
  - name: "/map"
    compress: true # enable bz2 compression
-   rate: 10.0 # rate limit
+   rate: 1.0 # rate limit
    resend: true
  - name: "/move_base/current_goal"
    compress: true
@@ -15,13 +16,17 @@ topics:
  - name: "/joint_states"
    compress: true
    rate: 10.0
- - name: "/waypoints/feedback"
-   rate: 10.0
  - name: "/waypoints/update"
+   compress: true
    rate: 10.0
- - name: "/home/feedback"
+ - name: "/waypoints/update_full"
+   compress: true
    rate: 10.0
  - name: "/home/update"
+   compress: true
+   rate: 10.0
+ - name: "/home/update_full"
+   compress: true
    rate: 10.0
 #- name: "/home"
 #  compress: true

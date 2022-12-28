@@ -13,13 +13,3 @@ services:
    type: rt_gui/Double
  - name: /task_interface/update_bool
    type: rt_gui/Bool
-   
-   
-   
-   
-
-
-
-
-
-

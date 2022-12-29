@@ -2,11 +2,14 @@ topics:
  - name: "/tf" # topic name
    compress: true # enable bz2 compression
    rate: 10.0 # rate limit
+ - name: "/joint_states"
+   compress: true
+   rate: 10.0
  - name: "/map"
-   compress: true # enable bz2 compression
-   rate: 1.0 # rate limit
+   compress: true
+   rate: 1.0
    resend: true
- - name: "/move_base/current_goal"
+ - name: "/gps/filtered"
    compress: true
    rate: 1.0
  - name: "/waypoints/update"
@@ -21,3 +24,12 @@ topics:
  - name: "/home/update_full"
    compress: true
    rate: 10.0
+ - name: "/move_base/TebLocalPlannerROS/global_plan"
+   compress: true
+   rate: 1.0
+ - name: "/move_base/TebLocalPlannerROS/local_plan"
+   compress: true
+   rate: 1.0
+ - name: "/move_base/current_goal"
+   compress: true
+   rate: 1.0

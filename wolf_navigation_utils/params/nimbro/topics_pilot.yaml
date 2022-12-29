@@ -5,3 +5,9 @@ topics:
 - name: "/home"
   compress: false
   rate: 10.0
+- name: "/waypoints/feedback"
+  compress: true
+  rate: 10.0
+- name: "/home/feedback"
+  compress: true
+  rate: 10.0

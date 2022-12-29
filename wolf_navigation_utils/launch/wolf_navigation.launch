@@ -73,7 +73,7 @@
     </node>
 
     <!-- Launch outdoor navigation -->
-    <include file="$(find wolf_navigation_utils)/launch/wolf_outdoor_navigation.launch" if="$(arg outdoor)" >
+    <include file="$(find wolf_navigation_utils)/launch/include/outdoor_navigation.launch" if="$(arg outdoor)" >
         <arg name="robot_params" value="$(arg robot_params)"/>
         <arg name="global_frame" value="$(arg global_frame)"/>
         <arg name="odom_frame"   value="$(arg odom_frame)"/>
@@ -86,7 +86,7 @@
     </include>
 
     <!-- Launch indoor navigation -->
-    <include file="$(find wolf_navigation_utils)/launch/wolf_indoor_navigation.launch" unless="$(arg outdoor)" >
+    <include file="$(find wolf_navigation_utils)/launch/include/indoor_navigation.launch" unless="$(arg outdoor)" >
         <arg name="robot_params" value="$(arg robot_params)"/>
         <arg name="global_frame" value="$(arg global_frame)"/>
         <arg name="odom_frame"   value="$(arg odom_frame)"/>

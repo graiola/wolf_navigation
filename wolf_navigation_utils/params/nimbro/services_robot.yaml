@@ -13,3 +13,17 @@ services:
    type: rt_gui/Double
  - name: /task_interface/update_bool
    type: rt_gui/Bool
+ - name: /controller/update_trigger
+   type: rt_gui/Void
+ - name: /controller/update_text
+   type: rt_gui/Text
+ - name: /controller/update_list
+   type: rt_gui/List
+ - name: /controller/update_label
+   type: rt_gui/Text
+ - name: /controller/update_int
+   type: rt_gui/Int
+ - name: /controller/update_double
+   type: rt_gui/Double
+ - name: /controller/update_bool
+   type: rt_gui/Bool

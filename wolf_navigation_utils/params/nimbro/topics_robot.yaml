@@ -15,10 +15,16 @@ topics:
  - name: "/waypoints/update"
    compress: true
    rate: 10.0
+ - name: "/waypoints/feedback"
+   compress: true
+   rate: 10.0
  - name: "/waypoints/update_full"
    compress: true
    rate: 10.0
  - name: "/home/update"
+   compress: true
+   rate: 10.0
+ - name: "/home/feedback"
    compress: true
    rate: 10.0
  - name: "/home/update_full"

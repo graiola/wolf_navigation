@@ -11,3 +11,13 @@ topics:
 - name: "/home/feedback"
   compress: true
   rate: 10.0
+- name: "/move_base_simple/goal"
+  compress: true
+  rate: 10.0
+- name: "/initialpose"
+  compress: true
+  rate: 10.0
+- name: "/clicked_point"
+  compress: true
+  rate: 10.0
+

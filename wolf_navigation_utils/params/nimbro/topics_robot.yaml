@@ -1,13 +1,13 @@
 topics:
  - name: "/tf" # topic name
-   compress: false # enable bz2 compression
+   compress: true # enable bz2 compression
    rate: 20.0 # rate limit
  - name: "/tf_static"
-   compress: false
+   compress: true
    rate: 20.0
  - name: "/joint_states"
    compress: true
-   rate: 10.0
+   rate: 20.0
  - name: "/map"
    compress: true
    rate: 1.0

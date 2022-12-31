@@ -3,6 +3,7 @@
 #include <pcl/filters/passthrough.h>
 #include <pcl_conversions/pcl_conversions.h>
 #include <pcl/point_cloud.h>
+#include <pcl_ros/transforms.h>
 #include <tf2/exceptions.h>
 #include <tf2_ros/transform_listener.h>
 #include <tf2_ros/transform_broadcaster.h>
@@ -20,6 +21,14 @@ std::string pc_topic_out  = "points_filtered";
 
 ros::Publisher filtered_pc_pub;
 tf2_ros::Buffer tf_buffer;
+
+sensor_msgs::PointCloud2 result;
+
+geometry_msgs::PointStamped origin;
+geometry_msgs::TransformStamped flat_T_pc, pc_T_flat, new_T_pc;
+
+geometry_msgs::PointStamped flat_origin;
+geometry_msgs::PointStamped last_point;
 
 // The callback method for the subscriber.
 // Receives the original point cloud data, filters it, and then
@@ -59,10 +68,6 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
 {
   pcl::PointCloud<pcl::PointXYZ>::Ptr body(new pcl::PointCloud<pcl::PointXYZ>);
   pcl::PointCloud<pcl::PointXYZ>::Ptr publish_body(new pcl::PointCloud<pcl::PointXYZ>);
-  sensor_msgs::PointCloud2 result;
-
-  geometry_msgs::PointStamped origin;
-  geometry_msgs::TransformStamped flat_T_pc, pc_T_flat;
 
   try
   {
@@ -72,6 +77,8 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
     flat_T_pc = tf_buffer.lookupTransform(flat_frame, pc->header.frame_id, ros::Time(0), ros::Duration(5.0));
 
     pc_T_flat = tf_buffer.lookupTransform(pc->header.frame_id, flat_frame, ros::Time(0), ros::Duration(5.0));
+
+    new_T_pc = tf_buffer.lookupTransform(new_frame, pc->header.frame_id, ros::Time(0), ros::Duration(5.0));
   }
   catch (tf2::TransformException &ex)
   {
@@ -80,13 +87,14 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
     ROS_WARN("%s",ex.what());
   }
 
-  geometry_msgs::PointStamped flat_origin;
   flat_origin.point.x = 0;
   flat_origin.point.y = 0;
   flat_origin.point.z = flat_height;
-  flat_origin.header  = flat_T_pc.header;
-  tf2::doTransform(flat_origin, origin, flat_T_pc);
-  tf2::doTransform(*pc, result, flat_T_pc);
+  flat_origin.header  = pc_T_flat.header;
+  tf2::doTransform(flat_origin, origin, pc_T_flat); // flat_origin point expressed in pointcloud frame
+  //pcl_ros::transformPointCloud(new_frame,*pc, result, tf_buffer);
+  tf2::doTransform(*pc, result, new_T_pc);
+
 
   // Filter the point cloud data.
   // If a point's slope in the point cloud is less than the slope_threshold
@@ -98,17 +106,17 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
   pcl::fromROSMsg(result, *publish_body);
   for (size_t x = 0; x < body->width; ++x)
   {
-    geometry_msgs::PointStamped last_point;
     last_point.point.x = 0;
     last_point.point.y = 0;
     last_point.point.z = 0;
     for (size_t y = 0; y < body->height; ++y)
     {
-      geometry_msgs::PointStamped transformed;
       pcl::PointXYZ actual_point = body->at(x,y);
       float diff_z = actual_point.z - last_point.point.z;
-      float diff_position = sqrt( pow(actual_point.x - last_point.point.x, 2) + pow(actual_point.y - last_point.point.y, 2) );
-      if (abs(diff_position) < .0001)
+      float diff_position = std::sqrt( std::pow(actual_point.x - last_point.point.x, 2) + std::pow(actual_point.y - last_point.point.y, 2) );
+      //float diff_z = actual_point.x - last_point.point.x;
+      //float diff_position = std::sqrt( std::pow(actual_point.z - last_point.point.z, 2) + std::pow(actual_point.y - last_point.point.y, 2) );
+      if (std::abs(diff_position) < .0001)
       {
         continue;
       }
@@ -117,11 +125,11 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
       last_point.point.x = actual_point.x;
       last_point.point.y = actual_point.y;
       last_point.point.z = actual_point.z;
-      if (slope == NAN || slope == INFINITY)
+      if (slope == NAN || slope == INFINITY || slope == -INFINITY)
       {
         continue;
       }
-      else if (slope < slope_threshold)
+      else if (slope <= slope_threshold && slope >= -slope_threshold)
       {
         // Setting the point's x and y to infinity makes move_base think
         // there's no obstacle at this location
@@ -132,12 +140,12 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
       }
       else
       {
-        break;
+        continue;
       }
     }
   }
   // Publish the filtered point cloud so move_base can use it
   pcl::toROSMsg(*publish_body, result);
-  result.header.frame_id = flat_frame;
+  result.header.frame_id = new_frame;
   filtered_pc_pub.publish(result);
 };

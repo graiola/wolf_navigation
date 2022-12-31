@@ -11,24 +11,19 @@
 #include <tf2_sensor_msgs/tf2_sensor_msgs.h>
 #include <cmath>
 
-float flat_height;
-float slope_threshold;
-
-std::string flat_frame    = "map";
-std::string new_frame     = "base_footprint";
-std::string pc_topic_in   = "points";
-std::string pc_topic_out  = "points_filtered";
-
-ros::Publisher filtered_pc_pub;
-tf2_ros::Buffer tf_buffer;
-
-sensor_msgs::PointCloud2 result;
-
-geometry_msgs::PointStamped origin;
-geometry_msgs::TransformStamped flat_T_pc, pc_T_flat, new_T_pc;
-
-geometry_msgs::PointStamped flat_origin;
-geometry_msgs::PointStamped last_point;
+static float flat_height;
+static float slope_threshold;
+static std::string flat_frame    = "map";
+static std::string new_frame     = "base_footprint";
+static std::string pc_topic_in   = "points";
+static std::string pc_topic_out  = "points_filtered";
+static ros::Publisher filtered_pc_pub;
+static tf2_ros::Buffer tf_buffer;
+static sensor_msgs::PointCloud2 result;
+static geometry_msgs::PointStamped origin;
+static geometry_msgs::TransformStamped flat_T_pc, pc_T_flat, new_T_pc;
+static geometry_msgs::PointStamped flat_origin;
+static geometry_msgs::PointStamped last_point;
 
 // The callback method for the subscriber.
 // Receives the original point cloud data, filters it, and then
@@ -75,9 +70,7 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
     // and then apply this transformation to the original point cloud
     // so that we have point cloud data in the fake sensor frame
     flat_T_pc = tf_buffer.lookupTransform(flat_frame, pc->header.frame_id, ros::Time(0), ros::Duration(5.0));
-
     pc_T_flat = tf_buffer.lookupTransform(pc->header.frame_id, flat_frame, ros::Time(0), ros::Duration(5.0));
-
     new_T_pc = tf_buffer.lookupTransform(new_frame, pc->header.frame_id, ros::Time(0), ros::Duration(5.0));
   }
   catch (tf2::TransformException &ex)
@@ -92,7 +85,6 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
   flat_origin.point.z = flat_height;
   flat_origin.header  = pc_T_flat.header;
   tf2::doTransform(flat_origin, origin, pc_T_flat); // flat_origin point expressed in pointcloud frame
-  //pcl_ros::transformPointCloud(new_frame,*pc, result, tf_buffer);
   tf2::doTransform(*pc, result, new_T_pc);
 
 
@@ -104,6 +96,7 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
   // with varying terrain height
   pcl::fromROSMsg(result, *body);
   pcl::fromROSMsg(result, *publish_body);
+
   for (size_t x = 0; x < body->width; ++x)
   {
     last_point.point.x = 0;
@@ -114,8 +107,6 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
       pcl::PointXYZ actual_point = body->at(x,y);
       float diff_z = actual_point.z - last_point.point.z;
       float diff_position = std::sqrt( std::pow(actual_point.x - last_point.point.x, 2) + std::pow(actual_point.y - last_point.point.y, 2) );
-      //float diff_z = actual_point.x - last_point.point.x;
-      //float diff_position = std::sqrt( std::pow(actual_point.z - last_point.point.z, 2) + std::pow(actual_point.y - last_point.point.y, 2) );
       if (std::abs(diff_position) < .0001)
       {
         continue;
@@ -125,11 +116,11 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
       last_point.point.x = actual_point.x;
       last_point.point.y = actual_point.y;
       last_point.point.z = actual_point.z;
-      if (slope == NAN || slope == INFINITY || slope == -INFINITY)
+      if (slope == NAN || slope == INFINITY)
       {
         continue;
       }
-      else if (slope <= slope_threshold && slope >= -slope_threshold)
+      else if (slope < slope_threshold && slope > -slope_threshold)
       {
         // Setting the point's x and y to infinity makes move_base think
         // there's no obstacle at this location
@@ -138,9 +129,9 @@ void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
         actual_point.z = origin.point.z;
         publish_body->at(x,y) = actual_point;
       }
-      else
+      else if (body->width < body->height)
       {
-        continue;
+        break;
       }
     }
   }

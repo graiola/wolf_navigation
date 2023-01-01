@@ -1,0 +1,29 @@
+<?xml version="1.0" ?>
+<launch>
+
+    <!--  Set arguments -->
+    <arg name="rviz_gui" default="true" />
+    <arg name="target" default="10.8.0.2" />
+    <arg name="robot_name" default="spot" />
+
+    <!-- Launch nimbro network -->
+    <include file="$(find wolf_navigation_utils)/launch/include/nimbro_pilot.launch">
+        <arg name="target" value="$(arg target)" />
+    </include>
+
+    <!-- Send the robot urdf to parameter server -->
+    <include file="$(find wolf_description_utils)/launch/upload.launch">
+        <arg name="sensors" value="true" />
+        <arg name="robot_name" value="$(arg robot_name)" />
+    </include>
+
+    <!-- Convert joint states to TF transforms for rviz, etc -->
+    <node name="$(arg robot_name)_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" respawn="false" output="log">
+	<param name="ignore_timestamp" value="true"/>
+    </node>
+
+    <!-- Rviz -->
+    <node name="pilot_rviz" pkg="rviz" type="rviz" output="screen"
+          args="-d $(find wolf_navigation_utils)/rviz/nimbro.rviz" if="$(arg rviz_gui)"/>
+
+</launch>

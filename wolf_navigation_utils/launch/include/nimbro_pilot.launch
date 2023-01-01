@@ -1,5 +1,6 @@
+<?xml version="1.0" ?>
 <launch>
-       <arg name="target" default="pilot" />
+        <arg name="target" default="pilot" />
 
 	<!-- The sender node -->
 	<node name="udp_sender" pkg="nimbro_topic_transport" type="udp_sender" output="screen">

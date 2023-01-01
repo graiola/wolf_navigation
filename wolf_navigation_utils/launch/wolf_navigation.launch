@@ -11,6 +11,7 @@
     <arg name="base_frame"   default="base_footprint"/>
     <arg name="scan_topic"   default="/scan"/>
     <arg name="lidar_topic"  default="/velodyne_points"/>
+    <arg name="depth_topic"  default="/d435/depth/points"/>
     <arg name="mapping"      default="true" />
     <arg name="outdoor"      default="false" />
     <arg name="odom"         default="true" />

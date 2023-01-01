@@ -11,6 +11,7 @@
     <arg name="base_frame"   default="base_footprint"/>
     <arg name="scan_topic"   default="/scan"/>
     <arg name="lidar_topic"  default="/velodyne_points"/>
+    <arg name="depth_topic"  default="/d435/depth/points"/>
     <arg name="mapping"      default="true" />
     <arg name="outdoor"      default="false" />
     <arg name="odom"         default="true" />
@@ -45,23 +46,20 @@
 
     <!-- Filter the lidar pointcloud -->
     <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
-         <param name="flat_height"  value="-0.25"/>
          <param name="slope"        value="1.0"/>
-         <param name="new_frame"    value="$(arg base_frame)"/>
+         <param name="base_frame"   value="$(arg base_frame)" />
          <param name="pc_topic_in"  value="$(arg lidar_topic)" />
          <param name="pc_topic_out" value="$(arg lidar_topic)_filtered" />
     </node>
 
     <!-- Filter the depth camera pointcloud -->
-    <!--
-    <node pkg="wolf_navigation_utils" type="slope_filter_node" name="depth_filter" output="screen">
-        <param name="flat_height" value="-0.25"/>
-        <param name="slope" value="1.0"/>
+    <!-- <node pkg="wolf_navigation_utils" type="slope_filter_node" name="depth_filter" output="screen">
+        <param name="flat_height" value="0.0"/>
+        <param name="slope" value="10.0"/>
         <param name="new_frame" value="$(arg base_frame)"/>
         <param name="pc_topic_in"  value="$(arg depth_topic)" />
         <param name="pc_topic_out" value="$(arg depth_topic)_filtered" />
-    </node>
-    -->
+    </node> -->
 
     <!-- Convert from PointCould2 to Laserscan -->
     <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">

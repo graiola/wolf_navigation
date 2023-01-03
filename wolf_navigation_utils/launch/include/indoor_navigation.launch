@@ -36,7 +36,7 @@
         <param name="publish_tf_odom" value="true" />
     </node>
 
-    <!-- Run AMCL for indoor localization -->
+    <!-- Run AMCL for localization -->
     <include file="$(find wolf_navigation_utils)/launch/include/amcl.launch" unless="$(arg mapping)">
         <arg name="global_frame" default="$(arg global_frame)"/>
         <arg name="base_frame"   default="$(arg base_frame)"/>

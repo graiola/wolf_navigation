@@ -38,7 +38,6 @@
         <arg name="mode"         value="2d"/>
     </include>
 
-
     <!-- Run robot_localization for outdoor navigation -->
     <!--<include file="$(find wolf_navigation_utils)/launch/include/robot_localization.launch">
         <arg name="mapping"             value="$(arg mapping)"/>

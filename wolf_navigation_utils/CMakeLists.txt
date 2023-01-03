@@ -34,6 +34,7 @@ include_directories(
 add_executable(odom_publisher_node src/odom/odom_publisher.cpp src/odom/estimators.cpp src/odom/odom_publisher_node.cpp)
 target_link_libraries(odom_publisher_node ${catkin_LIBRARIES})
 
+# point cloud filter
 add_executable(slope_filter_node src/filters/slope_filter_node.cpp)
 target_link_libraries(slope_filter_node ${catkin_LIBRARIES})
 

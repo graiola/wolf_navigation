@@ -2,6 +2,7 @@
 <launch>
 
     <arg name="robot_params" default="" />
+    <arg name="mapping"      default="true" />
 
     <!-- Navsat subscribed topics -->
     <arg name="gps_topic"  default="/gps/fix" />
@@ -45,7 +46,7 @@
         <param name="map_frame"       value="$(arg map_frame)" />
         <param name="odom_frame"      value="$(arg odom_frame)" />
         <param name="base_link_frame" value="$(arg base_frame)" />
-        <param name="world_frame"     value="$(arg map_frame)" />
+        <param name="world_frame"     value="earth" />
         <param name="odom0"           value="$(arg odom_topic)"/>
         <param name="imu0"            value="$(arg imu_topic)" />
         <param name="odom1"           value="$(arg gps_odometry_topic)"/>

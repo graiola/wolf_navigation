@@ -46,7 +46,7 @@
 
     <!-- Filter the lidar pointcloud -->
     <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
-         <param name="flat_height"  value="-0.25"/>
+         <param name="flat_height"  value="0.0"/>
          <param name="slope"        value="1.0"/>
          <param name="new_frame"    value="$(arg base_frame)"/>
          <param name="pc_topic_in"  value="$(arg lidar_topic)" />
@@ -66,7 +66,7 @@
 
     <!-- Convert from PointCould2 to Laserscan -->
     <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
-        <remap from="cloud_in"   to="$(arg lidar_topic)_filtered"/>
+        <remap from="cloud_in"   to="$(arg lidar_topic)"/>
         <remap from="scan"       to="$(arg scan_topic)" />
         <param name="use_inf"    value="false"/>
         <param name="range_max"  value="200"/>

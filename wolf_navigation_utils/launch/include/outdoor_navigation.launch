@@ -18,7 +18,7 @@
        <param name="base_frame"               value="$(arg base_frame)"   />
        <param name="odom_frame"               value="$(arg odom_frame)"   />
        <param name="linearUpdate"             value="0.3"   />
-       <param name="transform_publish_period" value="0.0"  /> <!-- 0.0 with the outdoor navigation the map -> odom transform is published by the global_state_estimation -->
+       <param name="transform_publish_period" value="0.05"  /> <!-- 0.0 with the outdoor navigation the map -> odom transform is published by the global_state_estimation -->
     </node>
 
     <!-- Start odom filter node -->
@@ -27,6 +27,14 @@
         <param name="publish_tf_odom" value="false" />
         <param name="odom_topic"      value="/odom_filtered" />
     </node>
+
+    <!-- Run AMCL for localization -->
+    <include file="$(find wolf_navigation_utils)/launch/include/amcl.launch" unless="$(arg mapping)">
+        <arg name="global_frame" default="$(arg global_frame)"/>
+        <arg name="base_frame"   default="$(arg base_frame)"/>
+        <arg name="odom_frame"   default="$(arg odom_frame)"/>
+        <arg name="scan_topic"   default="$(arg scan_topic)"/>
+    </include>
 
     <!-- Run robot_localization for outdoor navigation -->
     <include file="$(find wolf_navigation_utils)/launch/include/robot_localization.launch">
@@ -39,5 +47,7 @@
         <arg name="odom_topic"          value="/odom_filtered" />
         <arg name="odom_global_topic"   value="/odom" />
     </include>
+
+    <node pkg="tf" type="static_transform_publisher" name="earth_map_transform" args="0 0 0 0 0 0 /earth /map 100"/>
 
 </launch>

@@ -24,31 +24,30 @@
     <!-- Start odom filter node -->
     <node name="odom_publisher_node" pkg="wolf_navigation_utils" type="odom_publisher_node" output="screen"  respawn="false" if="$(arg odom)">
         <rosparam file="$(arg robot_params)/odom_params.yaml" command="load" subst_value="true"/>
-        <param name="publish_tf_odom" value="true" />
-        <param name="odom_topic"      value="/odom_filtered" />
+        <param name="publish_tf_odom" value="false" />
+        <param name="odom_topic"      value="/odometry/visual" />
     </node>
 
     <!-- Run cartographer -->
     <include file="$(find wolf_navigation_utils)/launch/include/cartographer.launch" if="$(arg mapping)">
-        <arg name="depth_topic"  value="/points"/>
+        <arg name="depth_topic"  value="/velodyne_points"/>
         <arg name="scan_topic"   value="$(arg scan_topic)"/>
-        <arg name="gps_topic"    value="$(arg gps_topic)" />
+        <arg name="gps_topic"    value="/gps/filtered" />
         <arg name="imu_topic"    value="$(arg imu_topic)" />
-        <arg name="odom_topic"   value="/odom_filtered" />
-        <arg name="mode"         value="2d"/>
+        <arg name="odom_topic"   value="/odom" />
+        <arg name="mode"         value="3d"/>
     </include>
 
     <!-- Run robot_localization for outdoor navigation -->
-    <!--<include file="$(find wolf_navigation_utils)/launch/include/robot_localization.launch">
-        <arg name="mapping"             value="$(arg mapping)"/>
+    <include file="$(find wolf_navigation_utils)/launch/include/robot_localization.launch">
         <arg name="base_frame"          value="$(arg base_frame)"/>
         <arg name="odom_frame"          value="$(arg odom_frame)"/>
         <arg name="map_frame"           value="$(arg global_frame)" />
         <arg name="robot_params"        value="$(arg robot_params)" />
         <arg name="gps_topic"           value="$(arg gps_topic)" />
         <arg name="imu_topic"           value="$(arg imu_topic)" />
-        <arg name="odom_topic"          value="/odom_filtered" />
-        <arg name="odom_global_topic"   value="/odom" />
-    </include>-->
+        <arg name="odom_topic"          value="/odometry/visual" />
+        <arg name="odom_local_topic"    value="/odom" />
+    </include>
 
 </launch>

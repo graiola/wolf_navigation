@@ -21,7 +21,7 @@
     <node name="navsat_transform_node" pkg="robot_localization" type="navsat_transform_node" respawn="false">
         <remap from="/gps/fix"  to="$(arg gps_topic)" />
         <remap from="/imu/data" to="$(arg imu_topic)" />
-        <remap from="/odometry/filtered" to="$(arg odom_global_topic)" />    <!-- This odometry should be the output of global odometry -->
+        <remap from="/odometry/filtered" to="$(arg odom_local_topic)" />    <!-- This odometry should be the output of global odometry -->
 
         <rosparam command="load" file="$(arg robot_params)/navsat_transform_params.yaml" />
     </node>
@@ -41,7 +41,7 @@
     </node>
 
     <!-- Robot global localization (map -> odom) -->
-    <node name="global_robot_localization" pkg="robot_localization" type="ukf_localization_node" respawn="false">
+    <!--<node name="global_robot_localization" pkg="robot_localization" type="ukf_localization_node" respawn="false">
         <param name="map_frame"       value="$(arg map_frame)" />
         <param name="odom_frame"      value="$(arg odom_frame)" />
         <param name="base_link_frame" value="$(arg base_frame)" />
@@ -53,6 +53,6 @@
         <rosparam command="load" file="$(arg robot_params)/global_robot_localization_params.yaml" />
 
         <remap from="odometry/filtered" to="$(arg odom_global_topic)"/>
-    </node>
+    </node>-->
 
 </launch>

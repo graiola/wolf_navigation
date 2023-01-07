@@ -38,10 +38,10 @@
 
     <!-- Run AMCL for localization -->
     <include file="$(find wolf_navigation_utils)/launch/include/amcl.launch" unless="$(arg mapping)">
-        <arg name="global_frame" default="$(arg global_frame)"/>
-        <arg name="base_frame"   default="$(arg base_frame)"/>
-        <arg name="odom_frame"   default="$(arg odom_frame)"/>
-        <arg name="scan_topic"   default="$(arg scan_topic)"/>
+        <arg name="global_frame" value="$(arg global_frame)"/>
+        <arg name="base_frame"   value="$(arg base_frame)"/>
+        <arg name="odom_frame"   value="$(arg odom_frame)"/>
+        <arg name="scan_topic"   value="$(arg scan_topic)"/>
     </include>
 
 </launch>

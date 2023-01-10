@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<launch>
+
+  <arg name="odom_frame" default="odom"/>
+  <arg name="base_frame" default="base_link"/>
+  <arg name="map_frame"  default="map"/>
+
+  <arg name="scan_topic"               default="/scan" />
+  <arg name="map_topic"                default="/map" />
+  <arg name="transform_publish_period" default="0.05" />
+
+  <node pkg="gmapping" type="slam_gmapping" name="gmapping" output="log" >
+
+    <!-- Setting frames -->
+    <param name="odom_frame" value="$(arg odom_frame)"/>
+    <param name="base_frame" value="$(arg base_frame)"/>
+    <param name="map_frame"  value="$(arg map_frame)"/>
+
+    <!-- How long (in seconds) between transform publications. To disable broadcasting transforms, set to 0. -->
+    <param name="transform_publish_period" value="$(arg transform_publish_period)"/>
+
+    <!-- Remap output topics to selected ones -->
+    <remap from="scan" to="$(arg scan_topic)"/>
+    <remap from="map" to="$(arg map_topic)"/>
+
+    <!-- Process 1 out of every this many scans (set it to a higher number to skip more scans) -->
+    <param name="throttle_scans" value="1"/>
+
+    <!-- How long (in seconds) between updates to the map. Lowering this number updates the occupancy grid more often, at the expense of greater computational load. -->
+    <param name="map_update_interval" value="5.0"/>
+
+    <!-- The maximum usable range of the laser. A beam is cropped to this value. -->
+    <param name="maxUrange" value="80.0"/>
+
+    <!-- The maximum range of the sensor -->
+    <!-- If regions with no obstacles within the range of the sensor should
+         appear as free space in the map, set maxUrange < maximum range of
+         the real sensor <= maxRange -->
+    <param name="maxRange" value="10"/>
+    <param name="sigma" value="0.075"/>
+    <param name="kernelSize" value="1"/>
+    <param name="lstep" value="0.05"/>
+    <param name="astep" value="0.05"/>
+    <param name="iterations" value="5"/>
+    <param name="lsigma" value="0.075"/>
+    <param name="ogain" value="3.0"/>
+    <param name="minimumScore" value="0.0"/>
+
+    <!-- Number of beams to skip in each scan. -->
+    <param name="lskip" value="0"/>
+
+    <param name="srr" value="0.01"/>
+    <param name="srt" value="0.02"/>
+    <param name="str" value="0.01"/>
+    <param name="stt" value="0.02"/>
+
+    <!-- Process a scan each time the robot translates this far -->
+    <param name="linearUpdate" value="0.3"/>
+
+    <!-- Process a scan each time the robot rotates this far -->
+    <param name="angularUpdate" value="0.5"/>
+
+    <!--Process a scan if the last scan processed is older than the update time in seconds. A value less than zero will turn time based updates off. -->
+    <param name="temporalUpdate" value="-1.0"/>
+
+    <!--The Neff based resampling threshol -->
+    <param name="resampleThreshold" value="0.5"/>
+
+    <!-- Number of particles in the filter -->
+    <param name="particles" value="30"/>
+
+    <!-- Initial map size -->
+    <param name="xmin" value="-100.0"/>
+    <param name="ymin" value="-100.0"/>
+    <param name="xmax" value="100.0"/>
+    <param name="ymax" value="100.0"/>
+
+    <!-- Processing parameters (resolution of the map) -->
+    <param name="delta" value="0.05"/>
+
+    <param name="llsamplerange" value="0.01"/>
+    <param name="llsamplestep" value="0.01"/>
+    <param name="lasamplerange" value="0.005"/>
+    <param name="lasamplestep" value="0.005"/>
+
+  </node>
+
+</launch>

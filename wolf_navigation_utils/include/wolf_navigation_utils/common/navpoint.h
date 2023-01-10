@@ -25,7 +25,7 @@ public:
   typedef std::shared_ptr<Navpoint> Ptr;
 
   Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal, std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server,
-           const std::string& name = "navpoint", const double& color_r = 0.0, const double& color_g = 0.0, const double& color_b = 1.0);
+           const std::string& name = "navpoint", const double& color_r = 0.0, const double& color_g = 0.0, const double& color_b = 1.0, const bool& movable = true, const bool& menu = true);
 
   visualization_msgs::InteractiveMarker getInteractiveMarker();
 
@@ -47,9 +47,9 @@ private:
 
   void setPauseTime(const double& time);
 
-  void createInteractiveMarker(const visualization_msgs::Marker& marker, const std_msgs::ColorRGBA &color);
+  void createInteractiveMarker(const visualization_msgs::Marker& marker);
 
-  void createMarker(const unsigned int& id, const move_base_msgs::MoveBaseGoal& navpoint, const std_msgs::ColorRGBA &color);
+  visualization_msgs::Marker createMarker(const unsigned int& id, const move_base_msgs::MoveBaseGoal& navpoint, const std_msgs::ColorRGBA &color);
 
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
 
@@ -57,11 +57,11 @@ private:
   int id_;
   move_base_msgs::MoveBaseGoal goal_;
   interactive_markers::MenuHandler menu_handler_;
-  visualization_msgs::Marker marker_;
-  visualization_msgs::InteractiveMarkerControl menu_control_;
   visualization_msgs::InteractiveMarker interactive_marker_;
   std::vector<interactive_markers::MenuHandler::EntryHandle> T_entries_;
   double pause_time_;
+  bool movable_;
+  bool menu_;
 };
 
 #endif

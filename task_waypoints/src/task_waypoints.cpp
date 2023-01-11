@@ -16,7 +16,7 @@ void TaskWaypoints::init(unsigned int priority, TaskManager* task_manager, const
   nh_.param("patrol_mode", patrol_mode_, false);
   std::string waypoints_topic = "/waypoints";
   nh_.param("waypoints_topic", waypoints_topic);
-  waypoints_file_ = "/tmp/waypoints";
+  waypoints_file_ = "/tmp/waypoints.yaml";
   nh_.param("waypoints_file", waypoints_file_);
 
   #ifdef RT_GUI
@@ -117,7 +117,7 @@ void TaskWaypoints::saveWaypoints()
       auto current_goal = waypoints_list[i]->getGoal();
       map_coordinates[0] = current_goal.target_pose.pose.position.x;
       map_coordinates[1] = current_goal.target_pose.pose.position.y;
-      map_coordinates[2] = current_goal.target_pose.pose.position.z;
+      map_coordinates[2] = getGoalYaw(current_goal);
 
       config << YAML::BeginMap;
       config << YAML::Key << "id" << YAML::Value << waypoints_list[i]->getId();
@@ -166,7 +166,7 @@ void TaskWaypoints::loadWaypoints()
       goal.target_pose.header.frame_id = "map";
       goal.target_pose.pose.position.x = map_coordinates[0];
       goal.target_pose.pose.position.y = map_coordinates[1];
-      goal.target_pose.pose.position.z = map_coordinates[2];
+      goal.target_pose.pose.position.z = 0;
       q.setRPY(0.0,0.0,map_coordinates[2]);
       goal.target_pose.pose.orientation.w = q.w();
       goal.target_pose.pose.orientation.x = q.x();

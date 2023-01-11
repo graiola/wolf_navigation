@@ -17,6 +17,16 @@
 #include <string>
 #include <memory>
 
+inline double getGoalYaw(const move_base_msgs::MoveBaseGoal& goal)
+{
+  tf2::Quaternion q;
+  tf2::fromMsg(goal.target_pose.pose.orientation,q);
+  tf2::Matrix3x3 mat(q);
+  tf2Scalar roll, pitch, yaw;
+  mat.getEulerYPR(yaw,pitch,roll);
+  return yaw;
+}
+
 class Navpoint
 {
 

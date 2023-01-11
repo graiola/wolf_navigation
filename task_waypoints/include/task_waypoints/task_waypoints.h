@@ -61,8 +61,11 @@ private:
   Waypoints::Ptr waypoints_;
 
   bool patrol_mode_;
+  bool outdoor_nav_;
 
   std::string waypoints_file_;
+
+  std::string utm_zone_;
 
 };
 

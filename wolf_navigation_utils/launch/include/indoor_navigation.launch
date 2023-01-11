@@ -10,17 +10,6 @@
     <arg name="mapping"      default="true" />
     <arg name="odom"         default="true" />
 
-    <!-- Run hector slam (this can be useful if we don't have any odometry but it shows some problems
-    if the robot rotates too fast, use gmapping instead) -->
-    <!--
-    <include file="$(find hector_mapping)/launch/mapping_default.launch" if="$(arg mapping)">
-        <arg name="base_frame"             value="$(arg base_frame)"/>
-        <arg name="odom_frame"             value="$(arg odom_frame)"/>
-        <arg name="pub_map_odom_transform" value="true"/>
-        <arg name="scan_topic"             value="$(arg scan_topic)"/>
-    </include>
-    -->
-
     <!-- Run gmapping slam -->
     <include file="$(find wolf_navigation_utils)/launch/include/gmapping.launch" if="$(arg mapping)">
         <arg name="map_frame"    value="$(arg global_frame)" />

@@ -55,9 +55,14 @@ protected:
 
 private:
 
+  void saveWaypoints();
+  void loadWaypoints();
+
   Waypoints::Ptr waypoints_;
 
   bool patrol_mode_;
+
+  std::string waypoints_file_;
 
 };
 

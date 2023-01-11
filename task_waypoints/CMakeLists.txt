@@ -47,7 +47,7 @@ add_library(task_waypoints
   src/waypoints.cpp
   src/task_waypoints.cpp
 )
-target_link_libraries(task_waypoints ${catkin_LIBRARIES} ${rt_gui_LIBRARIES})
+target_link_libraries(task_waypoints ${catkin_LIBRARIES} ${rt_gui_LIBRARIES} yaml-cpp)
 
 
 #############

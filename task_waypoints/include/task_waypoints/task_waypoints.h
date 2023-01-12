@@ -55,6 +55,9 @@ protected:
 
 private:
 
+  void mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude);
+  void gpsToMap(const double& latitude, const double& longitude, geometry_msgs::Pose& map_T_waypoint);
+
   void saveWaypoints();
   void loadWaypoints();
 

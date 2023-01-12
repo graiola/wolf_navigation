@@ -124,6 +124,75 @@ void TaskWaypoints::entryFinished()
   ROS_INFO("Finished tracking waypoints");
 }
 
+void TaskWaypoints::mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude)
+{
+  tf2_ros::Buffer tf_buffer;
+  tf2_ros::TransformListener tf_listener(tf_buffer);
+  geometry_msgs::Pose utm_T_waypoint;
+  geometry_msgs::TransformStamped utm_T_map;
+
+  try
+  {
+    utm_T_map = tf_buffer.lookupTransform("utm", "map", ros::Time(0), ros::Duration(5.0));
+  }
+  catch (tf2::TransformException &ex)
+  {
+    ROS_ERROR("%s",ex.what());
+    return;
+  }
+
+  tf2::doTransform(map_T_waypoint,utm_T_waypoint,utm_T_map);
+
+  RobotLocalization::NavsatConversions::UTMtoLL(utm_T_waypoint.position.y,
+                                                utm_T_waypoint.position.x,
+                                                utm_zone_,
+                                                latitude,
+                                                longitude);
+}
+
+void TaskWaypoints::gpsToMap(const double& latitude, const double& longitude, geometry_msgs::Pose& map_T_waypoint)
+{
+  tf2_ros::Buffer tf_buffer;
+  tf2_ros::TransformListener tf_listener(tf_buffer);
+  geometry_msgs::Pose utm_T_waypoint;
+  geometry_msgs::TransformStamped map_T_utm;
+
+  try
+  {
+    map_T_utm = tf_buffer.lookupTransform("map", "utm", ros::Time(0), ros::Duration(5.0));
+  }
+  catch (tf2::TransformException &ex)
+  {
+    ROS_ERROR("%s",ex.what());
+    return;
+  }
+
+  double utm_x, utm_y;
+  RobotLocalization::NavsatConversions::LLtoUTM(latitude,
+                                                longitude,
+                                                utm_y,
+                                                utm_x,
+                                                utm_zone_);
+
+  utm_T_waypoint.position.x = utm_x;
+  utm_T_waypoint.position.y = utm_y;
+  utm_T_waypoint.position.z = 0.0;
+  utm_T_waypoint.orientation.w = 1.0;
+  utm_T_waypoint.orientation.x = 0.0;
+  utm_T_waypoint.orientation.y = 0.0;
+  utm_T_waypoint.orientation.z = 0.0;
+
+
+  tf2::doTransform(utm_T_waypoint,map_T_waypoint,map_T_utm);
+
+  // FIXME
+  // how do I compute the yaw from GPS/UTM? (answ Use the IMU magnetometer)
+  map_T_waypoint.orientation.w = 1.0;
+  map_T_waypoint.orientation.x = 0.0;
+  map_T_waypoint.orientation.y = 0.0;
+  map_T_waypoint.orientation.z = 0.0;
+}
+
 void TaskWaypoints::saveWaypoints()
 {
 
@@ -144,31 +213,21 @@ void TaskWaypoints::saveWaypoints()
       map_coordinates[1] = map_T_waypoint.position.y;
       map_coordinates[2] = getPoseYaw(map_T_waypoint);
 
-      // FIXME move transformations in a dedicated function
       if(outdoor_nav_)
       {
-        tf2_ros::Buffer tf_buffer;
-        tf2_ros::TransformListener tf_listener(tf_buffer);
-        geometry_msgs::Pose utm_T_waypoint;
-        geometry_msgs::TransformStamped utm_T_map;
-
-        try
+        unsigned int n = 5;
+        double latitude_sum = 0.0;
+        double longitude_sum = 0.0;
+        double latitude = 0.0;
+        double longitude = 0.0;
+        for(unsigned int i = 0; i<n; i++)
         {
-          utm_T_map = tf_buffer.lookupTransform("utm", "map", ros::Time(0), ros::Duration(5.0));
+          mapToGps(map_T_waypoint,latitude,longitude);
+          latitude_sum += latitude;
+          longitude_sum += longitude;
         }
-        catch (tf2::TransformException &ex)
-        {
-          ROS_ERROR("%s",ex.what());
-          return;
-        }
-
-        tf2::doTransform(map_T_waypoint,utm_T_waypoint,utm_T_map);
-
-        RobotLocalization::NavsatConversions::UTMtoLL(utm_T_waypoint.position.y,
-                                                      utm_T_waypoint.position.x,
-                                                      utm_zone_,
-                                                      gps_coordinates[0],  // lat
-                                                      gps_coordinates[1]); // long
+        gps_coordinates[0] = latitude_sum/n;
+        gps_coordinates[1] = longitude_sum/n;
       }
 
       config << YAML::BeginMap;
@@ -219,61 +278,22 @@ void TaskWaypoints::loadWaypoints()
         return;
       }
 
-      // FIXME move transformations in a dedicated function
       if(outdoor_nav_)
       {
-        tf2_ros::Buffer tf_buffer;
-        tf2_ros::TransformListener tf_listener(tf_buffer);
-        geometry_msgs::Pose utm_T_waypoint;
-        geometry_msgs::TransformStamped map_T_utm;
-
-        try
+        unsigned int n = 5;
+        double x_sum = 0.0;
+        double y_sum = 0.0;
+        for(unsigned int i = 0; i<n; i++)
         {
-          map_T_utm = tf_buffer.lookupTransform("map", "utm", ros::Time(0), ros::Duration(5.0));
+          gpsToMap(gps_coordinates[0],gps_coordinates[1],map_T_waypoint);
+          x_sum += map_T_waypoint.position.x;
+          y_sum += map_T_waypoint.position.y;
         }
-        catch (tf2::TransformException &ex)
-        {
-          ROS_ERROR("%s",ex.what());
-          return;
-        }
-
-        double utm_x, utm_y;
-        RobotLocalization::NavsatConversions::LLtoUTM(gps_coordinates[0], // lat
-                                                      gps_coordinates[1], // long
-                                                      utm_y,
-                                                      utm_x,
-                                                      utm_zone_);
-
-        utm_T_waypoint.position.x = utm_x;
-        utm_T_waypoint.position.y = utm_y;
-        utm_T_waypoint.position.z = 0.0;
-        utm_T_waypoint.orientation.w = 1.0;
-        utm_T_waypoint.orientation.x = 0.0;
-        utm_T_waypoint.orientation.y = 0.0;
-        utm_T_waypoint.orientation.z = 0.0;
-
-
-        tf2::doTransform(utm_T_waypoint,map_T_waypoint,map_T_utm);
-
-        // FIXME
-        // how do I compute the yaw from GPS/UTM?
-        map_T_waypoint.orientation.w = 1.0;
-        map_T_waypoint.orientation.x = 0.0;
-        map_T_waypoint.orientation.y = 0.0;
-        map_T_waypoint.orientation.z = 0.0;
-
+        map_T_waypoint.position.x = x_sum/n;
+        map_T_waypoint.position.y = y_sum/n;
       }
       else
       {
-        //goal.target_pose.header.frame_id = "map";
-        //goal.target_pose.pose.position.x = map_coordinates[0];
-        //goal.target_pose.pose.position.y = map_coordinates[1];
-        //goal.target_pose.pose.position.z = 0;
-        //q.setRPY(0.0,0.0,map_coordinates[2]);
-        //goal.target_pose.pose.orientation.w = q.w();
-        //goal.target_pose.pose.orientation.x = q.x();
-        //goal.target_pose.pose.orientation.y = q.y();
-        //goal.target_pose.pose.orientation.z = q.z();
         map_T_waypoint.position.x = map_coordinates[0];
         map_T_waypoint.position.y = map_coordinates[1];
         map_T_waypoint.position.z = 0;

@@ -41,14 +41,6 @@
     <!-- Robot specific navigation params -->
     <arg name="robot_params" default="$(eval find(arg('robot_name') + '_description') + '/params/navigation')"/>
 
-    <!-- Map server file -->
-    <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
-
-    <!-- Map loading -->
-    <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file)" respawn="false" unless="$(arg mapping)">
-        <param name="frame_id" value="$(arg global_frame)"/>
-    </node>
-
     <!-- Filter the lidar pointcloud -->
     <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
          <param name="flat_height"  value="-0.25"/>
@@ -79,29 +71,46 @@
     </node>
 
     <!-- Launch outdoor navigation -->
-    <include file="$(find wolf_navigation_utils)/launch/include/outdoor_navigation.launch" if="$(arg outdoor)" >
-        <arg name="robot_params" value="$(arg robot_params)"/>
-        <arg name="global_frame" value="$(arg global_frame)"/>
-        <arg name="odom_frame"   value="$(arg odom_frame)"/>
-        <arg name="base_frame"   value="$(arg base_frame)"/>
-        <arg name="scan_topic"   value="$(arg scan_topic)"/>
-        <arg name="gps_topic"    value="$(arg gps_topic)" />
-        <arg name="imu_topic"    value="$(arg imu_topic)" />
-        <arg name="mapping"      value="$(arg mapping)" />
-        <arg name="odom"         value="$(arg odom)" />
-    </include>
+    <group if="$(arg outdoor)">
+        <!-- Outdoor launch file -->
+        <include file="$(find wolf_navigation_utils)/launch/include/outdoor_navigation.launch" >
+            <arg name="robot_params" value="$(arg robot_params)"/>
+            <arg name="global_frame" value="$(arg global_frame)"/>
+            <arg name="odom_frame"   value="$(arg odom_frame)"/>
+            <arg name="base_frame"   value="$(arg base_frame)"/>
+            <arg name="scan_topic"   value="$(arg scan_topic)"/>
+            <arg name="gps_topic"    value="$(arg gps_topic)" />
+            <arg name="imu_topic"    value="$(arg imu_topic)" />
+            <arg name="mapping"      value="$(arg mapping)" />
+            <arg name="odom"         value="$(arg odom)" />
+        </include>
+        <!-- Map server launch file (note we are loading an empty map when outdoor) -->
+        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
+            <arg name="world_name" value="empty"/>
+            <arg name="frame_id"   value="$(arg global_frame)"/>
+        </include>
+    </group>
 
     <!-- Launch indoor navigation -->
-    <include file="$(find wolf_navigation_utils)/launch/include/indoor_navigation.launch" unless="$(arg outdoor)" >
-        <arg name="robot_params" value="$(arg robot_params)"/>
-        <arg name="global_frame" value="$(arg global_frame)"/>
-        <arg name="odom_frame"   value="$(arg odom_frame)"/>
-        <arg name="base_frame"   value="$(arg base_frame)"/>
-        <arg name="scan_topic"   value="$(arg scan_topic)"/>
-        <arg name="lidar_topic"  value="$(arg lidar_topic)"/>
-        <arg name="mapping"      value="$(arg mapping)" />
-        <arg name="odom"         value="$(arg odom)" />
-    </include>
+    <group unless="$(arg outdoor)">
+        <!-- Indoor launch file -->
+        <include file="$(find wolf_navigation_utils)/launch/include/indoor_navigation.launch" >
+            <arg name="robot_params" value="$(arg robot_params)"/>
+            <arg name="global_frame" value="$(arg global_frame)"/>
+            <arg name="odom_frame"   value="$(arg odom_frame)"/>
+            <arg name="base_frame"   value="$(arg base_frame)"/>
+            <arg name="scan_topic"   value="$(arg scan_topic)"/>
+            <arg name="lidar_topic"  value="$(arg lidar_topic)"/>
+            <arg name="mapping"      value="$(arg mapping)" />
+            <arg name="odom"         value="$(arg odom)" />
+        </include>
+        <!-- Map server launch file -->
+        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
+            <arg name="world_name" value="$(arg world_name)"/>
+            <arg name="frame_id"   value="$(arg global_frame)"/>
+        </include>
+    </group>
+
 
     <!-- Run move base -->
     <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">

@@ -1,0 +1,5 @@
+<library path="lib/libtask_search">
+  <class type="task_search::TaskSearch" base_class_type="task_interface::Task">
+    <description>This is the artifacts search task plugin for wolf_navigation.</description>
+  </class>
+</library>

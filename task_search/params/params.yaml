@@ -1,0 +1,5 @@
+search:
+  task_gui: $(arg task_gui)
+  visualize: true
+  costmap_topic: "/map"
+  costmap_updates_topic: "/map_updates"

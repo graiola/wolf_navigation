@@ -84,6 +84,7 @@
     <rosparam file="$(find task_exploration)/params/params.yaml" command="load" subst_value="true"/>
     <rosparam file="$(find task_homing)/params/params.yaml" command="load" subst_value="true"/>
     <rosparam file="$(find task_waypoints)/params/params.yaml" command="load" subst_value="true"/>
+    <rosparam file="$(find task_search)/params/params.yaml" command="load" subst_value="true"/>
     <!-- Spawn the task manager node -->
     <node pkg="task_interface" type="task_manager_node" respawn="false" name="task_manager_node" output="screen">
           <param name="frequency" value="10.0"/>

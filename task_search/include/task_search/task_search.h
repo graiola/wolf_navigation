@@ -69,7 +69,7 @@ protected:
   virtual void entryFinished() override;
 
 private:
-
+  
   bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, const double &radius);
   bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal);
   bool goalOnBlacklist(const geometry_msgs::Point& point);

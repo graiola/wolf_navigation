@@ -56,6 +56,10 @@ void TaskSearch::init(unsigned int priority, TaskManager* task_manager, const st
 
   costmap_client_ = std::make_shared<Costmap2DClient>(nh_, tf_listener_.get());
 
+  double timeout;
+  nh_.param("progress_timeout", timeout, 60.0);
+  progress_timeout_ = ros::Duration(timeout);
+
   // std::string costmap_topic = "/artifacts_search/artifacts_costmap/costmap";
   std::string costmap_topic = "/move_base/global_costmap/costmap";
   nh_.param("costmap_topic", costmap_topic, costmap_topic);
@@ -72,6 +76,9 @@ void TaskSearch::init(unsigned int priority, TaskManager* task_manager, const st
 
   std::string centroid_marker_topic = "costmap_centroid_markers";
   nh_.param("centroid_marker_topic", centroid_marker_topic, centroid_marker_topic);
+
+  std::string centroid_radius = "centroid_radius";
+  nh_.param("centroid_radius", centroid_radius_,1.5); // [m]
 
 
   costmap_sub_ = nh_.subscribe(costmap_topic, 1, &TaskSearch::costmapCallback, this);
@@ -125,11 +132,85 @@ void TaskSearch::onPaused()
 
 void TaskSearch::onRunning()
 {
-  // auto robot_pose = costmap_client_->getRobotPose();
-  // ROS_INFO("robot_pose x: ");
-  // ROS_INFO("%f", robot_pose.position.x);
-  // auto costmap = costmap_client_->getCostmap();
+    if (centroids_.empty()) {
+        ROS_INFO_NAMED(CLASS_NAME,"No more occupied spaces left to explore");
+        stop();
+      }
 
+    auto pose = costmap_client_->getRobotPose();
+    // get closest centroid not on the black list
+    double min_dist = 10000.0; // Dummy value
+    double current_dist = 0.0;
+    int min_idx = -1;
+    for(unsigned int i=0; i < centroids_.size(); i++)
+    {
+      current_dist = dist(centroids_[i],pose.position);
+      if(!goalOnBlacklist(centroids_[i]) && current_dist <= min_dist)
+      {
+        min_dist = current_dist;
+        min_idx = i;
+      }
+    }
+    if(min_idx == -1)
+    {
+      stop();
+    }
+    geometry_msgs::Point target_position = centroids_[min_idx];
+
+    // time out if we are not making any progress
+    bool same_goal = prev_goal_ == target_position;
+    prev_goal_ = target_position;
+    if (!same_goal || prev_distance_ > min_dist) {
+      // we have different goal or we made some progress
+      last_progress_ = ros::Time::now();
+      prev_distance_ = min_dist;
+    }
+    // black list if we've made no progress for a long time
+    if (ros::Time::now() - last_progress_ > progress_timeout_) {
+      centroid_blacklist_.push_back(target_position);
+      ROS_INFO_NAMED(CLASS_NAME,"Adding current goal to black list");
+    }
+
+    // black list if the goal was reached or aborted
+    if (same_goal && task_manager_->isGoalReached())
+    { 
+      centroid_blacklist_.push_back(target_position);
+      ROS_INFO_NAMED(CLASS_NAME,"Reached goal");
+    }
+
+
+    // we don't need to do anything if we still pursuing the same goal
+    if (!same_goal) {
+      ROS_INFO_STREAM_NAMED(CLASS_NAME,"Send new exploration goal at (" << target_position.x << ", " << target_position.y << ", " << target_position.z <<")" );
+    
+      // send goal to move_base if we have something new to pursue
+      move_base_msgs::MoveBaseGoal goal;
+
+      // align the robot with the goal
+      double yaw = 0.0;
+      double xd, yd;
+      yd = target_position.y-pose.position.y;
+      xd = target_position.x-pose.position.x;
+      yaw = std::atan2(yd,xd);
+      tf2::Quaternion q;
+      q.setRPY( 0., 0., yaw );
+      goal.target_pose.pose.orientation.x = q.x();
+      goal.target_pose.pose.orientation.y = q.y();
+      goal.target_pose.pose.orientation.z = q.z();
+      goal.target_pose.pose.orientation.w = q.w();
+
+      double d = std::sqrt(xd*xd + yd*yd) - centroid_radius_; // FIXME
+      goal.target_pose.pose.position.x = d * std::cos(yaw) + pose.position.x;
+      goal.target_pose.pose.position.y = d * std::sin(yaw) + pose.position.y;
+
+      goal.target_pose.header.frame_id = costmap_client_->getGlobalFrameID();
+      goal.target_pose.header.stamp = ros::Time::now();
+
+      goal_ = goal;
+      pause_time_ = 2.0;
+    }  
+
+    mtx_.unlock();
 }
 
 void TaskSearch::onFinished()

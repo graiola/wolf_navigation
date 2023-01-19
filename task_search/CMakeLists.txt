@@ -3,9 +3,16 @@ project(task_search)
 
 ## Find catkin macros and libraries
 find_package(catkin REQUIRED COMPONENTS
+  actionlib
+  actionlib_msgs
   roscpp
   pluginlib
+  std_msgs
+  geometry_msgs
+  nav_msgs
   map_msgs
+  visualization_msgs
+  move_base_msgs
   costmap_2d
   costmap_converter
   wolf_navigation_utils
@@ -26,8 +33,18 @@ endif()
 ###################################
 catkin_package(
   CATKIN_DEPENDS
+    actionlib
+    actionlib_msgs
     roscpp
     pluginlib
+    std_msgs
+    geometry_msgs
+    nav_msgs
+    map_msgs
+    visualization_msgs
+    move_base_msgs
+    costmap_2d
+    costmap_converter
     wolf_navigation_utils
     task_interface
 )

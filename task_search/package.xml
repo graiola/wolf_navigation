@@ -17,6 +17,16 @@
   <depend>pluginlib</depend>
   <depend>wolf_navigation_utils</depend>
   <depend>task_interface</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>map_msgs</depend>
+  <depend>visualization_msgs</depend>
+  <depend>move_base_msgs</depend>
+  <depend>costmap_2d</depend>
+  <depend>costmap_converter</depend>
+  <depend>actionlib</depend>
+  <depend>actionlib_msgs</depend>
   <depend condition="$rt_gui_FOUND == True">rt_gui</depend>
 
   <export>

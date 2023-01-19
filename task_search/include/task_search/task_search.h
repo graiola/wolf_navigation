@@ -27,8 +27,14 @@
 
 #include <std_msgs/ColorRGBA.h>
 #include <visualization_msgs/MarkerArray.h>
+// #include <actionlib/client/simple_action_client.h>
 
 #include <pluginlib/class_list_macros.h>
+#include <pluginlib/class_loader.h>
+
+#include <geometry_msgs/PolygonStamped.h>
+#include <costmap_converter/costmap_converter_interface.h>
+
 
 namespace task_search {
 
@@ -37,12 +43,18 @@ class TaskSearch : public task_interface::Task
 
 public:
 
+  const std::string CLASS_NAME = "ArtifactsSearch";
+
   typedef std::shared_ptr<TaskSearch> Ptr;
 
-  TaskSearch() {}
+  TaskSearch();
   virtual ~TaskSearch() override;
 
   virtual void init(unsigned int priority, task_interface::TaskManager* task_manager, const std::string& task_name = "task_search") override;
+
+  void costmapCallback(const nav_msgs::OccupancyGridConstPtr& msg);
+
+  void costmapUpdateCallback(const map_msgs::OccupancyGridUpdateConstPtr& update);
 
 protected:
 
@@ -59,14 +71,24 @@ protected:
 private:
 
   bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, const double &radius);
-
   bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal);
-
   bool goalOnBlacklist(const geometry_msgs::Point& point);
+
+  void publishAsMarker(const std::vector<geometry_msgs::PolygonStamped>& polygonStamped, ros::Publisher& marker_pub);
+  void publishAsMarker(const std::vector<geometry_msgs::Point>& points, ros::Publisher& marker_pub);
+  void publishAsMarker(const costmap_converter::ObstacleArrayMsg& obstacles, ros::Publisher& marker_pub);
 
   void saveExploredMap(std::string mapname);
 
   std::shared_ptr<tf::TransformListener> tf_listener_;
+
+  std::vector<geometry_msgs::Point> centroids_;
+  std::vector<geometry_msgs::Point> centroid_blacklist_;
+  geometry_msgs::Point prev_goal_;
+  double prev_distance_;
+  ros::Time last_progress_;
+  ros::Duration progress_timeout_;
+  size_t last_markers_count_;
 
   ros::Publisher marker_array_publisher_;
 
@@ -80,8 +102,23 @@ private:
 
   wolf_navigation_utils::Costmap2DClient::Ptr costmap_client_;
 
+  // actionlib::SimpleActionClient<move_base_msgs::MoveBaseAction> move_base_client_;
+
+  pluginlib::ClassLoader<costmap_converter::BaseCostmapToPolygons> converter_loader_;
+  boost::shared_ptr<costmap_converter::BaseCostmapToPolygons> converter_;
+
+  ros::Subscriber costmap_sub_;
+  ros::Subscriber costmap_update_sub_;
+  ros::Publisher obstacle_pub_;
+  ros::Publisher polygon_pub_;
+  ros::Publisher centroid_pub_;
+
   // parameters
+  double planner_frequency_;
   bool visualize_;
+  int occupied_min_value_;
+  double centroid_radius_;
+  std::mutex mtx_;
 
 };
 

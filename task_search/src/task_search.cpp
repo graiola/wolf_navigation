@@ -14,6 +14,7 @@ TaskSearch::TaskSearch()
 {
   // load converter plugin from parameter server, otherwise set default
   std::string converter_plugin = "costmap_converter::CostmapToPolygonsDBSMCCH";
+  // std::string converter_plugin = "costmap_converter::CostmapToPolygonsDBSConcaveHull";
   nh_.param("converter_plugin", converter_plugin, converter_plugin);
 
 
@@ -79,11 +80,18 @@ void TaskSearch::init(unsigned int priority, TaskManager* task_manager, const st
   polygon_pub_ = nh_.advertise<visualization_msgs::Marker>(polygon_marker_topic, 1000);
   centroid_pub_ = nh_.advertise<visualization_msgs::Marker>(centroid_marker_topic, 1000);
 
+  occupied_min_value_ = 100;
+  nh_.param("occupied_min_value", occupied_min_value_, occupied_min_value_);
+
   std::string odom_topic = "/odom";
   nh_.param("odom_topic", odom_topic, odom_topic);
 
   if (converter_)
-  {
+  { 
+    nh_.setParam("cluster_max_distance", 0.4);             // maximum distance to neighbors [m] (default: 0.4)
+    nh_.setParam("cluster_min_pts", 2);                    // minimum number of points that define a cluster (default: 2)
+    nh_.setParam("cluster_max_pts", 30);                   // maximum number of points that define a cluster (default: 30)
+
     converter_->setOdomTopic(odom_topic);
     converter_->initialize(nh_);
     converter_->setCostmap2D(costmap_client_->getCostmap());
@@ -117,10 +125,10 @@ void TaskSearch::onPaused()
 
 void TaskSearch::onRunning()
 {
-  auto robot_pose = costmap_client_->getRobotPose();
-  ROS_INFO("robot_pose x: ");
-  ROS_INFO("%f", robot_pose.position.x);
-  auto costmap = costmap_client_->getCostmap();
+  // auto robot_pose = costmap_client_->getRobotPose();
+  // ROS_INFO("robot_pose x: ");
+  // ROS_INFO("%f", robot_pose.position.x);
+  // auto costmap = costmap_client_->getCostmap();
 
 }
 
@@ -194,7 +202,7 @@ void TaskSearch::costmapCallback(const nav_msgs::OccupancyGridConstPtr& msg)
 
 void TaskSearch::costmapUpdateCallback(const map_msgs::OccupancyGridUpdateConstPtr& update)
 {
-  ROS_INFO_NAMED(CLASS_NAME,"Costmap update callback.");
+  // ROS_INFO_NAMED(CLASS_NAME,"Costmap update callback.");
   unsigned int di = 0;
 
   mtx_.lock();
@@ -279,7 +287,6 @@ void TaskSearch::costmapUpdateCallback(const map_msgs::OccupancyGridUpdateConstP
     obstacle_pub_.publish(obstacles);
     publishAsMarker(*obstacles, polygon_pub_);
     publishAsMarker(centroids, centroid_pub_);
-    //publishAsMarker(frame_id_, centroids_original, centroid_original_pub_, Color(0.0,0.0,1.0));
   }
 }
 

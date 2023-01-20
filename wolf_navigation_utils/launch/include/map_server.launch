@@ -1,7 +1,5 @@
 <?xml version="1.0" ?>
 <launch>
-    <!-- World name -->
-    <arg name="world_name"   default="empty" />
     <!-- Frame name -->
     <arg name="frame_id"     default="map" />
     <!-- Map server file -->

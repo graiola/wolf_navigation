@@ -40,6 +40,9 @@
 
     <!-- Robot specific navigation params -->
     <arg name="robot_params" default="$(eval find(arg('robot_name') + '_description') + '/params/navigation')"/>
+ 
+    <!-- Map server file -->
+    <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />	
 
     <!-- Filter the lidar pointcloud -->
     <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
@@ -86,8 +89,8 @@
         </include>
         <!-- Map server launch file (note we are loading an empty map when outdoor) -->
         <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
-            <arg name="world_name" value="empty"/>
             <arg name="frame_id"   value="$(arg global_frame)"/>
+	    <arg name="map_file"   value="$(arg map_file)"/>
         </include>
     </group>
 
@@ -106,8 +109,8 @@
         </include>
         <!-- Map server launch file -->
         <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
-            <arg name="world_name" value="$(arg world_name)"/>
             <arg name="frame_id"   value="$(arg global_frame)"/>
+	    <arg name="map_file"   value="$(arg map_file)"/>	
         </include>
     </group>
 

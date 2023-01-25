@@ -17,6 +17,7 @@
     <arg name="mapping"      default="true" />
     <arg name="outdoor"      default="false" />
     <arg name="odom"         default="true" />
+    <arg name="task_gui"     default="true"/>
 
     <!-- WoLF controller args -->
     <arg name="task_period"       default="0.001" />

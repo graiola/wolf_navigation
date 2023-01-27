@@ -1,0 +1,58 @@
+<?xml version="1.0" ?>
+<launch>
+
+    <arg name="robot_params" default="" />
+
+    <!-- Navsat subscribed topics -->
+    <arg name="gps_topic"  default="/gps/fix" />
+    <arg name="imu_topic"  default="/imu" />
+    <arg name="odom_topic" default="/odom" />
+
+    <arg name="odom_frame" default="odom" />
+    <arg name="map_frame"  default="map" />
+    <arg name="base_frame" default="base_footprint" />
+
+    <arg name="odom_local_topic"  default="/odometry/filtered/local" />
+    <arg name="odom_global_topic" default="/odometry/filtered/global" />
+
+    <arg name="gps_odometry_topic" default="/odometry/gps" />
+
+    <!-- GPS transformation -->
+    <node name="navsat_transform_node" pkg="robot_localization" type="navsat_transform_node" respawn="false">
+        <remap from="/gps/fix"  to="$(arg gps_topic)" />
+        <remap from="/imu/data" to="$(arg imu_topic)" />
+        <remap from="/odometry/filtered" to="$(arg odom_global_topic)" />    <!-- This odometry should be the output of global odometry -->
+
+        <rosparam command="load" file="$(arg robot_params)/navsat_transform_params.yaml" />
+    </node>
+
+    <!-- Robot local localization (odom -> base_link) -->
+    <node name="local_robot_localization" pkg="robot_localization" type="ukf_localization_node" respawn="false">
+        <param name="map_frame"       value="$(arg map_frame)" />
+        <param name="odom_frame"      value="$(arg odom_frame)" />
+        <param name="base_link_frame" value="$(arg base_frame)" />
+        <param name="world_frame"     value="$(arg odom_frame)" />
+        <param name="odom0"           value="$(arg odom_topic)"/>
+        <param name="imu0"            value="$(arg imu_topic)"/>
+
+        <rosparam command="load" file="$(arg robot_params)/local_robot_localization_params.yaml" />
+
+        <remap from="odometry/filtered" to="$(arg odom_local_topic)"/>
+    </node>
+
+    <!-- Robot global localization (map -> odom) -->
+    <node name="global_robot_localization" pkg="robot_localization" type="ukf_localization_node" respawn="false">
+        <param name="map_frame"       value="$(arg map_frame)" />
+        <param name="odom_frame"      value="$(arg odom_frame)" />
+        <param name="base_link_frame" value="$(arg base_frame)" />
+        <param name="world_frame"     value="$(arg map_frame)" />
+        <param name="odom0"           value="$(arg odom_topic)"/>
+        <param name="imu0"            value="$(arg imu_topic)" />
+        <param name="odom1"           value="$(arg gps_odometry_topic)"/>
+
+        <rosparam command="load" file="$(arg robot_params)/global_robot_localization_params.yaml" />
+
+        <remap from="odometry/filtered" to="$(arg odom_global_topic)"/>
+    </node>
+
+</launch>

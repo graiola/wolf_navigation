@@ -26,6 +26,8 @@ public:
 
   ~Waypoints()  {}
 
+  void addWaypoint(const move_base_msgs::MoveBaseGoal& waypoint, const unsigned int& id);
+
   void addWaypoint(const move_base_msgs::MoveBaseGoal& waypoint);
 
   void addWaypoint(const geometry_msgs::PoseStamped& waypoint);
@@ -49,6 +51,8 @@ public:
   unsigned int getNumberOfWaypoints();
 
   double getCurrentWaypointPauseTime();
+
+  const std::deque<Navpoint::Ptr>& getWaypointsList();
 
 private:
 

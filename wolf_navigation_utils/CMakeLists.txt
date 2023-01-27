@@ -15,6 +15,8 @@ find_package(catkin REQUIRED COMPONENTS
     costmap_2d
     costmap_converter
     interactive_markers
+    pcl_conversions
+    pcl_ros
     )
 
 catkin_package(
@@ -32,14 +34,18 @@ include_directories(
 add_executable(odom_publisher_node src/odom/odom_publisher.cpp src/odom/estimators.cpp src/odom/odom_publisher_node.cpp)
 target_link_libraries(odom_publisher_node ${catkin_LIBRARIES})
 
+# point cloud filter
+add_executable(slope_filter_node src/filters/slope_filter_node.cpp)
+target_link_libraries(slope_filter_node ${catkin_LIBRARIES})
+
 # utils library
-add_library(common_utils src/common/map_saver.cpp src/common/navpoint.cpp)
+add_library(common_utils src/common/navpoint.cpp src/common/map_saver.cpp)
 target_link_libraries(common_utils ${catkin_LIBRARIES})
 
 add_library(costmap_utils src/costmap/costmap_client.cpp src/costmap/costmap_server.cpp)
 target_link_libraries(costmap_utils ${catkin_LIBRARIES})
 
-install(TARGETS odom_publisher_node common_utils costmap_utils
+install(TARGETS odom_publisher_node slope_filter_node common_utils costmap_utils
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
@@ -59,3 +65,12 @@ install(DIRECTORY maps/
 install(DIRECTORY media/
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/media
   PATTERN ".svn" EXCLUDE)
+
+install(DIRECTORY params/
+  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/params
+  PATTERN ".svn" EXCLUDE)
+
+install(DIRECTORY rviz/
+  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/rviz
+  PATTERN ".svn" EXCLUDE)
+

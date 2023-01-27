@@ -72,6 +72,7 @@ protected:
   std::string odom_topic_;
   bool basefoot_estimation_on_;
   bool initial_height_offset_on_;
+  bool publish_tf_odom_;
   double initial_height_;
 
   ros::NodeHandle nh_;

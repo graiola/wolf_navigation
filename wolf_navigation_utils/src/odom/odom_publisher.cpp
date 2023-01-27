@@ -47,22 +47,31 @@ OdomPublisher::OdomPublisher(ros::NodeHandle &nh)
 void OdomPublisher::init()
 {
   // get ROS params
-  std::vector<std::string> trackingcamera_topics;
-  std::string base_frame_id;
-  bool twist_in_local_frame;
-  bool initial_height_offset;
+  std::vector<std::string> trackingcamera_topics = {"/t265/odom"};
+  std::string base_frame_id = "base_link";
+  std::string basefoot_frame_id = "base_footprint";
+  std::string odom_frame_id = "odom";
+  std::string odom_topic = "/odom";
+  bool twist_in_local_frame = false;
+  bool initial_height_offset = false;
+  bool publish_tf_odom = true;
   std::vector<std::string> contact_names;
   nh_.getParam("trackingcamera_topics", trackingcamera_topics);
   nh_.getParam("base_frame_id", base_frame_id);
+  nh_.getParam("basefoot_frame_id", base_frame_id);
+  nh_.getParam("odom_frame_id", odom_frame_id);
   nh_.getParam("twist_in_local_frame", twist_in_local_frame);
   nh_.getParam("contact_names", contact_names);
   nh_.getParam("initial_height_offset", initial_height_offset);
+  nh_.getParam("odom_topic", odom_topic);
+  nh_.getParam("publish_tf_odom", publish_tf_odom);
 
   base_frame_id_            = base_frame_id;
-  basefoot_frame_id_        = "base_footprint";// FIXME
-  odom_frame_id_            = "odom";          // FIXME
-  odom_topic_               = "/odom";         // FIXME
+  basefoot_frame_id_        = basefoot_frame_id;
+  odom_frame_id_            = odom_frame_id;
+  odom_topic_               = odom_topic;
   initial_height_offset_on_ = initial_height_offset;
+  publish_tf_odom_          = publish_tf_odom;
 
   odom_publisher_ = nh_.advertise<nav_msgs::Odometry>(odom_topic_,20);
 
@@ -156,7 +165,8 @@ void OdomPublisher::publishOdom(const Eigen::Isometry3d &pose, const Eigen::Matr
     transform_msg_out.header.stamp = odom_pub_t_;
     transform_msg_out.header.frame_id = odom_frame_id_;
     transform_msg_out.child_frame_id = basefoot_frame_id_;
-    tf_broadcaster_.sendTransform(transform_msg_out);
+    if(publish_tf_odom_)
+      tf_broadcaster_.sendTransform(transform_msg_out);
 
     // Publish odom msg
     // The nav_msgs/Odometry message stores an estimate of the position and velocity of a robot in free space:

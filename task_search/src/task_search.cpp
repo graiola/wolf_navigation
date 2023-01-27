@@ -57,7 +57,7 @@ void TaskSearch::init(unsigned int priority, TaskManager* task_manager, const st
   costmap_client_ = std::make_shared<Costmap2DClient>(nh_, tf_listener_.get());
 
   double timeout;
-  nh_.param("progress_timeout", timeout, 60.0);
+  nh_.param("progress_timeout", timeout, 10.0);
   progress_timeout_ = ros::Duration(timeout);
 
   // std::string costmap_topic = "/artifacts_search/artifacts_costmap/costmap";
@@ -77,8 +77,11 @@ void TaskSearch::init(unsigned int priority, TaskManager* task_manager, const st
   std::string centroid_marker_topic = "costmap_centroid_markers";
   nh_.param("centroid_marker_topic", centroid_marker_topic, centroid_marker_topic);
 
+   std::string goal_centroid_topic = "goal_centroid_marker";
+  nh_.param("goal_centroid_marker", goal_centroid_topic, goal_centroid_topic);
+
   std::string centroid_radius = "centroid_radius";
-  nh_.param("centroid_radius", centroid_radius_,1.5); // [m]
+  nh_.param("centroid_radius", centroid_radius_, 2.0); // [m]
 
 
   costmap_sub_ = nh_.subscribe(costmap_topic, 1, &TaskSearch::costmapCallback, this);
@@ -86,6 +89,7 @@ void TaskSearch::init(unsigned int priority, TaskManager* task_manager, const st
   obstacle_pub_ = nh_.advertise<costmap_converter::ObstacleArrayMsg>(obstacles_topic, 1000);
   polygon_pub_ = nh_.advertise<visualization_msgs::Marker>(polygon_marker_topic, 1000);
   centroid_pub_ = nh_.advertise<visualization_msgs::Marker>(centroid_marker_topic, 1000);
+  current_goal_pub_ = nh_.advertise<visualization_msgs::Marker>(goal_centroid_topic, 1000);
 
   occupied_min_value_ = 100;
   nh_.param("occupied_min_value", occupied_min_value_, occupied_min_value_);
@@ -104,17 +108,13 @@ void TaskSearch::init(unsigned int priority, TaskManager* task_manager, const st
     converter_->setCostmap2D(costmap_client_->getCostmap());
   }
 
-  // ROS_INFO_NAMED(CLASS_NAME,"Waiting to connect to move_base server");
-  // move_base_client_.waitForServer();
-  // ROS_INFO_NAMED(CLASS_NAME,"Connected to move_base server");
-
   // ROS_INFO_NAMED(CLASS_NAME,"Artifacts search in stand-by");
 
 
-  #ifdef RT_GUI
-  if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
-    rt_gui::RtGuiClient::getIstance().addText(getTaskName(),std::string("save_map_to"),map_name_,boost::bind(&TaskSearch::saveExploredMap,this,_1),false);
-  #endif
+  // #ifdef RT_GUI
+  // if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
+  //   rt_gui::RtGuiClient::getIstance().addText(getTaskName(),std::string("save_map_to"),map_name_,boost::bind(&TaskSearch::saveExploredMap,this,_1),false);
+  // #endif
 
 }
 
@@ -131,58 +131,96 @@ void TaskSearch::onPaused()
 }
 
 void TaskSearch::onRunning()
-{
+{   
+    // ROS_INFO_NAMED(CLASS_NAME, "Blacklist size:");
+    // std::cout << centroid_blacklist_.size() << "\n";
+    // ROS_INFO_NAMED(CLASS_NAME, "Centroid size:");
+    // std::cout << centroids_.size() << "\n";
+
+    mtx_.lock();
+
     if (centroids_.empty()) {
         ROS_INFO_NAMED(CLASS_NAME,"No more occupied spaces left to explore");
         stop();
       }
-
-    auto pose = costmap_client_->getRobotPose();
-    // get closest centroid not on the black list
-    double min_dist = 10000.0; // Dummy value
-    double current_dist = 0.0;
-    int min_idx = -1;
-    for(unsigned int i=0; i < centroids_.size(); i++)
-    {
-      current_dist = dist(centroids_[i],pose.position);
-      if(!goalOnBlacklist(centroids_[i]) && current_dist <= min_dist)
-      {
-        min_dist = current_dist;
-        min_idx = i;
-      }
-    }
-    if(min_idx == -1)
-    {
-      stop();
-    }
-    geometry_msgs::Point target_position = centroids_[min_idx];
+    
+    // auto pose = costmap_client_->getRobotPose();
+    // // get closest centroid not on the black list
+    // double min_dist = 10000.0; // Dummy value
+    // double current_dist = 0.0;
+    // int min_idx = -1;
+    // for(unsigned int i=0; i < centroids_.size(); i++)
+    // {
+    //   current_dist = dist(centroids_[i],pose.position);
+    //   if(!goalOnBlacklist(centroids_[i]) && current_dist <= min_dist)
+    //   {
+    //     min_dist = current_dist;
+    //     min_idx = i;
+    //   }
+    // }
+    // if(min_idx == -1)
+    // {
+    //   stop();
+    // }
+    // geometry_msgs::Point target_position = centroids_[min_idx];
 
     // time out if we are not making any progress
-    bool same_goal = prev_goal_ == target_position;
-    prev_goal_ = target_position;
-    if (!same_goal || prev_distance_ > min_dist) {
-      // we have different goal or we made some progress
-      last_progress_ = ros::Time::now();
-      prev_distance_ = min_dist;
-    }
-    // black list if we've made no progress for a long time
-    if (ros::Time::now() - last_progress_ > progress_timeout_) {
-      centroid_blacklist_.push_back(target_position);
-      ROS_INFO_NAMED(CLASS_NAME,"Adding current goal to black list");
-    }
+    // bool same_goal = task_manager_->isGoalChanged();
+    // if (!same_goal || prev_distance_ > min_dist) {
+    //   // we have different goal or we made some progress
+    //   last_progress_ = ros::Time::now();
+    //   prev_distance_ = min_dist;
+    // }
+    // // black list if we've made no progress for a long time
+    // if (ros::Time::now() - last_progress_ > progress_timeout_) {
+    //   centroid_blacklist_.push_back(target_position);
+    //   ROS_INFO_NAMED(CLASS_NAME,"No progress made");
+    //   ROS_INFO_NAMED(CLASS_NAME,"Adding current goal to black list");
+    //   // ROS_INFO_NAMED(CLASS_NAME, "Blacklist size:");
+    //   // std::cout << centroid_blacklist_.size() << "\n";
+    //   // ROS_INFO_NAMED(CLASS_NAME, "Centroid size:");
+    //   // std::cout << centroids_.size() << "\n";
+
+    //   wait_new_goal_ = true;
+    //   reset = true;
+    // }
 
     // black list if the goal was reached or aborted
-    if (same_goal && task_manager_->isGoalReached())
-    { 
-      centroid_blacklist_.push_back(target_position);
-      ROS_INFO_NAMED(CLASS_NAME,"Reached goal");
-    }
+    // if (same_goal && task_manager_->isGoalReached())
+    // { 
+    //   centroid_blacklist_.push_back(prev_goal_);
+    //   ROS_INFO_NAMED(CLASS_NAME, "Blacklist size:");
+    //   std::cout << centroid_blacklist_.size() << "\n";
+    //   ROS_INFO_NAMED(CLASS_NAME, "Centroid size:");
+    //   std::cout << centroids_.size() << "\n";
+
+    //   wait_new_goal_ = true;
+    // }
 
 
-    // we don't need to do anything if we still pursuing the same goal
-    if (!same_goal) {
-      ROS_INFO_STREAM_NAMED(CLASS_NAME,"Send new exploration goal at (" << target_position.x << ", " << target_position.y << ", " << target_position.z <<")" );
-    
+    if (wait_new_goal_)
+    {
+      auto pose = costmap_client_->getRobotPose();
+      // get closest centroid not on the black list
+      double min_dist = 10000.0; // Dummy value
+      double current_dist = 0.0;
+      int min_idx = -1;
+      for(unsigned int i=0; i < centroids_.size(); i++)
+      {
+        current_dist = dist(centroids_[i],pose.position);
+        if(!goalOnBlacklist(centroids_[i]) && current_dist <= min_dist)
+        {
+          min_dist = current_dist;
+          min_idx = i;
+        }
+      }
+      if(min_idx == -1)
+      {
+        stop();
+      }
+      geometry_msgs::Point target_position = centroids_[min_idx];
+
+      prev_goal_ = target_position;
       // send goal to move_base if we have something new to pursue
       move_base_msgs::MoveBaseGoal goal;
 
@@ -199,16 +237,32 @@ void TaskSearch::onRunning()
       goal.target_pose.pose.orientation.z = q.z();
       goal.target_pose.pose.orientation.w = q.w();
 
-      double d = std::sqrt(xd*xd + yd*yd) - centroid_radius_; // FIXME
+      double d = std::sqrt(xd*xd + yd*yd) - centroid_radius_;
       goal.target_pose.pose.position.x = d * std::cos(yaw) + pose.position.x;
       goal.target_pose.pose.position.y = d * std::sin(yaw) + pose.position.y;
 
       goal.target_pose.header.frame_id = costmap_client_->getGlobalFrameID();
       goal.target_pose.header.stamp = ros::Time::now();
 
+      ROS_INFO_STREAM_NAMED(CLASS_NAME,"Send new exploration goal at (" << target_position.x << ", " << target_position.y << ", " << target_position.z <<")" );
+      
       goal_ = goal;
-      pause_time_ = 2.0;
+      pause_time_ = 1.0;
+      publishTwoMarkers(goal.target_pose.pose.position, target_position, current_goal_pub_);
+      wait_new_goal_ = false;
     }  
+
+    // black list if the goal was reached or aborted
+    if (!wait_new_goal_ && (task_manager_->isGoalReached() || task_manager_->isGoalAborted()) )
+    { 
+      centroid_blacklist_.push_back(prev_goal_);
+      ROS_INFO_STREAM_NAMED(CLASS_NAME,"Add previous goal to blacklist (" << prev_goal_.x << ", " << prev_goal_.y << ", " << prev_goal_.z <<")" );
+      std::cout << goalOnBlacklist(prev_goal_) << std::endl;
+      // ROS_INFO_NAMED(CLASS_NAME, "Blacklist size:");
+      // std::cout << centroid_blacklist_.size() << "\n";
+
+      wait_new_goal_ = true;
+    }
 
     mtx_.unlock();
 }
@@ -373,51 +427,33 @@ void TaskSearch::costmapUpdateCallback(const map_msgs::OccupancyGridUpdateConstP
 
 
 
-bool TaskSearch::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, const double& radius)
-{
-  // check if a goal is on the blacklist for goals that we're pursuing
-  for (auto& current_goal : goals_blacklist_)
-  {
-    if (dist(current_goal,goal) <= radius)
-      return true;
-  }
-  return false;
-}
-
 bool TaskSearch::goalOnBlacklist(const geometry_msgs::Point& goal)
 {
-  constexpr static size_t tolerace = 5;
+  constexpr static size_t tolerace = 10;
   costmap_2d::Costmap2D* costmap2d = costmap_client_->getCostmap();
 
   // check if a goal is on the blacklist for goals that we're pursuing
-  for (auto& current_goal : goals_blacklist_) {
-    double x_diff = fabs(goal.x - current_goal.target_pose.pose.position.x);
-    double y_diff = fabs(goal.y - current_goal.target_pose.pose.position.y);
+  for (auto& current_goal : centroid_blacklist_) {
+    double x_diff = fabs(goal.x - current_goal.x);
+    double y_diff = fabs(goal.y - current_goal.y);
 
-    if (x_diff < tolerace * costmap2d->getResolution() &&
-        y_diff < tolerace * costmap2d->getResolution())
+    if (std::sqrt(x_diff*x_diff + y_diff*y_diff) < 0.5)
       return true;
   }
   return false;
+
+  // // check if a goal is on the blacklist for goals that we're pursuing
+  // for (auto& current_goal : centroid_blacklist_) {
+  //   double x_diff = fabs(goal.x - current_goal.x);
+  //   double y_diff = fabs(goal.y - current_goal.y);
+
+  //   if (x_diff < tolerace * costmap2d->getResolution() &&
+  //       y_diff < tolerace * costmap2d->getResolution())
+  //     return true;
+  // }
+  // return false;
 }
 
-bool TaskSearch::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal)
-{
-  return goalOnBlacklist(goal.target_pose.pose.position);
-}
-
-void TaskSearch::saveExploredMap(std::string mapname)
-{
-  std::string path = "/tmp/";
-  int threshold_occupied = 65;
-  int threshold_free = 25;
-  MapSaver map_saver(mapname, path, threshold_occupied, threshold_free);
-
-  while(!map_saver.mapSaved() && ros::ok())
-    ros::spinOnce();
-
-  ROS_INFO("Explored map saved to %s",std::string(path+mapname).c_str());
-}
 
 
 void TaskSearch::publishAsMarker(const std::vector<geometry_msgs::Point>& points, ros::Publisher& marker_pub)
@@ -442,6 +478,48 @@ void TaskSearch::publishAsMarker(const std::vector<geometry_msgs::Point>& points
       sphere_list.colors.push_back(green_);
     sphere_list.points.push_back(points[i]);
   }
+
+  marker_pub.publish(sphere_list);
+}
+
+void TaskSearch::publishSingleMarker(const geometry_msgs::Point& point, ros::Publisher& marker_pub)
+{
+  visualization_msgs::Marker sphere_list;
+  sphere_list.header.frame_id = costmap_client_->getGlobalFrameID();
+  sphere_list.header.stamp = ros::Time::now();
+  sphere_list.ns = "centroids";
+  sphere_list.action = visualization_msgs::Marker::ADD;
+  sphere_list.pose.orientation.w = 1.0;
+
+  sphere_list.id = 0;
+  sphere_list.type = visualization_msgs::Marker::SPHERE_LIST;
+
+  sphere_list.scale.x = sphere_list.scale.y = sphere_list.scale.z = 0.3;
+
+  sphere_list.colors.push_back(blue_);
+  sphere_list.points.push_back(point);
+
+  marker_pub.publish(sphere_list);
+}
+
+void TaskSearch::publishTwoMarkers(const geometry_msgs::Point& point1, const geometry_msgs::Point& point2, ros::Publisher& marker_pub)
+{
+  visualization_msgs::Marker sphere_list;
+  sphere_list.header.frame_id = costmap_client_->getGlobalFrameID();
+  sphere_list.header.stamp = ros::Time::now();
+  sphere_list.ns = "centroids";
+  sphere_list.action = visualization_msgs::Marker::ADD;
+  sphere_list.pose.orientation.w = 1.0;
+
+  sphere_list.id = 0;
+  sphere_list.type = visualization_msgs::Marker::SPHERE_LIST;
+
+  sphere_list.scale.x = sphere_list.scale.y = sphere_list.scale.z = 0.3;
+
+  sphere_list.colors.push_back(blue_);
+  sphere_list.points.push_back(point1);
+  sphere_list.colors.push_back(green_);
+  sphere_list.points.push_back(point2);
 
   marker_pub.publish(sphere_list);
 }

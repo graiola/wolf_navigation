@@ -70,13 +70,13 @@ protected:
 
 private:
   
-  bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, const double &radius);
-  bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal);
   bool goalOnBlacklist(const geometry_msgs::Point& point);
 
   void publishAsMarker(const std::vector<geometry_msgs::PolygonStamped>& polygonStamped, ros::Publisher& marker_pub);
   void publishAsMarker(const std::vector<geometry_msgs::Point>& points, ros::Publisher& marker_pub);
   void publishAsMarker(const costmap_converter::ObstacleArrayMsg& obstacles, ros::Publisher& marker_pub);
+  void publishSingleMarker(const geometry_msgs::Point& point_goal, ros::Publisher& marker_pub);
+  void publishTwoMarkers(const geometry_msgs::Point& point_1, const geometry_msgs::Point& point_2, ros::Publisher& marker_pub);
 
   void saveExploredMap(std::string mapname);
 
@@ -92,11 +92,11 @@ private:
 
   ros::Publisher marker_array_publisher_;
 
+  bool wait_new_goal_ {true};
+
   std_msgs::ColorRGBA blue_;
   std_msgs::ColorRGBA red_;
   std_msgs::ColorRGBA green_;
-
-  std::vector<move_base_msgs::MoveBaseGoal> goals_blacklist_;
 
   std::string map_name_;
 
@@ -112,6 +112,7 @@ private:
   ros::Publisher obstacle_pub_;
   ros::Publisher polygon_pub_;
   ros::Publisher centroid_pub_;
+  ros::Publisher current_goal_pub_;
 
   // parameters
   double planner_frequency_;

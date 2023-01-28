@@ -2,18 +2,25 @@
 
 using namespace wolf_navigation_utils;
 
-// https://en.wikipedia.org/wiki/Weighted_arithmetic_mean
-Eigen::Vector6d weightedArithmeticMean(const Eigen::Vector6d& mu1, const Eigen::Vector6d mu2, const Eigen::Matrix6d& var1, const Eigen::Matrix6d& var2)
+Eigen::Vector6d weightedAverage(const Eigen::Vector6d& mean1, const Eigen::Vector6d mean2, const Eigen::Matrix6d& cov1, const Eigen::Matrix6d& cov2)
 {
   Eigen::Vector6d out;
-  for(unsigned int i=0;i<out.size();i++)
-  {
-    double den = var1(i,i) + var2(i,i);
-    if(den >= 0.00001)
-      out(i) = (var1(i,i) * mu1(i) + var2(i,i) * mu2(i)) / den;
-    else
-      out(i) = (mu1(i) + mu2(i)) / 2.0;
-  }
+  double den = (cov1.trace() + cov2.trace());
+  if(den >= 0.00001)
+    out = (cov1.trace() * mean1 + cov2.trace() * mean2) / den;
+  else
+    out = (mean1 + mean2) / 2.0;
+  return out;
+}
+
+Eigen::Matrix6d weightedAverage(const Eigen::Matrix6d& cov1, const Eigen::Matrix6d& cov2)
+{
+  Eigen::Matrix6d out;
+  double den = (cov1.trace() + cov2.trace());
+  if(den >= 0.00001)
+    out = std::pow(cov1.trace()/den,2) * cov1 + std::pow(cov2.trace()/den,2) * cov2;
+  else
+    out = (cov1 + cov2) / 4.0;
   return out;
 }
 
@@ -252,7 +259,7 @@ void OdomPublisher::multiCameraCallback(const nav_msgs::Odometry::ConstPtr& odom
   updateCamera(1,odom_msg_1);
 
   // Pose
-  tmp_vector6d_ = weightedArithmeticMean(camera_estimators_[0]->getBasePose6dInOdom(),camera_estimators_[1]->getBasePose6dInOdom(),
+  tmp_vector6d_ = weightedAverage(camera_estimators_[0]->getBasePose6dInOdom(),camera_estimators_[1]->getBasePose6dInOdom(),
       camera_estimators_[0]->getBasePoseCovariance(),camera_estimators_[1]->getBasePoseCovariance());
   odom_T_base_.translation() = tmp_vector6d_.head(3);
   odom_T_base_.linear() = rpyToRot(tmp_vector6d_.tail(3));
@@ -262,12 +269,12 @@ void OdomPublisher::multiCameraCallback(const nav_msgs::Odometry::ConstPtr& odom
     odom_T_base_.translation().z() += initial_height_;
 
   // Twist
-  tmp_vector6d_ =  weightedArithmeticMean(camera_estimators_[0]->getBaseTwist(),camera_estimators_[1]->getBaseTwist(),
+  tmp_vector6d_ =  weightedAverage(camera_estimators_[0]->getBaseTwist(),camera_estimators_[1]->getBaseTwist(),
       camera_estimators_[0]->getBaseTwistCovariance(),camera_estimators_[1]->getBaseTwistCovariance());
 
-  // New covariance matrices FIXME
-  tmp_matrix6d_ =   (camera_estimators_[0]->getBasePoseCovariance() + camera_estimators_[1]->getBasePoseCovariance())/2.0;
-  tmp_matrix6d_1_ = (camera_estimators_[0]->getBaseTwistCovariance() + camera_estimators_[1]->getBaseTwistCovariance())/2.0;
+  // New covariance matrices
+  tmp_matrix6d_   = weightedAverage(camera_estimators_[0]->getBasePoseCovariance(),camera_estimators_[1]->getBasePoseCovariance());
+  tmp_matrix6d_1_ = weightedAverage(camera_estimators_[0]->getBaseTwistCovariance(),camera_estimators_[1]->getBaseTwistCovariance());
 
   if(basefoot_estimation_on_)
   {

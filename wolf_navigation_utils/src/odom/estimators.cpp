@@ -18,7 +18,7 @@ void TrackingCameraEstimator::update()
     base_twist_.tail(3) = base_R_odom_ * trackingcamera_twist_.tail(3);
 
     base_twist_cov_.topLeftCorner(3,3) = base_R_odom_ * trackingcamera_twist_cov_.topLeftCorner(3,3) * base_R_odom_.transpose(); // xyz
-    //base_twist_cov_.bottomRightCorner(3,3) = base_R_odom_ * trackingcamera_twist_cov_.bottomRightCorner(3,3) * base_R_odom_.transpose(); // rpy
+    base_twist_cov_.bottomRightCorner(3,3) = base_R_odom_ * trackingcamera_twist_cov_.bottomRightCorner(3,3) * base_R_odom_.transpose(); // rpy
   }
   else  // In this case the twist from the trackingcamera is defined wrt to itself
   {
@@ -28,11 +28,11 @@ void TrackingCameraEstimator::update()
     base_twist_.tail(3) = base_R_trackingcamera_ * trackingcamera_twist_.tail(3);
 
     base_twist_cov_.topLeftCorner(3,3) = base_R_trackingcamera_ * trackingcamera_twist_cov_.topLeftCorner(3,3) * base_R_trackingcamera_.transpose(); // xyz
-    //base_twist_cov_.bottomRightCorner(3,3) = base_R_trackingcamera_ * trackingcamera_twist_cov_.bottomRightCorner(3,3) * base_R_trackingcamera_.transpose(); // rpy
+    base_twist_cov_.bottomRightCorner(3,3) = base_R_trackingcamera_ * trackingcamera_twist_cov_.bottomRightCorner(3,3) * base_R_trackingcamera_.transpose(); // rpy
   }
 
   base_pose_cov_.topLeftCorner(3,3) = base_R_trackingcamera_ * trackingcamera_pose_cov_.topLeftCorner(3,3) * base_R_trackingcamera_.transpose(); // xyz
-  //base_pose_cov_.bottomRightCorner(3,3) = base_R_trackingcamera_ * trackingcamera_pose_cov_.bottomRightCorner(3,3) * base_R_trackingcamera_.transpose(); // rpy // TODO is that correct?
+  base_pose_cov_.bottomRightCorner(3,3) = base_R_trackingcamera_ * trackingcamera_pose_cov_.bottomRightCorner(3,3) * base_R_trackingcamera_.transpose(); // rpy // TODO is that correct?
 
   odom_X_base_.head(3) = odom_T_base_.translation();
   odom_X_base_.tail(3) = rotToRpy(odom_T_base_.linear());

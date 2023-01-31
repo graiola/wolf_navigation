@@ -8,7 +8,7 @@
     <arg name="scan_topic"   default="scan"/>
     <arg name="lidar_topic"  default="velodyne_points"/>
     <arg name="mapping"      default="true" />
-    <arg name="odom"         default="true" />
+    <arg name="ext_odom"     default="false" />
 
     <!-- Run gmapping slam -->
     <include file="$(find wolf_navigation_utils)/launch/include/gmapping.launch" if="$(arg mapping)">
@@ -18,7 +18,7 @@
     </include>
 
     <!-- Start odom filter node -->
-    <node name="odom_publisher_node" pkg="wolf_navigation_utils" type="odom_publisher_node" output="screen"  respawn="false" if="$(arg odom)">
+    <node name="odom_publisher_node" pkg="wolf_navigation_utils" type="odom_publisher_node" output="screen"  respawn="false" unless="$(arg ext_odom)">
         <rosparam file="$(arg robot_params)/odom_params.yaml" command="load" subst_value="true"/>
         <param name="publish_tf_odom" value="true" />
     </node>

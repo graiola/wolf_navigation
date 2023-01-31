@@ -9,7 +9,7 @@
     <arg name="gps_topic"    default="/gps/fix" />
     <arg name="imu_topic"    default="/trunk_imu/data" />
     <arg name="mapping"      default="true" />
-    <arg name="odom"         default="true" />
+    <arg name="ext_odom"     default="false" />
 
     <!-- Run gmapping slam -->
     <include file="$(find wolf_navigation_utils)/launch/include/gmapping.launch" if="$(arg mapping)">
@@ -19,7 +19,7 @@
     </include>
 
     <!-- Start odom filter node -->
-    <node name="odom_publisher_node" pkg="wolf_navigation_utils" type="odom_publisher_node" output="screen"  respawn="false" if="$(arg odom)">
+    <node name="odom_publisher_node" pkg="wolf_navigation_utils" type="odom_publisher_node" output="screen"  respawn="false" unless="$(arg ext_odom)">
         <rosparam file="$(arg robot_params)/odom_params.yaml" command="load" subst_value="true"/>
         <param name="publish_tf_odom" value="false" />
         <param name="odom_topic"      value="/odometry/visual" />
@@ -35,7 +35,7 @@
         <arg name="imu_topic"           value="$(arg imu_topic)" />
         <arg name="odom_topic"          value="/odometry/visual" />
         <arg name="odom_global_topic"   value="/odom" />
-        <arg name="odom"                value="$(arg odom)" />
+        <arg name="ext_odom"            value="$(arg ext_odom)" />
     </include>
 
 </launch>

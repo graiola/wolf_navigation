@@ -35,6 +35,7 @@
         <arg name="imu_topic"           value="$(arg imu_topic)" />
         <arg name="odom_topic"          value="/odometry/visual" />
         <arg name="odom_global_topic"   value="/odom" />
+        <arg name="odom"                value="$(arg odom)" />
     </include>
 
 </launch>

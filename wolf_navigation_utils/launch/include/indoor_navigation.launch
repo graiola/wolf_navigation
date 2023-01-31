@@ -17,10 +17,11 @@
         <arg name="odom_frame"   value="$(arg odom_frame)"   />
     </include>
 
-    <!-- Start odom filter node -->
-    <node name="odom_publisher_node" pkg="wolf_navigation_utils" type="odom_publisher_node" output="screen"  respawn="false" if="$(arg odom)">
+    <!-- Run visual odom -->
+    <node name="visual_odom_node" pkg="wolf_navigation_utils" type="odom_publisher_node" output="screen"  respawn="false" if="$(arg odom)">
         <rosparam file="$(arg robot_params)/odom_params.yaml" command="load" subst_value="true"/>
-        <param name="publish_tf_odom" value="true" />
+        <param name="publish_tf_odom" value="false" />
+        <param name="odom_topic"      value="/odometry/visual" />
     </node>
 
     <!-- Run AMCL for localization -->

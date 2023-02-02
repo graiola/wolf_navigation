@@ -1,14 +1,23 @@
 <?xml version="1.0" ?>
 <launch>
 
-    <arg name="robot_params" default=""/>
-    <arg name="global_frame" default="map"/>
-    <arg name="odom_frame"   default="odom"/>
-    <arg name="base_frame"   default="base_footprint"/>
-    <arg name="scan_topic"   default="scan"/>
-    <arg name="lidar_topic"  default="velodyne_points"/>
-    <arg name="mapping"      default="true" />
-    <arg name="ext_odom"     default="false" />
+    <!-- Common args -->
+    <arg name="robot_params"        default=""/>
+    <arg name="global_frame"        default="map"/>
+    <arg name="odom_frame"          default="odom"/>
+    <arg name="base_frame"          default="base_footprint"/>
+    <arg name="scan_topic"          default="/scan"/>
+    <arg name="mapping"             default="true" />
+    <arg name="launch_odometry"     default="true" />
+
+    <!-- Odometry args -->
+    <arg name="robot_odom"               default="true" />
+    <arg name="visual_odom"              default="true" />
+    <arg name="imu_topic"                default="/imu" />
+    <arg name="joint_states_topic"       default="/joint_states" />
+    <arg name="contact_forces_topic"     default="/contact_forces" />
+    <arg name="controller_state_topic"   default="/controller_state" />
+    <arg name="imu_frame"                default="trunk_imu" />
 
     <!-- Run gmapping slam -->
     <include file="$(find wolf_navigation_utils)/launch/include/gmapping.launch" if="$(arg mapping)">
@@ -17,12 +26,20 @@
         <arg name="odom_frame"   value="$(arg odom_frame)"   />
     </include>
 
-    <!-- Start odom filter node -->
-    <node name="odom_publisher_node" pkg="wolf_navigation_utils" type="odom_publisher_node" output="screen"  respawn="false" unless="$(arg ext_odom)">
-        <rosparam file="$(arg robot_params)/odom_params.yaml" command="load" subst_value="true"/>
-        <param name="publish_tf_odom" value="false" />
-        <param name="odom_topic"      value="/odometry/visual" />
-    </node>
+   <!-- Run odometry -->
+   <include file="$(find wolf_navigation_utils)/launch/include/odometry.launch" if="$(arg launch_odometry)">
+        <arg name="robot_params"             value="$(arg robot_params)" />
+        <arg name="robot_odom"               value="$(arg robot_odom)" />
+        <arg name="visual_odom"              value="$(arg visual_odom)" />
+        <arg name="imu_topic"                value="$(arg imu_topic)" />
+        <arg name="joint_states_topic"       value="$(arg joint_states_topic)" />
+        <arg name="contact_forces_topic"     value="$(arg contact_forces_topic)" />
+        <arg name="controller_state_topic"   value="$(arg controller_state_topic)" />
+        <arg name="odom_frame"               value="$(arg odom_frame)" />
+        <arg name="map_frame"                value="$(arg global_frame)" />
+        <arg name="base_frame"               value="$(arg base_frame)" />
+        <arg name="imu_frame"                value="$(arg imu_frame)" /> <!-- TODO can I remove this? (get it from SRDF) -->
+   </include>
 
     <!-- Run AMCL for localization -->
     <include file="$(find wolf_navigation_utils)/launch/include/amcl.launch" unless="$(arg mapping)">

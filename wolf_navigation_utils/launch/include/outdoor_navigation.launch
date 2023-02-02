@@ -18,13 +18,9 @@
         <arg name="odom_frame"   value="/odom_gmapping"   />
     </include>
 
-    <!-- Start odom filter node -->
-    <node name="odom_publisher_node" pkg="wolf_navigation_utils" type="odom_publisher_node" output="screen"  respawn="false" unless="$(arg ext_odom)">
-        <rosparam file="$(arg robot_params)/odom_params.yaml" command="load" subst_value="true"/>
-        <param name="publish_tf_odom" value="false" />
-        <param name="odom_topic"      value="/odometry/visual" />
-    </node>
+    <!-- TODO odometry -->
 
+    <!-- TODO Remove the local ekf -->
     <!-- Run robot_localization for outdoor navigation -->
     <include file="$(find wolf_navigation_utils)/launch/include/robot_localization.launch">
         <arg name="base_frame"          value="$(arg base_frame)"/>

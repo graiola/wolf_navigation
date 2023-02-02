@@ -17,11 +17,18 @@
     <arg name="gps_topic"    default="/$(arg robot_name)/gps/fix" />
     <arg name="imu_topic"    default="/$(arg robot_name)/trunk_imu/data" />
     <!-- Navigation options -->
-    <arg name="mapping"      default="true" />
-    <arg name="outdoor"      default="false" />
-    <arg name="ext_odom"     default="false" />
-    <arg name="task_gui"     default="true" />
-    <arg name="rviz_gui"     default="true" />
+    <arg name="mapping"         default="true" />
+    <arg name="outdoor"         default="false" />
+    <arg name="launch_odometry" default="true" />
+    <arg name="task_gui"        default="true" />
+    <arg name="rviz_gui"        default="true" />
+    <!-- Odometry options -->
+    <arg name="robot_odom"               default="true" />
+    <arg name="visual_odom"              default="true" />
+    <arg name="joint_states_topic"       default="/$(arg robot_name)/joint_states" />
+    <arg name="contact_forces_topic"     default="/$(arg robot_name)/wolf_controller/contact_forces" />
+    <arg name="controller_state_topic"   default="/$(arg robot_name)/wolf_controller/controller_state" />
+    <arg name="imu_frame"                default="trunk_imu" /> <!-- FIXME tbr -->
 
     <!-- WoLF controller args -->
     <arg name="task_period"       default="0.001" />
@@ -77,15 +84,16 @@
     <group if="$(arg outdoor)">
         <!-- Outdoor launch file -->
         <include file="$(find wolf_navigation_utils)/launch/include/outdoor_navigation.launch" >
-            <arg name="robot_params" value="$(arg robot_params)"/>
-            <arg name="global_frame" value="$(arg global_frame)"/>
-            <arg name="odom_frame"   value="$(arg odom_frame)"/>
-            <arg name="base_frame"   value="$(arg base_frame)"/>
-            <arg name="scan_topic"   value="$(arg scan_topic)"/>
-            <arg name="gps_topic"    value="$(arg gps_topic)" />
-            <arg name="imu_topic"    value="$(arg imu_topic)" />
-            <arg name="mapping"      value="$(arg mapping)" />
-            <arg name="ext_odom"     value="$(arg ext_odom)" />
+            <arg name="robot_params"        value="$(arg robot_params)"/>
+            <arg name="global_frame"        value="$(arg global_frame)"/>
+            <arg name="odom_frame"          value="$(arg odom_frame)"/>
+            <arg name="base_frame"          value="$(arg base_frame)"/>
+            <arg name="scan_topic"          value="$(arg scan_topic)"/>
+            <arg name="gps_topic"           value="$(arg gps_topic)" />
+            <arg name="imu_topic"           value="$(arg imu_topic)" />
+            <arg name="mapping"             value="$(arg mapping)" />
+            <arg name="launch_odometry"     value="$(arg launch_odometry)" />
+            <!-- FIXME add odometry args, see below -->
         </include>
         <!-- Map server launch file (note we are loading an empty map when outdoor) -->
         <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
@@ -98,14 +106,19 @@
     <group unless="$(arg outdoor)">
         <!-- Indoor launch file -->
         <include file="$(find wolf_navigation_utils)/launch/include/indoor_navigation.launch" >
-            <arg name="robot_params" value="$(arg robot_params)"/>
-            <arg name="global_frame" value="$(arg global_frame)"/>
-            <arg name="odom_frame"   value="$(arg odom_frame)"/>
-            <arg name="base_frame"   value="$(arg base_frame)"/>
-            <arg name="scan_topic"   value="$(arg scan_topic)"/>
-            <arg name="lidar_topic"  value="$(arg lidar_topic)"/>
-            <arg name="mapping"      value="$(arg mapping)" />
-            <arg name="ext_odom"     value="$(arg ext_odom)" />
+            <arg name="robot_params"             value="$(arg robot_params)"/>
+            <arg name="global_frame"             value="$(arg global_frame)"/>
+            <arg name="odom_frame"               value="$(arg odom_frame)"/>
+            <arg name="base_frame"               value="$(arg base_frame)"/>
+            <arg name="scan_topic"               value="$(arg scan_topic)"/>
+            <arg name="mapping"                  value="$(arg mapping)" />
+            <arg name="launch_odometry"          value="$(arg launch_odometry)" />
+            <arg name="robot_odom"               value="$(arg robot_odom)" />
+            <arg name="visual_odom"              value="$(arg visual_odom)" />
+            <arg name="joint_states_topic"       value="$(arg joint_states_topic)" />
+            <arg name="contact_forces_topic"     value="$(arg contact_forces_topic)" />
+            <arg name="controller_state_topic"   value="$(arg controller_state_topic)" />
+            <arg name="imu_frame"                value="trunk_imu" /> <!-- FIXME tbr -->
         </include>
         <!-- Map server launch file -->
         <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">

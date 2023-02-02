@@ -19,7 +19,7 @@
     <!-- Navigation options -->
     <arg name="mapping"      default="true" />
     <arg name="outdoor"      default="false" />
-    <arg name="odom"         default="true" />
+    <arg name="ext_odom"     default="false" />
     <arg name="task_gui"     default="true" />
     <arg name="rviz_gui"     default="true" />
 
@@ -85,7 +85,7 @@
             <arg name="gps_topic"    value="$(arg gps_topic)" />
             <arg name="imu_topic"    value="$(arg imu_topic)" />
             <arg name="mapping"      value="$(arg mapping)" />
-            <arg name="odom"         value="$(arg odom)" />
+            <arg name="ext_odom"     value="$(arg ext_odom)" />
         </include>
         <!-- Map server launch file (note we are loading an empty map when outdoor) -->
         <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
@@ -105,7 +105,7 @@
             <arg name="scan_topic"   value="$(arg scan_topic)"/>
             <arg name="lidar_topic"  value="$(arg lidar_topic)"/>
             <arg name="mapping"      value="$(arg mapping)" />
-            <arg name="odom"         value="$(arg odom)" />
+            <arg name="ext_odom"     value="$(arg ext_odom)" />
         </include>
         <!-- Map server launch file -->
         <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
@@ -113,7 +113,6 @@
 	    <arg name="map_file"   value="$(arg map_file)"/>	
         </include>
     </group>
-
 
     <!-- Run move base -->
     <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">

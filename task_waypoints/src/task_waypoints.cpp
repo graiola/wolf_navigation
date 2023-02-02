@@ -182,15 +182,7 @@ void TaskWaypoints::gpsToMap(const double& latitude, const double& longitude, ge
   utm_T_waypoint.orientation.y = 0.0;
   utm_T_waypoint.orientation.z = 0.0;
 
-
   tf2::doTransform(utm_T_waypoint,map_T_waypoint,map_T_utm);
-
-  // FIXME
-  // how do I compute the yaw from GPS/UTM? (answ Use the IMU magnetometer)
-  map_T_waypoint.orientation.w = 1.0;
-  map_T_waypoint.orientation.x = 0.0;
-  map_T_waypoint.orientation.y = 0.0;
-  map_T_waypoint.orientation.z = 0.0;
 }
 
 void TaskWaypoints::saveWaypoints()
@@ -228,6 +220,7 @@ void TaskWaypoints::saveWaypoints()
         }
         gps_coordinates[0] = latitude_sum/n;
         gps_coordinates[1] = longitude_sum/n;
+        gps_coordinates[2] = getPoseYaw(map_T_waypoint);
       }
 
       config << YAML::BeginMap;
@@ -291,6 +284,12 @@ void TaskWaypoints::loadWaypoints()
         }
         map_T_waypoint.position.x = x_sum/n;
         map_T_waypoint.position.y = y_sum/n;
+        map_T_waypoint.position.z = 0;
+        q.setRPY(0.0,0.0,gps_coordinates[2]); // NOTE: this is the same as map_coordinates[2]
+        map_T_waypoint.orientation.w = q.w();
+        map_T_waypoint.orientation.x = q.x();
+        map_T_waypoint.orientation.y = q.y();
+        map_T_waypoint.orientation.z = q.z();
       }
       else
       {

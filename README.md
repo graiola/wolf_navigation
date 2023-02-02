@@ -126,6 +126,7 @@ sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan \
                      ros-${ROS_DISTRO}-pcl-ros                 \
                      ros-${ROS_DISTRO}-pcl-conversions         \
                      ros-${ROS_DISTRO}-rviz-satellite          \
+                     ros-${ROS_DISTRO}-gazebo-plugins          \
                      -y
 ```
 

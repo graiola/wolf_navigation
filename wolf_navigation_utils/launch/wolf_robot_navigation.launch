@@ -16,7 +16,7 @@
     <arg name="lidar_topic"  default="/velodyne_points"/>
     <arg name="mapping"      default="true" />
     <arg name="outdoor"      default="false" />
-    <arg name="odom"         default="true" />
+    <arg name="ext_odom"     default="false" />
     <arg name="task_gui"     default="true"/>
 
     <!-- WoLF controller args -->
@@ -59,7 +59,7 @@
         <arg name="map_file"          value="$(arg map_file)" />
         <arg name="mapping"           value="$(arg mapping)" />
         <arg name="cmd_vel_topic"     value="$(arg cmd_vel_topic)" />
-        <arg name="odom"              value="$(arg odom)" />
+        <arg name="ext_odom"          value="$(arg ext_odom)" />
         <arg name="rqt_gui"           value="false" />
         <arg name="rviz_gui"          value="false" />
         <arg name="task_period"       value="$(arg task_period)" />

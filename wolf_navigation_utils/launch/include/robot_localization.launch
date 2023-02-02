@@ -17,6 +17,8 @@
 
     <arg name="gps_odometry_topic" default="/odometry/gps" />
 
+    <arg name="ext_odom"           default="false" />
+
     <!-- GPS transformation -->
     <node name="navsat_transform_node" pkg="robot_localization" type="navsat_transform_node" respawn="false">
         <remap from="/gps/fix"  to="$(arg gps_topic)" />
@@ -27,7 +29,7 @@
     </node>
 
     <!-- Robot local localization (odom -> base_link) -->
-    <node name="local_robot_localization" pkg="robot_localization" type="ukf_localization_node" respawn="false">
+    <node name="local_robot_localization" pkg="robot_localization" type="ukf_localization_node" respawn="false" unless="$(arg ext_odom)">
         <param name="map_frame"       value="$(arg map_frame)" />
         <param name="odom_frame"      value="$(arg odom_frame)" />
         <param name="base_link_frame" value="$(arg base_frame)" />

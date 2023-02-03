@@ -11,13 +11,9 @@
     <arg name="launch_odometry"     default="true" />
 
     <!-- Odometry args -->
-    <arg name="robot_odom"               default="true" />
-    <arg name="visual_odom"              default="true" />
-    <arg name="imu_topic"                default="/imu" />
-    <arg name="joint_states_topic"       default="/joint_states" />
-    <arg name="contact_forces_topic"     default="/contact_forces" />
-    <arg name="controller_state_topic"   default="/controller_state" />
-    <arg name="imu_frame"                default="trunk_imu" />
+    <arg name="robot_odom"          default="true" />
+    <arg name="visual_odom"         default="true" />
+    <arg name="imu_topic"           default="/imu" />
 
     <!-- Run gmapping slam -->
     <include file="$(find wolf_navigation_utils)/launch/include/gmapping.launch" if="$(arg mapping)">
@@ -26,19 +22,16 @@
         <arg name="odom_frame"   value="$(arg odom_frame)"   />
     </include>
 
-   <!-- Run odometry -->
-   <include file="$(find wolf_navigation_utils)/launch/include/odometry.launch" if="$(arg launch_odometry)">
+   <!-- Run local odometry (odom -> base) -->
+   <include file="$(find wolf_navigation_utils)/launch/include/local_odometry.launch" if="$(arg launch_odometry)">
         <arg name="robot_params"             value="$(arg robot_params)" />
         <arg name="robot_odom"               value="$(arg robot_odom)" />
         <arg name="visual_odom"              value="$(arg visual_odom)" />
         <arg name="imu_topic"                value="$(arg imu_topic)" />
-        <arg name="joint_states_topic"       value="$(arg joint_states_topic)" />
-        <arg name="contact_forces_topic"     value="$(arg contact_forces_topic)" />
-        <arg name="controller_state_topic"   value="$(arg controller_state_topic)" />
         <arg name="odom_frame"               value="$(arg odom_frame)" />
         <arg name="map_frame"                value="$(arg global_frame)" />
         <arg name="base_frame"               value="$(arg base_frame)" />
-        <arg name="imu_frame"                value="$(arg imu_frame)" /> <!-- TODO can I remove this? (get it from SRDF) -->
+        <arg name="odom_topic"               value="/odom" /> <!-- Move base odom input -->
    </include>
 
     <!-- Run AMCL for localization -->

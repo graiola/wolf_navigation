@@ -33,6 +33,9 @@
     <!-- Robot specific navigation params -->
     <arg name="robot_params" default="$(eval find(arg('robot_name') + '_description') + '/params/navigation')"/>
 
+    <!-- Nimbro params -->
+    <arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />
+
     <!-- Map server file -->
     <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
 
@@ -41,7 +44,8 @@
 
     <!-- Launch nimbro network -->
     <include file="$(find wolf_navigation_utils)/launch/include/nimbro_robot.launch">
-        <arg name="target" value="$(arg target)" />
+        <arg name="target"        value="$(arg target)" />
+        <arg name="nimbro_params" value="$(arg nimbro_params)" />
     </include>
 
     <!-- Start navigation module -->

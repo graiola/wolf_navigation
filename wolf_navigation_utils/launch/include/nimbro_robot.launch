@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <launch>
-        <arg name="target" default="robot" />
+        <arg name="target"        default="robot" />
+        <arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />
 
 	<!-- The sender node -->
 	<node name="udp_sender" pkg="nimbro_topic_transport" type="udp_sender" output="screen">
@@ -10,7 +11,7 @@
 		<param name="destination_port" value="17001" />
 
 		<!-- Load the list of topics from a YAML file -->
-                <rosparam command="load" file="$(find wolf_navigation_utils)/params/nimbro/topics_robot.yaml"/>
+                <rosparam command="load" file="$(arg nimbro_params)/topics_robot.yaml"/>
 	</node>
 	
 	<node name="udp_receiver" pkg="nimbro_topic_transport" type="udp_receiver" output="screen">
@@ -26,7 +27,7 @@
 		<param name="server"  value="$(arg target)" />
 		<param name="port"    value="6000" />
 		<param name="timeout" value="60" />
-                <rosparam command="load" file="$(find wolf_navigation_utils)/params/nimbro/services_pilot.yaml"/>
+                <rosparam command="load" file="$(arg nimbro_params)/services_pilot.yaml"/>
 	</node>
 
 </launch>

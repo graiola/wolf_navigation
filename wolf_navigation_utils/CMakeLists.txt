@@ -17,6 +17,7 @@ find_package(catkin REQUIRED COMPONENTS
     interactive_markers
     pcl_conversions
     pcl_ros
+    wolf_controller_utils
     )
 
 catkin_package(

@@ -36,8 +36,8 @@
         <arg name="odom_topic"                    value="/odometry/robot" />
     </include>-->
 
-    <!-- Start visual odometry TODO change node name and params name -->
-    <node name="odom_publisher_node" pkg="wolf_navigation_utils" type="odom_publisher_node" output="screen"  respawn="false" if="$(arg visual_odom)">
+    <!-- Start visual odometry -->
+    <node name="visual_odom_node" pkg="wolf_estimation" type="visual_odom_node" output="screen"  respawn="false" if="$(arg visual_odom)">
         <rosparam file="$(arg robot_params)/visual_odom_params.yaml" command="load" subst_value="true"/>
         <param name="publish_tf_odom" value="false" />
         <param name="odom_topic"      value="/odometry/visual" />

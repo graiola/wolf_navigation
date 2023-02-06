@@ -30,10 +30,6 @@ include_directories(
   ${catkin_INCLUDE_DIRS}
 )
 
-# odom publisher node
-add_executable(odom_publisher_node src/odom/odom_publisher.cpp src/odom/estimators.cpp src/odom/odom_publisher_node.cpp)
-target_link_libraries(odom_publisher_node ${catkin_LIBRARIES})
-
 # point cloud filter
 add_executable(slope_filter_node src/filters/slope_filter_node.cpp)
 target_link_libraries(slope_filter_node ${catkin_LIBRARIES})
@@ -45,7 +41,7 @@ target_link_libraries(common_utils ${catkin_LIBRARIES})
 add_library(costmap_utils src/costmap/costmap_client.cpp src/costmap/costmap_server.cpp)
 target_link_libraries(costmap_utils ${catkin_LIBRARIES})
 
-install(TARGETS odom_publisher_node slope_filter_node common_utils costmap_utils
+install(TARGETS slope_filter_node common_utils costmap_utils
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

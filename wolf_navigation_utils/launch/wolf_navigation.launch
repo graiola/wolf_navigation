@@ -25,9 +25,6 @@
     <!-- Odometry options -->
     <arg name="robot_odom"               default="true" />
     <arg name="visual_odom"              default="true" />
-    <arg name="joint_states_topic"       default="/$(arg robot_name)/joint_states" />
-    <arg name="contact_forces_topic"     default="/$(arg robot_name)/wolf_controller/contact_forces" />
-    <arg name="controller_state_topic"   default="/$(arg robot_name)/wolf_controller/controller_state" />
 
     <!-- WoLF controller args -->
     <arg name="task_period"       default="0.001" />

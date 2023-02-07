@@ -31,7 +31,7 @@
 	</node>
 	
 	<!-- Launch nimbro camera sender -->
-    	<include file="$(find wolf_description_utils)/launch/include/cam_sender.launch">
+    	<include file="$(find wolf_navigation_utils)/launch/include/cam_sender.launch">
         	<arg name="camera_topic" value="$(arg camera_topic)" />
     	</include>	
 

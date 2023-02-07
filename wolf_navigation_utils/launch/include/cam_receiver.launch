@@ -4,7 +4,7 @@
 	
 	<node name="receiver" pkg="nimbro_cam_transport" type="cam_receiver" output="screen">
 		<remap from="~encoded" to="$(arg camera_topic)_encoded" />
-		<remap from="~image" to="$(arg camera_topic)" />
+		<remap from="~image"   to="$(arg camera_topic)" />
 	</node>
 
 </launch>

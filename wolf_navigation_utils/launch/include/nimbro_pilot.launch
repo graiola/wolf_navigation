@@ -31,8 +31,11 @@
 	</node>
 	
 	<!-- Launch nimbro camera receiver -->
-    	<include file="$(find wolf_navigation_utils)/launch/include/cam_receiver.launch">
-        	<arg name="camera_topic" value="$(arg camera_topic)" />
-    	</include>
+        <group unless="$(eval camera_topic == '')">
+            <node name="cam_receiver" pkg="nimbro_cam_transport" type="cam_receiver" output="screen">
+                    <remap from="~encoded" to="$(arg camera_topic)_encoded" />
+                    <remap from="~image"   to="$(arg camera_topic)" />
+            </node>
+        </group>
 
 </launch>

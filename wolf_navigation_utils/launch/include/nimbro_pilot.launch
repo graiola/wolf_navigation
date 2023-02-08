@@ -2,6 +2,7 @@
 <launch>
         <arg name="target"       default="pilot" />
         <arg name="camera_topic" default="" />
+	<arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />
 
 	<!-- The sender node -->
 	<node name="udp_sender" pkg="nimbro_topic_transport" type="udp_sender" output="screen">
@@ -11,7 +12,7 @@
 		<param name="destination_port" value="17001" />
 
 		<!-- Load the list of topics from a YAML file -->
-                <rosparam command="load" file="$(find wolf_navigation_utils)/params/nimbro/topics_pilot.yaml"/>
+                <rosparam command="load" file="$(arg nimbro_params)/topics_pilot.yaml"/>
 	</node>
 	
 	<node name="udp_receiver" pkg="nimbro_topic_transport" type="udp_receiver" output="screen">

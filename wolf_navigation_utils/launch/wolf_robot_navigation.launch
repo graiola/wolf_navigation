@@ -6,8 +6,8 @@
     <arg name="world_name" default="empty" />
 
     <!-- Nimbro args -->
-    <arg name="target"       default="10.8.0.1" />
-    <arg name="camera_topic" default="" />
+    <arg name="target"        default="10.8.0.1" />
+    <arg name="camera_topic"  default="" />
     <arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />
 
     <!-- WoLF navigation args -->

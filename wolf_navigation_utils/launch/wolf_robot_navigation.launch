@@ -6,20 +6,30 @@
     <arg name="world_name" default="empty" />
 
     <!-- Nimbro args -->
-    <arg name="target"        default="10.8.0.1" />
-    <arg name="camera_topic"  default="" />
+    <arg name="target"       default="10.8.0.1" />
+    <arg name="camera_topic" default="" />
     <arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />
 
     <!-- WoLF navigation args -->
+    <!-- Frames -->
     <arg name="global_frame" default="map"/>
     <arg name="odom_frame"   default="odom"/>
     <arg name="base_frame"   default="base_footprint"/>
+    <!-- Topics -->
     <arg name="scan_topic"   default="/scan"/>
     <arg name="lidar_topic"  default="/velodyne_points"/>
-    <arg name="mapping"      default="true" />
-    <arg name="outdoor"      default="false" />
-    <arg name="ext_odom"     default="false" />
-    <arg name="task_gui"     default="true"/>
+    <arg name="depth_topic"  default="/d435/depth/points"/>
+    <arg name="gps_topic"    default="/$(arg robot_name)/gps/fix" />
+    <arg name="imu_topic"    default="/$(arg robot_name)/trunk_imu/data" />
+    <!-- Navigation options -->
+    <arg name="mapping"         default="true" />
+    <arg name="outdoor"         default="false" />
+    <arg name="launch_odometry" default="true" />
+    <arg name="task_gui"        default="true" />
+    <arg name="rviz_gui"        default="false" />
+    <!-- Odometry options -->
+    <arg name="robot_odom"      default="true" />
+    <arg name="visual_odom"     default="true" />
 
     <!-- WoLF controller args -->
     <arg name="task_period"       default="0.001" />
@@ -60,12 +70,19 @@
         <arg name="base_frame"        value="$(arg base_frame)"/>
         <arg name="scan_topic"        value="$(arg scan_topic)"/>
         <arg name="lidar_topic"       value="$(arg lidar_topic)"/>
-        <arg name="map_file"          value="$(arg map_file)" />
+        <arg name="depth_topic"       value="$(arg depth_topic)"/>
+        <arg name="gps_topic"         value="$(arg gps_topic)"/>
+        <arg name="imu_topic"         value="$(arg imu_topic)"/>
         <arg name="mapping"           value="$(arg mapping)" />
+        <arg name="outdoor"           value="$(arg outdoor)" />
+        <arg name="launch_odometry"   value="$(arg launch_odometry)" />
+        <arg name="task_gui"          value="$(arg task_gui)" />
+        <arg name="robot_odom"        value="$(arg robot_odom)" />
+        <arg name="visual_odom"       value="$(arg visual_odom)" />
+        <arg name="map_file"          value="$(arg map_file)" />
         <arg name="cmd_vel_topic"     value="$(arg cmd_vel_topic)" />
-        <arg name="ext_odom"          value="$(arg ext_odom)" />
         <arg name="rqt_gui"           value="false" />
-        <arg name="rviz_gui"          value="false" />
+        <arg name="rviz_gui"          value="$(arg rviz_gui)" />
         <arg name="task_period"       value="$(arg task_period)" />
         <arg name="gazebo_debug"      value="false" />
         <arg name="gazebo_gui"        value="false" />

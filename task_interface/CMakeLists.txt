@@ -10,6 +10,7 @@ find_package(catkin REQUIRED COMPONENTS
   actionlib
   actionlib_msgs
   message_generation
+  wolf_controller_utils
   wolf_navigation_utils
 )
 
@@ -39,7 +40,7 @@ catkin_package(
   CATKIN_DEPENDS
     roscpp
     pluginlib
-    wolf_navigation_utils
+    wolf_controller_utils
   INCLUDE_DIRS include
   LIBRARIES task_interface
 )

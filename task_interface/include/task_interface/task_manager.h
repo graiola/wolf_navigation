@@ -38,6 +38,9 @@
 #include <actionlib/client/simple_action_client.h>
 #include <move_base/move_base.h>
 
+// WoLF
+#include <wolf_controller_utils/tools.h>
+
 typedef actionlib::SimpleActionClient<move_base_msgs::MoveBaseAction> MoveBaseClient;
 
 namespace task_interface {
@@ -118,10 +121,10 @@ private:
 
   double timer_;
 
-  Trigger goal_reached_trigger_;
+  wolf_controller_utils::Trigger goal_reached_trigger_;
   bool goal_reached_;
 
-  Trigger goal_aborted_trigger_;
+  wolf_controller_utils::Trigger goal_aborted_trigger_;
   bool goal_aborted_;
 
   bool same_goal_;

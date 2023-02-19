@@ -2,13 +2,17 @@
 <launch>
 
     <!--  Set arguments -->
-    <arg name="rviz_gui" default="true" />
-    <arg name="target" default="10.8.0.2" />
-    <arg name="robot_name" default="spot" />
+    <arg name="rviz_gui"      default="true" />
+    <arg name="target"        default="10.8.0.2" />
+    <arg name="robot_name"    default="spot" />
+    <arg name="camera_topic"  default="" />
+    <arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />
 
     <!-- Launch nimbro network -->
     <include file="$(find wolf_navigation_utils)/launch/include/nimbro_pilot.launch">
-        <arg name="target" value="$(arg target)" />
+        <arg name="target"        value="$(arg target)" />
+        <arg name="camera_topic"  value="$(arg camera_topic)" />
+        <arg name="nimbro_params" value="$(arg nimbro_params)" />
     </include>
 
     <!-- Send the robot urdf to parameter server -->

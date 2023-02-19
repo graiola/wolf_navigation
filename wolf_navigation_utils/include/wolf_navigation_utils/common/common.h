@@ -5,24 +5,6 @@
 
 #include <geometry_msgs/Quaternion.h>
 
-class Trigger
-{
-public:
-
-    Trigger()
-    {
-        old_value = false;
-    }
-    bool update(const bool& value)
-    {
-        bool res = (value && old_value != value ? true : false);
-        old_value = value;
-        return res;
-    }
-private:
-    bool old_value;
-};
-
 inline static geometry_msgs::Quaternion normalize(const geometry_msgs::Quaternion& q)
 {
   geometry_msgs::Quaternion q_normalized;

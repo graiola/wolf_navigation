@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<launch>
+    <!-- Frame name -->
+    <arg name="frame_id"     default="map" />
+    <!-- Map server file -->
+    <arg name="map_file" default="$(find wolf_navigation_utils)/maps/empty.yaml" />
+    <!-- Map loading -->
+    <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file)" respawn="false">
+        <param name="frame_id" value="$(arg frame_id)"/>
+    </node>
+</launch>

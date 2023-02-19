@@ -6,16 +6,19 @@
     <arg name="scan_topic" default="scan" />
     <arg name="odom_frame" default="odom"/>
     <arg name="base_frame" default="base_footprint"/>
-    <arg name="world_name" default="empty" />
     <arg name="x_init_pose" default="0"/>
     <arg name="y_init_pose" default="0"/>
     <arg name="z_init_pose" default="0"/>
     <arg name="yaw_init_pose" default="0"/>
+    <arg name="tf_broadcast" default="true"/>
+
 
     <!-- AMCL -->
     <node pkg="amcl" type="amcl" name="amcl" output="screen">
         <remap from="scan" to="$(arg scan_topic)"/>
         <remap from="map" to="$(arg map_topic)"/>
+
+        <param name="tf_broadcast" value="$(arg tf_broadcast)"/>
 
         <!-- Publish scans from best pose at a max of 10 Hz -->
         <param name="use_map_topic" value="false"/>

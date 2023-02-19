@@ -2,3 +2,6 @@ waypoints:
   task_gui: $(arg task_gui)
   patrol_mode: false
   waypoints_topic: "/waypoints"
+  waypoints_file: "/tmp/waypoints.yaml"
+  outdoor_nav: $(arg outdoor)
+  gps_topic: $(arg gps_topic)

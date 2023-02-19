@@ -33,6 +33,7 @@
         <param name="odom0"           value="/odometry/robot"/>
         <param name="odom1"           value="/odometry/visual"/>
         <param name="odom2"           value="/odometry/gps"/>
+        <param name="pose0"           value="/pose/localization"/>
 
         <rosparam command="load" file="$(arg robot_params)/global_odom_params.yaml" />
 

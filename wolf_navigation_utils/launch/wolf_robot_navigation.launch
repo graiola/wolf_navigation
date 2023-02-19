@@ -23,7 +23,7 @@
     <arg name="imu_topic"    default="/$(arg robot_name)/trunk_imu/data" />
     <!-- Navigation options -->
     <arg name="mapping"         default="true" />
-    <arg name="outdoor"         default="false" />
+    <arg name="type"            default="indoor" />
     <arg name="launch_odometry" default="true" />
     <arg name="task_gui"        default="true" />
     <arg name="rviz_gui"        default="false" />
@@ -74,7 +74,7 @@
         <arg name="gps_topic"         value="$(arg gps_topic)"/>
         <arg name="imu_topic"         value="$(arg imu_topic)"/>
         <arg name="mapping"           value="$(arg mapping)" />
-        <arg name="outdoor"           value="$(arg outdoor)" />
+        <arg name="type"              value="$(arg type)" />
         <arg name="launch_odometry"   value="$(arg launch_odometry)" />
         <arg name="task_gui"          value="$(arg task_gui)" />
         <arg name="robot_odom"        value="$(arg robot_odom)" />

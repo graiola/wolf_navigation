@@ -18,13 +18,13 @@
     <arg name="imu_topic"    default="/$(arg robot_name)/trunk_imu/data" />
     <!-- Navigation options -->
     <arg name="mapping"         default="true" />
-    <arg name="outdoor"         default="false" />
+    <arg name="type"            default="indoor" /> <!-- indoor, outdoor, hybrid -->
     <arg name="launch_odometry" default="true" />
     <arg name="task_gui"        default="true" />
     <arg name="rviz_gui"        default="true" />
     <!-- Odometry options -->
-    <arg name="robot_odom"               default="true" />
-    <arg name="visual_odom"              default="true" />
+    <arg name="robot_odom"      default="true" />
+    <arg name="visual_odom"     default="true" />
 
     <!-- WoLF controller args -->
     <arg name="task_period"       default="0.001" />
@@ -77,7 +77,7 @@
     </node>
 
     <!-- Launch outdoor navigation -->
-    <group if="$(arg outdoor)">
+    <group if="$(eval type == 'outdoor')">
         <!-- Outdoor launch file -->
         <include file="$(find wolf_navigation_utils)/launch/include/outdoor_navigation.launch" >
             <arg name="robot_params"        value="$(arg robot_params)"/>
@@ -92,15 +92,28 @@
             <arg name="robot_odom"          value="$(arg robot_odom)" />
             <arg name="visual_odom"         value="$(arg visual_odom)" />
         </include>
-        <!-- Map server launch file (note we are loading an empty map when outdoor) -->
-        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
-            <arg name="frame_id"   value="$(arg global_frame)"/>
-	    <arg name="map_file"   value="$(arg map_file)"/>
+    </group>
+
+    <!-- Launch hybrid navigation -->
+    <group if="$(eval type == 'hybrid')">
+        <!-- Hybrid launch file -->
+        <include file="$(find wolf_navigation_utils)/launch/include/hybrid_navigation.launch" >
+            <arg name="robot_params"        value="$(arg robot_params)"/>
+            <arg name="global_frame"        value="$(arg global_frame)"/>
+            <arg name="odom_frame"          value="$(arg odom_frame)"/>
+            <arg name="base_frame"          value="$(arg base_frame)"/>
+            <arg name="scan_topic"          value="$(arg scan_topic)"/>
+            <arg name="gps_topic"           value="$(arg gps_topic)" />
+            <arg name="imu_topic"           value="$(arg imu_topic)" />
+            <arg name="mapping"             value="$(arg mapping)" />
+            <arg name="launch_odometry"     value="$(arg launch_odometry)" />
+            <arg name="robot_odom"          value="$(arg robot_odom)" />
+            <arg name="visual_odom"         value="$(arg visual_odom)" />
         </include>
     </group>
 
     <!-- Launch indoor navigation -->
-    <group unless="$(arg outdoor)">
+    <group if="$(eval type == 'indoor')">
         <!-- Indoor launch file -->
         <include file="$(find wolf_navigation_utils)/launch/include/indoor_navigation.launch" >
             <arg name="robot_params"             value="$(arg robot_params)"/>
@@ -114,12 +127,13 @@
             <arg name="robot_odom"               value="$(arg robot_odom)" />
             <arg name="visual_odom"              value="$(arg visual_odom)" />
         </include>
-        <!-- Map server launch file -->
-        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
-            <arg name="frame_id"   value="$(arg global_frame)"/>
-	    <arg name="map_file"   value="$(arg map_file)"/>	
-        </include>
     </group>
+
+    <!-- Map server launch file -->
+    <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
+        <arg name="frame_id"   value="$(arg global_frame)"/>
+        <arg name="map_file"   value="$(arg map_file)"/>
+    </include>
 
     <!-- Run move base -->
     <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">

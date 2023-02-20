@@ -11,7 +11,7 @@
     <arg name="z_init_pose" default="0"/>
     <arg name="yaw_init_pose" default="0"/>
     <arg name="tf_broadcast" default="true"/>
-    <arg name="localization_topic" value="/localization"/>
+    <arg name="localization_topic" default="/localization"/>
 
     <!-- AMCL -->
     <node pkg="amcl" type="amcl" name="amcl" output="screen">

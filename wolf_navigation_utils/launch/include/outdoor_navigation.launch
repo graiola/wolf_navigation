@@ -19,7 +19,7 @@
     <include file="$(find wolf_navigation_utils)/launch/include/gmapping.launch" if="$(arg mapping)">
         <arg name="map_frame"    value="$(arg global_frame)" />
         <arg name="base_frame"   value="$(arg base_frame)"   />
-        <arg name="odom_frame"   value="/odom_slam"   />
+        <arg name="odom_frame"   value="odom_slam"   />
     </include>
 
     <!-- Run local odometry (odom -> base) -->

@@ -29,6 +29,18 @@
     <!-- How long (in seconds) between updates to the map. Lowering this number updates the occupancy grid more often, at the expense of greater computational load. -->
     <param name="map_update_interval" value="5.0"/>
 
+    <!-- Minimum distance of travel before processing a new scan -->
+    <param name="minimum_travel_distance" value="0.2"/>
+
+    <!-- Minimum changing in heading to justify an update -->
+    <param name="minimum_travel_heading" value="0.5"/>
+
+    <!--  Resolution of the 2D occupancy map to generate -->
+    <param name="resolution" value="0.05"/>
+
+    <!--  Maximum laser range to use for 2D occupancy map rastering -->
+    <param name="max_laser_range" value="10"/>
+
   </node>
 
 

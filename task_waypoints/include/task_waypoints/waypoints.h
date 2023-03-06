@@ -34,6 +34,8 @@ public:
 
   void addWaypoint(const geometry_msgs::PointStamped& waypoint);
 
+  void addWaypoint(const geometry_msgs::TransformStamped& waypoint);
+
   void addWaypointCallback(const geometry_msgs::PoseStamped& waypoint);
 
   move_base_msgs::MoveBaseGoal getCurrentWaypointGoal();

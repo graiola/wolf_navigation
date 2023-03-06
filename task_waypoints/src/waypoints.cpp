@@ -43,6 +43,22 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal)
   addWaypoint(goal,id);
 }
 
+void Waypoints::addWaypoint(const geometry_msgs::TransformStamped& transform)
+{
+  move_base_msgs::MoveBaseGoal goal;
+  // fill in the navigation goal message
+  goal.target_pose.header.frame_id    = transform.header.frame_id;
+  goal.target_pose.header.stamp       = transform.header.stamp;
+  goal.target_pose.pose.position.x    = transform.transform.translation.x;
+  goal.target_pose.pose.position.y    = transform.transform.translation.y;
+  goal.target_pose.pose.position.z    = 0.0;
+  goal.target_pose.pose.orientation.x = transform.transform.rotation.x;
+  goal.target_pose.pose.orientation.y = transform.transform.rotation.y;
+  goal.target_pose.pose.orientation.z = transform.transform.rotation.z;
+  goal.target_pose.pose.orientation.w = transform.transform.rotation.w;
+  addWaypoint(goal);
+}
+
 void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose)
 {
   move_base_msgs::MoveBaseGoal goal;

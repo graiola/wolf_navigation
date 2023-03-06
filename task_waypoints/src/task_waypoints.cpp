@@ -23,11 +23,14 @@ void TaskWaypoints::init(unsigned int priority, TaskManager* task_manager, const
   nh_.getParam("waypoints_file", waypoints_file_);
   std::string gps_topic = "/gps/fix";
   nh_.getParam("gps_topic", gps_topic);
+  robot_base_frame_ = "base_link";
+  nh_.getParam("robot_base_frame", robot_base_frame_);
 
   #ifdef RT_GUI
   if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
   {
     rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),&patrol_mode_);
+    rt_gui::RtGuiClient::getIstance().addTrigger(getTaskName(),std::string("Add waypoint"),boost::bind(&TaskWaypoints::addWaypoint ,this));
     rt_gui::RtGuiClient::getIstance().addTrigger(getTaskName(),std::string("Save waypoints"),boost::bind(&TaskWaypoints::saveWaypoints ,this));
     rt_gui::RtGuiClient::getIstance().addTrigger(getTaskName(),std::string("Load waypoints"),boost::bind(&TaskWaypoints::loadWaypoints ,this));
   }
@@ -179,6 +182,27 @@ void TaskWaypoints::gpsToMap(const double& latitude, const double& longitude, ge
   utm_T_waypoint.orientation.z = 0.0;
 
   tf2::doTransform(utm_T_waypoint,map_T_waypoint,map_T_utm);
+}
+
+void TaskWaypoints::addWaypoint()
+{
+  // Retrive current robot position
+  tf2_ros::Buffer tf_buffer;
+  tf2_ros::TransformListener tf_listener(tf_buffer);
+  geometry_msgs::Pose utm_T_waypoint;
+  geometry_msgs::TransformStamped map_T_robot;
+
+  try
+  {
+    map_T_robot = tf_buffer.lookupTransform("map", robot_base_frame_, ros::Time(0), ros::Duration(2.0));
+  }
+  catch (tf2::TransformException &ex)
+  {
+    ROS_ERROR("%s",ex.what());
+    return;
+  }
+
+  waypoints_->addWaypoint(map_T_robot);
 }
 
 void TaskWaypoints::saveWaypoints()

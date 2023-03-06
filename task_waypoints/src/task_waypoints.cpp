@@ -21,7 +21,6 @@ void TaskWaypoints::init(unsigned int priority, TaskManager* task_manager, const
   nh_.getParam("waypoints_topic", waypoints_topic);
   waypoints_file_ = "/tmp/waypoints.yaml";
   nh_.getParam("waypoints_file", waypoints_file_);
-  nh_.param("outdoor_nav", outdoor_nav_, false);
   std::string gps_topic = "/gps/fix";
   nh_.getParam("gps_topic", gps_topic);
 
@@ -34,23 +33,20 @@ void TaskWaypoints::init(unsigned int priority, TaskManager* task_manager, const
   }
   #endif
 
-  if(outdoor_nav_)
+  // Get the utm zone if we are performing outdoor navigation
+  auto gps_msg = ros::topic::waitForMessage<sensor_msgs::NavSatFix>(gps_topic,nh_,ros::Duration(3.0));
+  if(gps_msg != nullptr)
   {
-    // Get the utm zone if we are performing outdoor navigation
-    auto gps_msg = ros::topic::waitForMessage<sensor_msgs::NavSatFix>(gps_topic,nh_,ros::Duration(20.0));
-    if(gps_msg != nullptr)
-    {
-      // Get the UTM zone from the GPS signal
-      double utm_y, utm_x;
-      RobotLocalization::NavsatConversions::LLtoUTM(gps_msg->latitude, gps_msg->longitude, utm_y, utm_x, utm_zone_);
-    }
-    else
-    {
-      ROS_ERROR("Can not retrieve utm zone from the GPS topic, be sure that %s is being published",gps_topic.c_str());
-      return;
-    }
+    // Get the UTM zone from the GPS signal
+    double utm_y, utm_x;
+    RobotLocalization::NavsatConversions::LLtoUTM(gps_msg->latitude, gps_msg->longitude, utm_y, utm_x, utm_zone_);
+    gps_enabled_ = true;
   }
-
+  else
+  {
+    ROS_WARN("Can not retrieve utm zone from the GPS topic, be sure that %s is being published, proceeding without it...",gps_topic.c_str());
+    gps_enabled_ = false;
+  }
 
   waypoints_.reset(new Waypoints(waypoints_topic));
 }
@@ -205,7 +201,7 @@ void TaskWaypoints::saveWaypoints()
       map_coordinates[1] = map_T_waypoint.position.y;
       map_coordinates[2] = getPoseYaw(map_T_waypoint);
 
-      if(outdoor_nav_)
+      if(gps_enabled_)
       {
         unsigned int n = 5;
         double latitude_sum = 0.0;
@@ -271,7 +267,7 @@ void TaskWaypoints::loadWaypoints()
         return;
       }
 
-      if(outdoor_nav_)
+      if(gps_enabled_)
       {
         unsigned int n = 5;
         double x_sum = 0.0;

@@ -64,7 +64,7 @@ private:
   Waypoints::Ptr waypoints_;
 
   bool patrol_mode_;
-  bool outdoor_nav_;
+  bool gps_enabled_;
 
   std::string waypoints_file_;
 

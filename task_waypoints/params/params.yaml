@@ -3,5 +3,4 @@ waypoints:
   patrol_mode: false
   waypoints_topic: "/waypoints"
   waypoints_file: "/tmp/waypoints.yaml"
-  outdoor_nav: true
   gps_topic: $(arg gps_topic)

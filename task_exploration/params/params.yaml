@@ -1,6 +1,5 @@
 exploration:
   task_gui: $(arg task_gui)
-  robot_base_frame: $(arg base_frame)
   costmap_topic: "/map"
   costmap_updates_topic: "/map_updates"
   visualize: true

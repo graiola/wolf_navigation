@@ -57,6 +57,8 @@ public:
 
   const move_base_msgs::MoveBaseGoal& getGoal();
 
+  void setPauseTime(const double& time);
+
   void createDeleteMenuEntry(const interactive_markers::MenuHandler::FeedbackCallback &f);
 
   void createTimerMenuEntry();
@@ -64,8 +66,6 @@ public:
   void updateGoal(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback);
 
 private:
-
-  void setPauseTime(const double& time);
 
   void createInteractiveMarker(const visualization_msgs::Marker& marker);
 

@@ -6,7 +6,7 @@ Waypoints::Waypoints(const std::string& waypoints_topic)
   add_waypoint_sub_ = nh_.subscribe(waypoints_topic, 1000, &Waypoints::addWaypointCallback, this);
 }
 
-void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const unsigned int& id)
+void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const unsigned int& id, const double& pause_time)
 {
   std::lock_guard<std::mutex> lk(mtx_);
 
@@ -29,21 +29,22 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const unsi
   interactive_marker_server_->insert(list_.back()->getInteractiveMarker());
   list_.back()->createDeleteMenuEntry(boost::bind(&Waypoints::removeWaypoint,this,list_.back()->getId()));
   list_.back()->createTimerMenuEntry();
+  list_.back()->setPauseTime(pause_time);
   interactive_marker_server_->setCallback(list_.back()->getName(),boost::bind(&Navpoint::updateGoal,list_.back(),_1));
 
   interactive_marker_server_->applyChanges();
 }
 
-void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal)
+void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const double &pause_time)
 {
   mtx_.lock();
   unsigned int id = static_cast<unsigned int>(list_.size()+1);
   mtx_.unlock();
 
-  addWaypoint(goal,id);
+  addWaypoint(goal,id,pause_time);
 }
 
-void Waypoints::addWaypoint(const geometry_msgs::TransformStamped& transform)
+void Waypoints::addWaypoint(const geometry_msgs::TransformStamped& transform, const double& pause_time)
 {
   move_base_msgs::MoveBaseGoal goal;
   // fill in the navigation goal message
@@ -59,7 +60,7 @@ void Waypoints::addWaypoint(const geometry_msgs::TransformStamped& transform)
   addWaypoint(goal);
 }
 
-void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose)
+void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose, const double& pause_time)
 {
   move_base_msgs::MoveBaseGoal goal;
   // fill in the navigation goal message
@@ -75,7 +76,7 @@ void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose)
   addWaypoint(goal);
 }
 
-void Waypoints::addWaypoint(const geometry_msgs::PointStamped& point)
+void Waypoints::addWaypoint(const geometry_msgs::PointStamped& point, const double& pause_time)
 {
   mtx_.lock();
 

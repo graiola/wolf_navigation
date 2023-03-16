@@ -213,6 +213,7 @@ void TaskWaypoints::saveWaypoints()
   auto waypoints_list = waypoints_->getWaypointsList();
   std::vector<double> map_coordinates(3,0.0);
   std::vector<double> gps_coordinates(3,0.0);
+  double pause_time = 0.0;
   geometry_msgs::Pose map_T_waypoint;
 
   config << YAML::BeginMap;
@@ -224,6 +225,7 @@ void TaskWaypoints::saveWaypoints()
       map_coordinates[0] = map_T_waypoint.position.x;
       map_coordinates[1] = map_T_waypoint.position.y;
       map_coordinates[2] = getPoseYaw(map_T_waypoint);
+      pause_time = waypoints_list[i]->getPauseTime();
 
       if(gps_enabled_)
       {
@@ -247,6 +249,7 @@ void TaskWaypoints::saveWaypoints()
       config << YAML::Key << "id" << YAML::Value << waypoints_list[i]->getId();
       config << YAML::Key << "map_coords" << YAML::Flow << map_coordinates;
       config << YAML::Key << "gps_coords" << YAML::Flow << gps_coordinates;
+      config << YAML::Key << "pause_time" << YAML::Flow << pause_time;
       config << YAML::EndMap;
   }
   config << YAML::EndSeq;
@@ -277,6 +280,7 @@ void TaskWaypoints::loadWaypoints()
       unsigned int id                     = waypoint["id"].as<unsigned int>();
       std::vector<double> map_coordinates = waypoint["map_coords"].as<std::vector<double>>();
       std::vector<double> gps_coordinates = waypoint["gps_coords"].as<std::vector<double>>();
+      double pause_time                   = waypoint["pause_time"].as<double>();
 
       // checks
       if(map_coordinates.size()!=3)
@@ -327,7 +331,7 @@ void TaskWaypoints::loadWaypoints()
       goal.target_pose.pose.position = map_T_waypoint.position;
       goal.target_pose.pose.orientation = map_T_waypoint.orientation;
 
-      waypoints_->addWaypoint(goal,id);
+      waypoints_->addWaypoint(goal,id,pause_time);
   }
 }
 

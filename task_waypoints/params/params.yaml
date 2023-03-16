@@ -4,4 +4,4 @@ waypoints:
   patrol_mode: false
   waypoints_topic: "/waypoints"
   waypoints_file: "/tmp/waypoints.yaml"
-  gps_topic: $(arg gps_topic)
+  gps_topic: /gps/filtered

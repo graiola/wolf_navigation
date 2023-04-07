@@ -4,6 +4,8 @@
 
 #include <vector>
 
+#include <Eigen/Core>
+
 class ObstacleAvoidance
 {
 
@@ -43,7 +45,7 @@ ObstacleAvoidance::ObstacleAvoidance(const ros::NodeHandle& nh)
   cmd_vel_topic = "/spot/wolf_controller/keyboard";
   out_vel_topic = "/spot/wolf_controller/keyboard_filt";
   laserscan_topic = "/scan";
-  obstacle_consideration_range_ = 1.0;
+  obstacle_consideration_range_ = 1.5;
 
 
   if (cmd_vel_topic.empty() || out_vel_topic.empty() || laserscan_topic.empty())
@@ -74,31 +76,50 @@ void ObstacleAvoidance::cmdVelCb(const geometry_msgs::Twist& msg)
 
     float angle_increment = scan_msg_.angle_increment;
 
-    int idx = 0;
     float min_theta = 0;
     float min_range = obstacle_consideration_range_;
     bool obstacle_found = false;
-    for (float range : scan_msg_.ranges) // Note: single obstacle
+    for (unsigned int i=0; i <scan_msg_.ranges.size(); i++) // Note: single obstacle
     {
-        if(range < scan_msg_.range_max && range > scan_msg_.range_min) // Note: values < range_min or > range_max should be discarded
+        float range = scan_msg_.ranges[i];
+        if(range <= scan_msg_.range_max && range >= scan_msg_.range_min) // Note: values < range_min or > range_max should be discarded
           if(range < obstacle_consideration_range_ && range < min_range)
           {
-              min_theta = angle_increment * idx;
+              min_theta = angle_increment * i;
               min_range = range;
               obstacle_found = true;
           }
-        idx++;
     }
 
     if (obstacle_found)
     {
 
-        double beta = std::exp(-6.0/static_cast<double>(obstacle_consideration_range_ * min_range));
+        double beta = std::exp((-6.0/static_cast<double>(obstacle_consideration_range_)) * (min_range-obstacle_consideration_range_));
 
-        std::cout << beta << std::endl;
+        if(beta>1.0)
+          beta = 1.0;
 
-        out_vel_.linear.x = out_vel_.linear.x * (1.0 - beta * std::cos(static_cast<double>(min_theta)));
-        out_vel_.linear.y = out_vel_.linear.y * (1.0 - beta * std::sin(static_cast<double>(min_theta)));
+        std::cout <<"***************************" << std::endl;
+        std::cout <<"beta: " <<beta << std::endl;
+        std::cout <<"obstacle_consideration_range: " <<obstacle_consideration_range_ << std::endl;
+        std::cout <<"min_range: " <<min_range << std::endl;
+
+        Eigen::Vector2d obs, obs_v, vel;
+        obs.x() = min_range * std::cos(static_cast<double>(min_theta));
+        obs.y() = min_range * std::sin(static_cast<double>(min_theta));
+
+        vel.x() = out_vel_.linear.x;
+        vel.y() = out_vel_.linear.y;
+
+        obs_v = obs/obs.norm();
+
+        vel = vel - beta * (obs_v * (vel.dot(obs_v)));
+
+        out_vel_.linear.x = vel.x();
+        out_vel_.linear.y = vel.y();
+
+        std::cout <<"out_vel_.linear.x: " <<out_vel_.linear.x << std::endl;
+        std::cout <<"out_vel_.linear.y: " <<out_vel_.linear.y << std::endl;
     }
 
     // TODO add filter

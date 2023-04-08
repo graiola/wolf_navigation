@@ -22,5 +22,6 @@
   <depend>message_generation</depend>
   <depend>wolf_controller_utils</depend>
   <depend>wolf_navigation_utils</depend>
+  <depend condition="$rt_gui_FOUND == True">rt_gui</depend>
 
 </package>

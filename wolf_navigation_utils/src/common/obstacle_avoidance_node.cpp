@@ -11,7 +11,9 @@ class ObstacleAvoidance
 
 public:
 
-    ObstacleAvoidance(const ros::NodeHandle& nh);
+    ObstacleAvoidance() {}
+
+    bool init(const ros::NodeHandle& nh);
 
     void cmdVelCb(const geometry_msgs::Twist& msg);
     void laserScanCb(const sensor_msgs::LaserScan& msg);
@@ -28,30 +30,29 @@ private:
     sensor_msgs::LaserScan scan_msg_;
 
     std::vector<geometry_msgs::Twist> obstacle_velocities_;
-    float obstacle_consideration_range_;
+    double obstacle_consideration_range_;
+
+    Eigen::Vector2d obs_;
+    Eigen::Vector2d obs_v_;
+    Eigen::Vector2d vel_;
 
 };
 
-ObstacleAvoidance::ObstacleAvoidance(const ros::NodeHandle& nh)
-  :nh_(nh)
+bool ObstacleAvoidance::init(const ros::NodeHandle& nh)
 {
-  std::string cmd_vel_topic, out_vel_topic, laserscan_topic;
-  //nh_.getParam("/obstacle_avoidance/cmd_vel_topic", cmd_vel_topic);
-  //nh_.getParam("/obstacle_avoidance/out_vel_topic", out_vel_topic);
-  //nh_.getParam("/obstacle_avoidance/laserscan_topic", laserscan_topic);
-  //nh_.getParam("/obstacle_avoidance/obstacle_consideration_range", obstacle_consideration_range_);
+  nh_ = nh;
 
-  // FIXME
-  cmd_vel_topic = "/spot/wolf_controller/keyboard";
-  out_vel_topic = "/spot/wolf_controller/keyboard_filt";
-  laserscan_topic = "/scan";
-  obstacle_consideration_range_ = 1.5;
+  std::string cmd_vel_topic, out_vel_topic, laserscan_topic;
+  nh_.getParam("/obstacle_avoidance/cmd_vel_topic",   cmd_vel_topic);
+  nh_.getParam("/obstacle_avoidance/out_vel_topic",   out_vel_topic);
+  nh_.getParam("/obstacle_avoidance/laserscan_topic", laserscan_topic);
+  nh_.param("/obstacle_avoidance/obstacle_consideration_range", obstacle_consideration_range_, 1.5);
 
 
   if (cmd_vel_topic.empty() || out_vel_topic.empty() || laserscan_topic.empty())
   {
-      ROS_ERROR("Ros parameters are not properly initialized. Check topics names.");
-      exit(1); // TODO fix
+      ROS_ERROR("ROS parameters are not properly initialized. Check topics names.");
+      return false;
   }
 
   cmd_vel_sub_ = nh_.subscribe(cmd_vel_topic, 10, &ObstacleAvoidance::cmdVelCb, this);
@@ -60,66 +61,58 @@ ObstacleAvoidance::ObstacleAvoidance(const ros::NodeHandle& nh)
   ROS_INFO("Obstacle avoidance layer is publishing on %s topic", out_vel_topic.c_str());
   laserscan_sub_ = nh_.subscribe(laserscan_topic, 10, &ObstacleAvoidance::laserScanCb, this);
 
+  return true;
 }
 
-// * laser scan is behind the robot and starts from -pi and goes to pi
 void ObstacleAvoidance::laserScanCb(const sensor_msgs::LaserScan& msg)
 {
     scan_msg_ = msg;
 }
-
 
 void ObstacleAvoidance::cmdVelCb(const geometry_msgs::Twist& msg)
 {   
     // initialize message
     out_vel_ = msg;
 
-    float angle_increment = scan_msg_.angle_increment;
-
-    float min_theta = 0;
-    float min_range = obstacle_consideration_range_;
+    double angle_increment = static_cast<double>(scan_msg_.angle_increment);
+    double min_theta = 0;
+    double min_range = obstacle_consideration_range_;
     bool obstacle_found = false;
     for (unsigned int i=0; i <scan_msg_.ranges.size(); i++) // Note: single obstacle
     {
-        float range = scan_msg_.ranges[i];
-        if(range <= scan_msg_.range_max && range >= scan_msg_.range_min) // Note: values < range_min or > range_max should be discarded
-          if(range < obstacle_consideration_range_ && range < min_range)
-          {
-              min_theta = angle_increment * i;
-              min_range = range;
-              obstacle_found = true;
-          }
+        double range = static_cast<double>(scan_msg_.ranges[i]);
+        if(range < obstacle_consideration_range_ && range < min_range)
+        {
+            min_theta = angle_increment * i;
+            min_range = range;
+            obstacle_found = true;
+        }
     }
+
+    vel_.setZero();
+    obs_.setZero();
+    obs_v_.setZero();
 
     if (obstacle_found)
     {
 
-        double beta = std::exp((-6.0/static_cast<double>(obstacle_consideration_range_)) * (min_range-obstacle_consideration_range_));
+        double beta = std::exp((-6.0/obstacle_consideration_range_) * (min_range-obstacle_consideration_range_));
 
         if(beta>1.0)
           beta = 1.0;
 
-        std::cout <<"***************************" << std::endl;
-        std::cout <<"beta: " <<beta << std::endl;
-        std::cout <<"obstacle_consideration_range: " <<obstacle_consideration_range_ << std::endl;
-        std::cout <<"min_range: " <<min_range << std::endl;
+        obs_.x() = min_range * std::cos(min_theta);
+        obs_.y() = min_range * std::sin(min_theta);
 
-        Eigen::Vector2d obs, obs_v, vel;
-        obs.x() = min_range * std::cos(static_cast<double>(min_theta));
-        obs.y() = min_range * std::sin(static_cast<double>(min_theta));
+        vel_.x() = out_vel_.linear.x;
+        vel_.y() = out_vel_.linear.y;
 
-        vel.x() = out_vel_.linear.x;
-        vel.y() = out_vel_.linear.y;
+        obs_v_ = obs_/(obs_.norm()+0.00001);
 
-        obs_v = obs/obs.norm();
+        vel_ = vel_ - beta * (obs_v_ * (vel_.dot(obs_v_)));
 
-        vel = vel - beta * (obs_v * (vel.dot(obs_v)));
-
-        out_vel_.linear.x = vel.x();
-        out_vel_.linear.y = vel.y();
-
-        std::cout <<"out_vel_.linear.x: " <<out_vel_.linear.x << std::endl;
-        std::cout <<"out_vel_.linear.y: " <<out_vel_.linear.y << std::endl;
+        out_vel_.linear.x = vel_.x();
+        out_vel_.linear.y = vel_.y();
     }
 
     // TODO add filter
@@ -131,10 +124,13 @@ int main(int argc, char **argv)
 {
     ros::init(argc, argv, "obstacle_avoidance_node");
 
-    std::string ns = "obstacle_avoidance";
-    ros::NodeHandle nh(ns);
+    ros::NodeHandle nh("obstacle_avoidance");
 
-    ObstacleAvoidance obstacle_avoidance(nh);
+    ObstacleAvoidance obstacle_avoidance;
+    if(!obstacle_avoidance.init(nh))
+      return 1;
 
     ros::spin();
+
+    return 0;
 }

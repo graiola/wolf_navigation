@@ -69,7 +69,7 @@
 
     <!-- Convert from PointCould2 to Laserscan -->
     <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
-        <remap from="cloud_in"   to="$(arg lidar_topic)"/>
+        <remap from="cloud_in"   to="$(arg lidar_topic)_filtered"/>
         <remap from="scan"       to="$(arg scan_topic)" />
         <param name="use_inf"    value="false"/>
         <param name="range_max"  value="200"/>

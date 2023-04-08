@@ -28,7 +28,7 @@ private:
     sensor_msgs::LaserScan scan_msg_;
 
     std::vector<geometry_msgs::Twist> obstacle_velocities_;
-    float obstacle_consideration_range_;
+    double obstacle_consideration_range_;
 
 };
 
@@ -76,51 +76,66 @@ void ObstacleAvoidance::cmdVelCb(const geometry_msgs::Twist& msg)
 
     float angle_increment = scan_msg_.angle_increment;
 
-    float min_theta = 0;
-    float min_range = obstacle_consideration_range_;
-    bool obstacle_found = false;
+    std::vector<double> ob_ranges;
+    std::vector<double> ob_angles;
     for (unsigned int i=0; i <scan_msg_.ranges.size(); i++) // Note: single obstacle
     {
         float range = scan_msg_.ranges[i];
         if(range <= scan_msg_.range_max && range >= scan_msg_.range_min) // Note: values < range_min or > range_max should be discarded
-          if(range < obstacle_consideration_range_ && range < min_range)
+          if(static_cast<double>(range) < obstacle_consideration_range_)
           {
-              min_theta = angle_increment * i;
-              min_range = range;
-              obstacle_found = true;
+            ob_ranges.push_back(static_cast<double>(range));
+            ob_angles.push_back(static_cast<double>(angle_increment * i));
           }
+          //if(range < obstacle_consideration_range_ && range < min_range)
+          //{
+          //    min_theta = angle_increment * i;
+          //    min_range = range;
+          //    obstacle_found = true;
+          //}
     }
 
-    if (obstacle_found)
+    Eigen::Vector2d obs, obs_v, vel, vel_v;
+    double eps = 0.000001;
+
+    vel.x() = out_vel_.linear.x;
+    vel.y() = out_vel_.linear.y;
+
+    vel_v = vel/(vel.norm()+eps);
+
+    for(unsigned int i = 0; i < ob_ranges.size(); i++)
     {
+      double current_range = ob_ranges[i];
+      double current_angle = ob_angles[i];
+      double beta = std::exp((-6/obstacle_consideration_range_) * (current_range-obstacle_consideration_range_));
 
-        double beta = std::exp((-6.0/static_cast<double>(obstacle_consideration_range_)) * (min_range-obstacle_consideration_range_));
+      if(beta>1.0) // Saturate beta
+        beta = 1.0;
 
-        if(beta>1.0)
-          beta = 1.0;
+      obs.x() = current_angle * std::cos(current_angle);
+      obs.y() = current_angle * std::sin(current_angle);
 
-        std::cout <<"***************************" << std::endl;
-        std::cout <<"beta: " <<beta << std::endl;
-        std::cout <<"obstacle_consideration_range: " <<obstacle_consideration_range_ << std::endl;
-        std::cout <<"min_range: " <<min_range << std::endl;
+      obs_v = obs/(obs.norm()+eps);
 
-        Eigen::Vector2d obs, obs_v, vel;
-        obs.x() = min_range * std::cos(static_cast<double>(min_theta));
-        obs.y() = min_range * std::sin(static_cast<double>(min_theta));
+      vel = vel - beta * (obs_v * (vel.dot(obs_v)));
 
-        vel.x() = out_vel_.linear.x;
-        vel.y() = out_vel_.linear.y;
+      //if(vel.x() > 1.0)
+      //  vel.x() = 1.0;
+      //else if(vel.x() < -1.0)
+      //  vel.x() = -1.0;
+      //if(vel.y() > 1.0)
+      //  vel.y() = 1.0;
+      //else if(vel.y() < -1.0)
+      //  vel.y() = -1.0;
 
-        obs_v = obs/obs.norm();
+      out_vel_.linear.x = vel.x();
+      out_vel_.linear.y = vel.y();
 
-        vel = vel - beta * (obs_v * (vel.dot(obs_v)));
-
-        out_vel_.linear.x = vel.x();
-        out_vel_.linear.y = vel.y();
-
-        std::cout <<"out_vel_.linear.x: " <<out_vel_.linear.x << std::endl;
-        std::cout <<"out_vel_.linear.y: " <<out_vel_.linear.y << std::endl;
     }
+
+    std::cout <<"********************" << std::endl;
+    std::cout <<"out_vel_.linear.x: " <<out_vel_.linear.x << std::endl;
+    std::cout <<"out_vel_.linear.y: " <<out_vel_.linear.y << std::endl;
 
     // TODO add filter
 

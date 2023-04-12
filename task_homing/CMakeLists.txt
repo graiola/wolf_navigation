@@ -10,13 +10,13 @@ find_package(catkin REQUIRED COMPONENTS
   wolf_navigation_utils
 )
 
-find_package(rt_gui QUIET)
+find_package(rt_gui_ros QUIET)
 
-if(${rt_gui_FOUND})
-    message(STATUS "Found rt_gui, creating interfaces for ${PROJECT_NAME}")
+if(${rt_gui_ros_FOUND})
+    message(STATUS "Found rt_gui_ros, creating interfaces for ${PROJECT_NAME}")
     add_definitions(-DRT_GUI)
 else()
-    message(STATUS "rt_gui not found.")
+    message(STATUS "rt_gui_ros not found.")
 endif()
 
 ###################################
@@ -47,7 +47,7 @@ include_directories(
 add_library(task_homing
   src/task_homing.cpp
 )
-target_link_libraries(task_homing ${catkin_LIBRARIES} ${rt_gui_LIBRARIES})
+target_link_libraries(task_homing ${catkin_LIBRARIES} ${rt_gui_ros_LIBRARIES})
 
 
 #############

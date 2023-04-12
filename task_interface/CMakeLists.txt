@@ -14,7 +14,7 @@ find_package(catkin REQUIRED COMPONENTS
   wolf_navigation_utils
 )
 
-find_package(rt_gui QUIET)
+find_package(rt_gui_ros QUIET)
 
 add_service_files(
   FILES
@@ -25,11 +25,11 @@ add_service_files(
 generate_messages()
 
 
-if(${rt_gui_FOUND})
-    message(STATUS "Found rt_gui, creating interfaces for task_interface.")
+if(${rt_gui_ros_FOUND})
+    message(STATUS "Found rt_gui_ros, creating interfaces for task_interface.")
     add_definitions(-DRT_GUI)
 else()
-    message("rt_gui not found.")
+    message("rt_gui_ros not found.")
 endif()
 
 
@@ -63,7 +63,7 @@ add_library(task_interface
   src/task_interface.cpp
 )
 add_dependencies(task_interface ${task_interface_EXPORTED_TARGETS})
-target_link_libraries(task_interface ${catkin_LIBRARIES} ${rt_gui_LIBRARIES})
+target_link_libraries(task_interface ${catkin_LIBRARIES} ${rt_gui_ros_LIBRARIES})
 
 add_executable(task_manager_node
   src/task_manager.cpp

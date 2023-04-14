@@ -92,6 +92,11 @@
             <arg name="robot_odom"          value="$(arg robot_odom)" />
             <arg name="visual_odom"         value="$(arg visual_odom)" />
         </include>
+        <!-- Map server launch file (NOTE: if mapping=false load an empty map) -->
+        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
+            <arg name="frame_id"   value="$(arg global_frame)"/>
+            <arg name="map_file"   value="$(find wolf_navigation_utils)/maps/empty.yaml"/>
+        </include>
     </group>
 
     <!-- Launch hybrid navigation -->
@@ -110,6 +115,11 @@
             <arg name="robot_odom"          value="$(arg robot_odom)" />
             <arg name="visual_odom"         value="$(arg visual_odom)" />
         </include>
+        <!-- Map server launch file -->
+        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
+            <arg name="frame_id"   value="$(arg global_frame)"/>
+            <arg name="map_file"   value="$(arg map_file)"/>
+        </include>
     </group>
 
     <!-- Launch indoor navigation -->
@@ -127,13 +137,12 @@
             <arg name="robot_odom"               value="$(arg robot_odom)" />
             <arg name="visual_odom"              value="$(arg visual_odom)" />
         </include>
+        <!-- Map server launch file -->
+        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
+            <arg name="frame_id"   value="$(arg global_frame)"/>
+            <arg name="map_file"   value="$(arg map_file)"/>
+        </include>
     </group>
-
-    <!-- Map server launch file -->
-    <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
-        <arg name="frame_id"   value="$(arg global_frame)"/>
-        <arg name="map_file"   value="$(arg map_file)"/>
-    </include>
 
     <!-- Run move base -->
     <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">

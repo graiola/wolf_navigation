@@ -1,7 +1,8 @@
 exploration:
   task_gui: $(arg task_gui)
-  costmap_topic: "/map"
-  costmap_updates_topic: "/map_updates"
+  robot_base_frame: $(arg base_frame)
+  costmap_topic: "/$(arg robot_name)/map"
+  costmap_updates_topic: "/$(arg robot_name)/map_updates"
   visualize: true
   progress_timeout: 30.0
   potential_scale: 3.0

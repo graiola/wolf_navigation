@@ -2,6 +2,6 @@ waypoints:
   task_gui: $(arg task_gui)
   robot_base_frame: $(arg base_frame)
   patrol_mode: false
-  waypoints_topic: "/waypoints"
+  waypoints_topic: "/$(arg robot_name)/waypoints"
   waypoints_file: "/tmp/waypoints.yaml"
-  gps_topic: /gps/filtered
+  gps_topic: "/$(arg robot_name)/gps/filtered"

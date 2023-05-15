@@ -40,7 +40,7 @@ public:
   TaskHoming() {}
   virtual ~TaskHoming() override;
 
-  virtual void init(unsigned int priority, task_interface::TaskManager* task_manager, const std::string& task_name = "task_homing") override;
+  virtual void init(const ros::NodeHandle& nh, unsigned int priority, task_interface::TaskManager* task_manager, const std::string& task_name = "task_homing") override;
 
 protected:
 

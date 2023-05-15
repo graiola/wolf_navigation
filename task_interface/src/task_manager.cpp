@@ -10,24 +10,24 @@ inline bool compare_priorities (const task_interface::Task* first, const task_in
 namespace task_interface
 {
 
-TaskManager::TaskManager(ros::NodeHandle &nh, const double &freq)
+TaskManager::TaskManager(const ros::NodeHandle& nh, const double &freq)
   :timer_(0.0)
   ,goal_reached_(false)
   ,goal_aborted_(false)
   ,same_goal_(false)
   ,freq_(freq)
+  ,nh_(nh)
 {
 #ifdef RT_GUI
-  rt_gui::RtGuiClient::getIstance().init("wolf_panel","task_interface");
+  rt_gui::RtGuiClient::getIstance().init("/wolf_panel",nh_.getNamespace());
 #endif
   task_loader_.reset(new pluginlib::ClassLoader<Task>("task_interface", "task_interface::Task"));
   move_base_.reset(new MoveBaseClient("move_base", true));
-
-  load_task_ = nh.advertiseService("load_task", &TaskManager::loadTaskService, this);
-  unload_task_ = nh.advertiseService("unload_task", &TaskManager::unloadTaskService, this);
+  load_task_   = nh_.advertiseService("load_task",   &TaskManager::loadTaskService,   this);
+  unload_task_ = nh_.advertiseService("unload_task", &TaskManager::unloadTaskService, this);
 }
 
-TaskManager::TaskManager(ros::NodeHandle &nh, const std::vector<TaskInfo>& tasks, const double &freq)
+TaskManager::TaskManager(const ros::NodeHandle& nh, const std::vector<TaskInfo>& tasks, const double &freq)
   :TaskManager(nh,freq)
 {
   for(unsigned int i=0;i<tasks.size();i++)
@@ -59,7 +59,7 @@ bool TaskManager::loadTask(const TaskInfo& task)
       }
 
     tasks_.push_back(task_loader_->createInstance(task.plugin_));
-    tasks_.back()->init(task.priority_,this,task.name_);
+    tasks_.back()->init(nh_,task.priority_,this,task.name_);
 
   }
   catch(pluginlib::PluginlibException& ex)

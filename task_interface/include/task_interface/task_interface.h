@@ -57,7 +57,7 @@ public:
   Task() {}
   virtual ~Task();
 
-  virtual void init(unsigned int priority, TaskManager* task_manager, const std::string& task_name = "task");
+  virtual void init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* task_manager, const std::string& task_name = "task");
 
   void setTrigger(state_t trigger);
 

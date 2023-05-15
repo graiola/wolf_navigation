@@ -2,7 +2,7 @@
 <launch>
 
     <!-- Common args -->
-    <arg name="robot_name" default="spot"/>
+    <arg name="robot_name" default="ras_1"/>
     <arg name="world_name" default="empty" />
 
     <!-- Nimbro args -->
@@ -16,11 +16,12 @@
     <arg name="odom_frame"   default="odom"/>
     <arg name="base_frame"   default="base_footprint"/>
     <!-- Topics -->
-    <arg name="scan_topic"   default="/scan"/>
-    <arg name="lidar_topic"  default="/velodyne_points"/>
-    <arg name="depth_topic"  default="/d435/depth/points"/>
+    <arg name="scan_topic"   default="/$(arg robot_name)/scan"/>
+    <arg name="lidar_topic"  default="/$(arg robot_name)/velodyne_points"/>
+    <arg name="depth_topic"  default="/$(arg robot_name)/d435/depth/points"/>
     <arg name="gps_topic"    default="/$(arg robot_name)/gps/fix" />
     <arg name="imu_topic"    default="/$(arg robot_name)/trunk_imu/data" />
+    <arg name="map_topic"    default="/$(arg robot_name)/map" />
     <!-- Navigation options -->
     <arg name="mapping"         default="true" />
     <arg name="type"            default="indoor" />
@@ -36,6 +37,7 @@
     <arg name="input_device"      default="keyboard" />
     <arg name="gazebo"            default="true" />
     <arg name="launch_controller" default="true" />
+    <arg name="robot_model"       default="spot"/>
 
     <!-- Move base args -->
     <arg name="local_planner"  default="teb_local_planner/TebLocalPlannerROS" />
@@ -43,7 +45,7 @@
     <arg name="cmd_vel_topic"  default="/$(arg robot_name)/wolf_controller/twist" />
 
     <!-- Robot specific navigation params -->
-    <arg name="robot_params" default="$(eval find(arg('robot_name') + '_description') + '/params/navigation')"/>
+    <arg name="robot_params" default="$(eval find(arg('robot_model') + '_description') + '/params/navigation')"/>
 
     <!-- Map server file -->
     <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
@@ -61,6 +63,7 @@
     <!-- Start navigation module -->
     <include file="$(find wolf_navigation_utils)/launch/wolf_navigation.launch">
         <arg name="robot_name"        value="$(arg robot_name)"/>
+        <arg name="robot_model"       value="$(arg robot_model)"/>
         <arg name="robot_params"      value="$(arg robot_params)"/>
         <arg name="world_name"        value="$(arg world_name)" />
         <arg name="local_planner"     value="$(arg local_planner)" />
@@ -73,6 +76,7 @@
         <arg name="depth_topic"       value="$(arg depth_topic)"/>
         <arg name="gps_topic"         value="$(arg gps_topic)"/>
         <arg name="imu_topic"         value="$(arg imu_topic)"/>
+        <arg name="map_topic"         value="$(arg map_topic)"/>
         <arg name="mapping"           value="$(arg mapping)" />
         <arg name="type"              value="$(arg type)" />
         <arg name="launch_odometry"   value="$(arg launch_odometry)" />

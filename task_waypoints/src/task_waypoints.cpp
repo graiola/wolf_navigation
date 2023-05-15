@@ -11,23 +11,23 @@ using namespace task_interface;
 namespace task_waypoints
 {
 
-void TaskWaypoints::init(unsigned int priority, TaskManager* task_manager, const std::string& task_name)
+void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* task_manager, const std::string& task_name)
 {
 
-  Task::init(priority,task_manager,task_name);
+  Task::init(nh,priority,task_manager,task_name);
 
   nh_.param("patrol_mode", patrol_mode_, false);
-  std::string waypoints_topic = "/waypoints";
+  std::string waypoints_topic = "waypoints";
   nh_.getParam("waypoints_topic", waypoints_topic);
   waypoints_file_ = "/tmp/waypoints.yaml";
   nh_.getParam("waypoints_file", waypoints_file_);
-  std::string gps_topic = "/gps/fix";
+  std::string gps_topic = "gps/fix";
   nh_.getParam("gps_topic", gps_topic);
   robot_base_frame_ = "base_link";
   nh_.getParam("robot_base_frame", robot_base_frame_);
 
   #ifdef RT_GUI
-  if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
+  if(spawn_interface_)
   {
     rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),&patrol_mode_);
     rt_gui::RtGuiClient::getIstance().addTrigger(getTaskName(),std::string("Add waypoint"),boost::bind(&TaskWaypoints::addWaypoint ,this));

@@ -13,6 +13,7 @@
 float flat_height;
 float slope_threshold;
 
+std::string tf_prefix     = "";
 std::string flat_frame    = "map";
 std::string new_frame     = "base_footprint";
 std::string pc_topic_in   = "velodyne_points";
@@ -38,10 +39,21 @@ int main(int argc, char *argv[])
   ros::NodeHandle private_nh("~");
   private_nh.param<float>("flat_height", flat_height,   -0.25);
   private_nh.param<float>("slope",       slope_threshold, 1.0);
-  private_nh.getParam("flat_frame",      flat_frame);
-  private_nh.getParam("new_frame",       new_frame);
+  private_nh.getParam("tf_prefix",       tf_prefix);
   private_nh.getParam("pc_topic_in",     pc_topic_in);
   private_nh.getParam("pc_topic_out",    pc_topic_out);
+
+  // Check and fix tf_prefix
+  if(tf_prefix == "/")
+    tf_prefix = "";
+  else if (!tf_prefix.empty())
+    tf_prefix = tf_prefix + "/";
+
+  private_nh.getParam("flat_frame",      flat_frame);
+  private_nh.getParam("new_frame",       new_frame);
+
+  flat_frame = tf_prefix + flat_frame;
+  new_frame =  tf_prefix + new_frame;
 
   // Set up a publisher for the filtered point cloud
   // and initialize the buffer so we can lookup transforms

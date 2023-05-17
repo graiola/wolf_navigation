@@ -2,7 +2,7 @@
 <launch>
 
     <!-- Common args -->
-    <arg name="robot_name" default="ras_1"/>
+    <arg name="robot_name" default=""/>
     <arg name="world_name" default="empty" />
 
     <!-- Nimbro args -->

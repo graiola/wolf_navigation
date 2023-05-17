@@ -4,7 +4,8 @@
     <!--  Set arguments -->
     <arg name="rviz_gui"      default="true" />
     <arg name="target"        default="10.8.0.2" />
-    <arg name="robot_name"    default="spot" />
+    <arg name="robot_name"    default="" />
+    <arg name="robot_model"   default="spot" />
     <arg name="camera_topic"  default="" />
     <arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />
 
@@ -17,8 +18,9 @@
 
     <!-- Send the robot urdf to parameter server -->
     <include file="$(find wolf_description_utils)/launch/upload.launch">
-        <arg name="sensors" value="true" />
-        <arg name="robot_name" value="$(arg robot_name)" />
+        <arg name="sensors"     value="true" />
+        <arg name="robot_name"  value="$(arg robot_name)" />
+        <arg name="robot_model" value="$(arg robot_model)" />
     </include>
 
     <!-- Convert joint states to TF transforms for rviz, etc -->

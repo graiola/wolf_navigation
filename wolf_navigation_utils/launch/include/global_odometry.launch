@@ -2,7 +2,7 @@
 <launch>
 
     <arg name="robot_params" default="" />
-    <arg name="robot_name"  default="" />
+    <arg name="robot_name"   default="" />
 
     <!-- Navsat subscribed topics -->
     <arg name="gps_topic"  default="/gps/fix" />
@@ -17,9 +17,9 @@
 
     <!-- GPS transformation -->
     <node name="navsat_transform_node" pkg="robot_localization" type="navsat_transform_node" respawn="false">
-        <remap from="/gps/fix"           to="$(arg gps_topic)"  />
-        <remap from="/imu/data"          to="$(arg imu_topic)"  />
-        <remap from="/odometry/filtered" to="$(arg odom_topic)" /> <!-- This odometry should be the output of global odometry -->
+        <remap from="gps/fix"           to="$(arg gps_topic)"  />
+        <remap from="imu/data"          to="$(arg imu_topic)"  />
+        <remap from="odometry/filtered" to="$(arg odom_topic)" /> <!-- This odometry should be the output of global odometry -->
 
         <rosparam command="load" file="$(arg robot_params)/navsat_transform_params.yaml" />
     </node>

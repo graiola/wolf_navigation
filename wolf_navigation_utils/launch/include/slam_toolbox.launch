@@ -27,10 +27,8 @@
 
     <!-- Setting topics -->
     <param name="scan_topic" value="/$(arg scan_topic)" if="$(eval tf_prefix == '')"/>
-    <param name="map_topic"  value="/$(arg map_topic)"  if="$(eval tf_prefix == '')"/>
-
     <param name="scan_topic" value="/$(arg tf_prefix)/$(arg scan_topic)" if="$(eval tf_prefix != '')"/>
-    <param name="map_topic"  value="/$(arg tf_prefix)/$(arg map_topic)"  if="$(eval tf_prefix != '')"/>
+    <remap from="/map"        to="$(arg map_topic)"/>
 
     <!-- How long (in seconds) between transform publications. To disable broadcasting transforms, set to 0. -->
     <param name="transform_publish_period" value="$(arg transform_publish_period)"/>

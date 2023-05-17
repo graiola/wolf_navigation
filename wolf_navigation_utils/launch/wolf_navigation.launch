@@ -36,8 +36,8 @@
     <arg name="robot_model"       default="spot" />
 
     <!-- Move base args -->
-    <arg name="local_planner"  default="teb_local_planner/TebLocalPlannerROS" />
-    <arg name="global_planner" default="navfn/NavfnROS"/>
+    <arg name="local_planner"  default="teb_local_planner/TebLocalPlannerROS" doc="[dwa_local_planner/DWAPlannerROS, teb_local_planner/TebLocalPlannerROS]"/>
+    <arg name="global_planner" default="navfn/NavfnROS" doc="[navfn/NavfnROS, global_planner/GlobalPlanner]"/>
     <arg name="cmd_vel_topic"  default="wolf_controller/twist" />
 
     <!-- Frames -->

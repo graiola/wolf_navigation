@@ -10,15 +10,27 @@
   <arg name="transform_publish_period" default="0.05" />
 
   <arg name="localization_topic"       default="/localization"/>
+  <arg name="tf_prefix"                default=""/>
 
   <node pkg="slam_toolbox" type="sync_slam_toolbox_node" name="slam_toolbox" output="screen">
 
     <remap from="slam_toolbox/pose" to="$(arg localization_topic)"/>
 
-    <param name="odom_frame" value="$(arg odom_frame)" />
-    <param name="map_frame"  value="$(arg map_frame)" />
-    <param name="base_frame" value="$(arg base_frame)" />
-    <param name="scan_topic" value="$(arg scan_topic)" />
+    <!-- Setting frames -->
+    <param name="odom_frame" value="$(arg tf_prefix)/$(arg odom_frame)" if="$(eval tf_prefix != '')"/>
+    <param name="base_frame" value="$(arg tf_prefix)/$(arg base_frame)" if="$(eval tf_prefix != '')"/>
+    <param name="map_frame"  value="$(arg tf_prefix)/$(arg map_frame)"  if="$(eval tf_prefix != '')"/>
+
+    <param name="odom_frame" value="$(arg odom_frame)" if="$(eval tf_prefix == '')"/>
+    <param name="base_frame" value="$(arg base_frame)" if="$(eval tf_prefix == '')"/>
+    <param name="map_frame"  value="$(arg map_frame)"  if="$(eval tf_prefix == '')"/>
+
+    <!-- Setting topics -->
+    <param name="scan_topic" value="/$(arg scan_topic)" if="$(eval tf_prefix == '')"/>
+    <param name="map_topic"  value="/$(arg map_topic)"  if="$(eval tf_prefix == '')"/>
+
+    <param name="scan_topic" value="/$(arg tf_prefix)/$(arg scan_topic)" if="$(eval tf_prefix != '')"/>
+    <param name="map_topic"  value="/$(arg tf_prefix)/$(arg map_topic)"  if="$(eval tf_prefix != '')"/>
 
     <!-- How long (in seconds) between transform publications. To disable broadcasting transforms, set to 0. -->
     <param name="transform_publish_period" value="$(arg transform_publish_period)"/>

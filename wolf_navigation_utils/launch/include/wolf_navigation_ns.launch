@@ -133,6 +133,13 @@
         </include>
     </group>
 
+    <!-- Pose publisher -->
+    <node pkg="wolf_navigation_utils" type="pose_publisher_node" name="pose_publisher_node" output="screen">
+        <param name="target_frame" value="$(arg base_frame)"/>
+        <param name="source_frame" value="$(arg global_frame)"/>
+        <param name="topic_out"    value="wolf_navigation/pose"/>
+    </node>
+
     <!-- Run move base -->
     <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen" clear_params="true">
         <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="global_costmap" subst_value="true"/>

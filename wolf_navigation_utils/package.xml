@@ -19,10 +19,16 @@
   <build_depend>std_msgs</build_depend>
   <build_depend>nav_msgs</build_depend>
   <build_depend>geometry_msgs</build_depend>
+  <build_depend>sensor_msgs</build_depend>
+  <build_depend>map_msgs</build_depend>
+  <build_depend>costmap_2d</build_depend>
+  <build_depend>costmap_converter</build_depend>
   <build_depend>tf2</build_depend>
   <build_depend>tf2_eigen</build_depend>
-  <build_depend>rt_gui</build_depend>
   <build_depend>message_filters</build_depend>
   <build_depend>interactive_markers</build_depend>
+  <build_depend>pcl_conversions</build_depend>
+  <build_depend>pcl_ros</build_depend>
+  <build_depend>wolf_controller_utils</build_depend>
 
 </package>

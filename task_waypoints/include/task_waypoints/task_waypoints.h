@@ -55,9 +55,22 @@ protected:
 
 private:
 
+  void mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude);
+  void gpsToMap(const double& latitude, const double& longitude, geometry_msgs::Pose& map_T_waypoint);
+
+  void addWaypoint();
+  void saveWaypoints();
+  void loadWaypoints();
+
   Waypoints::Ptr waypoints_;
 
   bool patrol_mode_;
+  bool gps_enabled_;
+
+  std::string waypoints_file_;
+
+  std::string utm_zone_;
+  std::string robot_base_frame_;
 
 };
 

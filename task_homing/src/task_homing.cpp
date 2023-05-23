@@ -1,6 +1,7 @@
 #include "task_homing/task_homing.h"
 #include <task_interface/task_manager.h>
 
+using namespace wolf_navigation_utils;
 using namespace task_interface;
 
 namespace task_homing
@@ -11,6 +12,8 @@ void TaskHoming::init(unsigned int priority, TaskManager* task_manager, const st
 
   Task::init(priority,task_manager,task_name);
 
+  initial_home_set_ = false;
+  tf_listener_.reset(new tf::TransformListener(ros::Duration(10.0)));
   battery_level_visual_ = "100%";
   battery_level_ = 100.0;
 
@@ -21,8 +24,10 @@ void TaskHoming::init(unsigned int priority, TaskManager* task_manager, const st
   std::string home_topic = "/home";
   nh_.param("home_topic", home_topic);
 
+  costmap_client_ = std::make_shared<Costmap2DClient>(nh_, tf_listener_.get());
+
   #ifdef RT_GUI
-  if(rt_gui::RtGuiClient::getIstance().isInitialized())
+  if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
   {
     rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Battery control"),&battery_control_);
     rt_gui::RtGuiClient::getIstance().addLabel(getTaskName(),std::string("Battery level"),&battery_level_visual_);
@@ -58,7 +63,7 @@ void TaskHoming::onRunning()
   }
   else
   {
-    ROS_WARN("home navpoint has not been defined!");
+    ROS_WARN("Home navpoint has not been defined!");
     setTrigger(Task::IDLE);
   }
 }
@@ -69,6 +74,16 @@ void TaskHoming::onFinished()
 
 void TaskHoming::entryIdle()
 {
+  if(!initial_home_set_)
+  {
+    geometry_msgs::PoseStamped initial_robot_pose;
+    initial_robot_pose.pose = costmap_client_->getRobotPose();
+    initial_robot_pose.pose.position.x += 0.01; // otherwise move base gets stupid when the goal is (0,0)
+    initial_robot_pose.header.stamp = ros::Time::now();
+    initial_robot_pose.header.frame_id = "map";
+    addHomeCallback(initial_robot_pose);
+    initial_home_set_ = true;
+  }
 }
 
 void TaskHoming::entryPaused()
@@ -77,12 +92,12 @@ void TaskHoming::entryPaused()
 
 void TaskHoming::entryRunning()
 {
-  ROS_INFO("going back home");
+  ROS_INFO("Going back home");
 }
 
 void TaskHoming::entryFinished()
 {
-  ROS_INFO("reached home navpoint");
+  ROS_INFO("Reached home navpoint");
 }
 
 void TaskHoming::batteryStateCallback(const sensor_msgs::BatteryState::ConstPtr &msg)
@@ -97,7 +112,6 @@ void TaskHoming::batteryStateCallback(const sensor_msgs::BatteryState::ConstPtr 
 void TaskHoming::addHomeCallback(const geometry_msgs::PoseStamped &home)
 {
   move_base_msgs::MoveBaseGoal goal;
-  std_msgs::ColorRGBA color;
   // fill in the navigation goal message
   goal.target_pose.header.frame_id    = home.header.frame_id;
   goal.target_pose.header.stamp       = home.header.stamp;
@@ -108,11 +122,8 @@ void TaskHoming::addHomeCallback(const geometry_msgs::PoseStamped &home)
   goal.target_pose.pose.orientation.y = home.pose.orientation.y;
   goal.target_pose.pose.orientation.z = home.pose.orientation.z;
   goal.target_pose.pose.orientation.w = home.pose.orientation.w;
-  color.a = 1.0;
-  color.r = 0.0;
-  color.g = 1.0;
-  color.b = 0.0;
-  home_ = std::make_shared<Navpoint>(0,goal,interactive_marker_server_,"home",0.0,1.0,0.0);
+  // Make a navpoint with the name home, green color and that is not movable and doesn't have a menu
+  home_ = std::make_shared<Navpoint>(0,goal,interactive_marker_server_,"home",0.0,1.0,0.0,false,false);
   interactive_marker_server_->insert(home_->getInteractiveMarker());
   interactive_marker_server_->applyChanges();
 }

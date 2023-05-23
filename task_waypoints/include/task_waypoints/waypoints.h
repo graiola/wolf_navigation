@@ -13,7 +13,7 @@
 #include <deque>
 #include <mutex>
 
-#include "wolf_navigation_utils/navpoint.h"
+#include "wolf_navigation_utils/common/navpoint.h"
 
 class Waypoints
 {
@@ -26,11 +26,15 @@ public:
 
   ~Waypoints()  {}
 
-  void addWaypoint(const move_base_msgs::MoveBaseGoal& waypoint);
+  void addWaypoint(const move_base_msgs::MoveBaseGoal& waypoint, const unsigned int& id, const double& pause_time = 0.0);
 
-  void addWaypoint(const geometry_msgs::PoseStamped& waypoint);
+  void addWaypoint(const move_base_msgs::MoveBaseGoal& waypoint, const double& pause_time = 0.0);
 
-  void addWaypoint(const geometry_msgs::PointStamped& waypoint);
+  void addWaypoint(const geometry_msgs::PoseStamped& waypoint, const double& pause_time = 0.0);
+
+  void addWaypoint(const geometry_msgs::PointStamped& waypoint, const double& pause_time = 0.0);
+
+  void addWaypoint(const geometry_msgs::TransformStamped& waypoint, const double& pause_time = 0.0);
 
   void addWaypointCallback(const geometry_msgs::PoseStamped& waypoint);
 
@@ -49,6 +53,8 @@ public:
   unsigned int getNumberOfWaypoints();
 
   double getCurrentWaypointPauseTime();
+
+  const std::deque<Navpoint::Ptr>& getWaypointsList();
 
 private:
 

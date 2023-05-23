@@ -15,10 +15,10 @@ find_package(catkin REQUIRED COMPONENTS
 find_package(rt_gui QUIET)
 
 if(${rt_gui_FOUND})
-    message("Found rt_gui, creating interfaces for ${PROJECT_NAME}")
+    message(STATUS "Found rt_gui, creating interfaces for ${PROJECT_NAME}")
     add_definitions(-DRT_GUI)
 else()
-    message("rt_gui not found.")
+    message(STATUS "rt_gui not found.")
 endif()
 
 ###################################
@@ -28,8 +28,6 @@ catkin_package(
   CATKIN_DEPENDS
     roscpp
     pluginlib
-    costmap_2d
-    costmap_converter
     wolf_navigation_utils
     task_interface
 )
@@ -49,8 +47,6 @@ include_directories(
 )
 
 add_library(task_exploration
-  src/costmap_client.cpp
-  src/costmap_server.cpp
   src/frontier_search.cpp
   src/task_exploration.cpp
 )

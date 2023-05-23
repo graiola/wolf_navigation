@@ -6,20 +6,22 @@ Waypoints::Waypoints(const std::string& waypoints_topic)
   add_waypoint_sub_ = nh_.subscribe(waypoints_topic, 1000, &Waypoints::addWaypointCallback, this);
 }
 
-void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal)
+void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const unsigned int& id, const double& pause_time)
 {
   std::lock_guard<std::mutex> lk(mtx_);
 
-  unsigned int id = list_.size()+1;
+  // check if id exists
+  for(int i=0; i<list_.size(); i++)
+    if(list_[i]->getId() == id)
+    {
+      ROS_WARN("Waypoint %i already exists! Please remove the waypoint before adding a new one with the same id", id);
+      return;
+    }
 
-  tf2::Quaternion q;
-  tf2::fromMsg(goal.target_pose.pose.orientation,q);
-  tf2::Matrix3x3 mat(q);
-  tf2Scalar roll, pitch, yaw;
-  mat.getEulerYPR(yaw,pitch,roll);
+  double yaw = getGoalYaw(goal);
 
-  ROS_INFO("add waypoint %i -> [x: %f, y: %f, z: %f, r: %f, p: %f, y: %f]",
-           id,goal.target_pose.pose.position.x,goal.target_pose.pose.position.y,goal.target_pose.pose.position.z,roll,pitch,yaw);
+  ROS_INFO("Add waypoint %i -> [x: %f, y: %f, z: %f, yaw: %f]",
+           id,goal.target_pose.pose.position.x,goal.target_pose.pose.position.y,goal.target_pose.pose.position.z,yaw);
 
   list_.push_back(std::make_shared<Navpoint>(id,goal,interactive_marker_server_));
 
@@ -27,12 +29,38 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal)
   interactive_marker_server_->insert(list_.back()->getInteractiveMarker());
   list_.back()->createDeleteMenuEntry(boost::bind(&Waypoints::removeWaypoint,this,list_.back()->getId()));
   list_.back()->createTimerMenuEntry();
+  list_.back()->setPauseTime(pause_time);
   interactive_marker_server_->setCallback(list_.back()->getName(),boost::bind(&Navpoint::updateGoal,list_.back(),_1));
 
   interactive_marker_server_->applyChanges();
 }
 
-void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose)
+void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const double &pause_time)
+{
+  mtx_.lock();
+  unsigned int id = static_cast<unsigned int>(list_.size()+1);
+  mtx_.unlock();
+
+  addWaypoint(goal,id,pause_time);
+}
+
+void Waypoints::addWaypoint(const geometry_msgs::TransformStamped& transform, const double& pause_time)
+{
+  move_base_msgs::MoveBaseGoal goal;
+  // fill in the navigation goal message
+  goal.target_pose.header.frame_id    = transform.header.frame_id;
+  goal.target_pose.header.stamp       = transform.header.stamp;
+  goal.target_pose.pose.position.x    = transform.transform.translation.x;
+  goal.target_pose.pose.position.y    = transform.transform.translation.y;
+  goal.target_pose.pose.position.z    = 0.0;
+  goal.target_pose.pose.orientation.x = transform.transform.rotation.x;
+  goal.target_pose.pose.orientation.y = transform.transform.rotation.y;
+  goal.target_pose.pose.orientation.z = transform.transform.rotation.z;
+  goal.target_pose.pose.orientation.w = transform.transform.rotation.w;
+  addWaypoint(goal);
+}
+
+void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose, const double& pause_time)
 {
   move_base_msgs::MoveBaseGoal goal;
   // fill in the navigation goal message
@@ -48,7 +76,7 @@ void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose)
   addWaypoint(goal);
 }
 
-void Waypoints::addWaypoint(const geometry_msgs::PointStamped& point)
+void Waypoints::addWaypoint(const geometry_msgs::PointStamped& point, const double& pause_time)
 {
   mtx_.lock();
 
@@ -115,6 +143,12 @@ double Waypoints::getCurrentWaypointPauseTime()
     return getWaypoint(0)->getPauseTime();
   else
     return 0.0;
+}
+
+const std::deque<Navpoint::Ptr> &Waypoints::getWaypointsList()
+{
+  std::lock_guard<std::mutex> lk(mtx_);
+  return list_;
 }
 
 void Waypoints::removeCurrentWaypoint()

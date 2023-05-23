@@ -1,0 +1,6 @@
+[submodule "nimbro_network"]
+	path = nimbro_network
+	url = git@github.com:graiola/nimbro_network.git
+[submodule "slam_toolbox"]
+	path = slam_toolbox
+	url = git@github.com:graiola/slam_toolbox.git

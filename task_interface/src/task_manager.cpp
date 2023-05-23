@@ -10,38 +10,28 @@ inline bool compare_priorities (const task_interface::Task* first, const task_in
 namespace task_interface
 {
 
-TaskManager::TaskManager(const std::vector<TaskInfo>& tasks, const double &freq)
+TaskManager::TaskManager(ros::NodeHandle &nh, const double &freq)
   :timer_(0.0)
   ,goal_reached_(false)
   ,goal_aborted_(false)
   ,same_goal_(false)
   ,freq_(freq)
 {
-
-  #ifdef RT_GUI
+#ifdef RT_GUI
   rt_gui::RtGuiClient::getIstance().init("wolf_panel","task_interface");
-  #endif
+#endif
+  task_loader_.reset(new pluginlib::ClassLoader<Task>("task_interface", "task_interface::Task"));
+  move_base_.reset(new MoveBaseClient("move_base", true));
 
- // FIXME add factory
- task_loader_.reset(new pluginlib::ClassLoader<Task>("task_interface", "task_interface::Task"));
+  load_task_ = nh.advertiseService("load_task", &TaskManager::loadTaskService, this);
+  unload_task_ = nh.advertiseService("unload_task", &TaskManager::unloadTaskService, this);
+}
 
- for(unsigned int i=0;i<tasks.size();i++)
- {
-   try
-   {
-       ROS_INFO("Loading plugin %s with name %s and priority %i",tasks[i].plugin_.c_str(),tasks[i].name_.c_str(),tasks[i].priority_);
-       tasks_.push_back(task_loader_->createInstance(tasks[i].plugin_));
-       tasks_.back()->init(tasks[i].priority_,this,tasks[i].name_);
-
-   }
-   catch(pluginlib::PluginlibException& ex)
-   {
-     ROS_ERROR("The %s plugin failed to load for some reason. Error: %s", tasks[i].plugin_.c_str(), ex.what());
-     return;
-   }
-  }
-
- move_base_.reset(new MoveBaseClient("move_base", true));
+TaskManager::TaskManager(ros::NodeHandle &nh, const std::vector<TaskInfo>& tasks, const double &freq)
+  :TaskManager(nh,freq)
+{
+  for(unsigned int i=0;i<tasks.size();i++)
+    loadTask(tasks[i]);
 }
 
 TaskManager::~TaskManager()
@@ -49,6 +39,74 @@ TaskManager::~TaskManager()
   // http://wiki.ros.org/pluginlib/Troubleshooting
   for(unsigned int i=0;i<tasks_.size();i++)
     tasks_[i].reset();
+}
+
+bool TaskManager::loadTask(const TaskInfo& task)
+{
+
+  std::lock_guard<std::mutex> lg(mtx_);
+
+  try
+  {
+    ROS_INFO("Loading plugin %s with name %s and priority %i",task.plugin_.c_str(),task.name_.c_str(),task.priority_);
+
+    // check if name exists
+    for(unsigned int i=0;i<tasks_.size();i++)
+      if(tasks_[i]->getTaskName() == task.name_)
+      {
+        ROS_ERROR("Task %s already exists!", task.name_.c_str());
+        return false;
+      }
+
+    tasks_.push_back(task_loader_->createInstance(task.plugin_));
+    tasks_.back()->init(task.priority_,this,task.name_);
+
+  }
+  catch(pluginlib::PluginlibException& ex)
+  {
+    ROS_ERROR("The %s plugin failed to load for some reason. Error: %s", task.plugin_.c_str(), ex.what());
+    return false;
+  }
+  return true;
+}
+
+bool TaskManager::unloadTask(const std::string& task_name)
+{
+  std::lock_guard<std::mutex> lg(mtx_);
+
+  ROS_INFO("Unloading plugin with name %s",task_name.c_str());
+
+  // first check if we are trying to remove the running task,
+  // in this case throw a warning
+  if(running_task_.get() && running_task_.get()->getTaskName() == task_name)
+  {
+    ROS_WARN("Trying to unload a running task, abort");
+    return false;
+  }
+
+
+  // check if name and plugin exists and remove task
+  int idx_to_remove = -1;
+  for(unsigned int i=0;i<tasks_.size();i++)
+  {
+    if(tasks_[i]->getTaskName() == task_name)
+    {
+      idx_to_remove = static_cast<int>(i);
+      break;
+    }
+  }
+
+  if(idx_to_remove>=0)
+  {
+    tasks_.erase(tasks_.begin()+idx_to_remove);
+    return true;
+  }
+  else
+  {
+    ROS_ERROR("Task %s does not exists!", task_name.c_str());
+    return false;
+  }
+
 }
 
 void TaskManager::loop()
@@ -59,6 +117,9 @@ void TaskManager::loop()
 
   while(ros::ok())
   {
+
+    mtx_.lock();
+
     // check if there is a running task, otherwise clean the running_task_
     bool is_any_running = false;
     if(running_task_.get()!=nullptr)
@@ -75,9 +136,13 @@ void TaskManager::loop()
       }
     }
 
+
     // update all tasks
     for(unsigned int i=0; i<tasks_.size(); i++)
       tasks_[i]->update(dt);
+
+
+    mtx_.unlock();
 
     move_base_msgs::MoveBaseGoal goal = move_base_msgs::MoveBaseGoal();
     double pause_time = 0.0;
@@ -103,7 +168,7 @@ void TaskManager::loop()
       }
 
       // update the triggers
-      goal_reached_ = goal_reached_trigger_.update(move_base_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED);
+      goal_reached_ = goal_reached_trigger_.update(move_base_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED && !same_goal_);
       goal_aborted_ = goal_aborted_trigger_.update(move_base_->getState() == actionlib::SimpleClientGoalState::ABORTED);
     }
 
@@ -160,6 +225,19 @@ bool TaskManager::isGoalAborted()
 bool TaskManager::isGoalChanged()
 {
   return same_goal_;
+}
+
+bool TaskManager::loadTaskService(task_interface::TaskInfo::Request &req, task_interface::TaskInfo::Response &res)
+{
+  TaskInfo task(req.plugin,req.name,req.priority);
+  res.success = loadTask(task);
+  return res.success;
+}
+
+bool TaskManager::unloadTaskService(task_interface::TaskName::Request &req, task_interface::TaskName::Response &res)
+{
+  res.success = unloadTask(req.name);
+  return res.success;
 }
 
 

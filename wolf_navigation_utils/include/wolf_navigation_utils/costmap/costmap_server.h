@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2022 Gennaro Raiola
- * Author: Gennaro Raiola, Federico Rollo
+ * Author: Gennaro Raiola
  * email:  gennaro.raiola@gmail.com
  *
  * This program is free software: you can redistribute it and/or modify
@@ -15,38 +15,41 @@
  *
  * You should have received a copy of the GNU Lesser General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>
+ *
 */
 
-/*
- * @brief odom_publisher_node.cpp
- * Info about the odometry for the ROS navigation stack can be found here: http://wiki.ros.org/navigation/Tutorials/RobotSetup/Odom
- */
+#ifndef WOLF_NAVIGATION_UTILS_COSTMAP_SERVER_H
+#define WOLF_NAVIGATION_UTILS_COSTMAP_SERVER_H
 
+#include <costmap_2d/costmap_2d.h>
+#include <geometry_msgs/Pose.h>
+#include <map_msgs/OccupancyGridUpdate.h>
+#include <nav_msgs/OccupancyGrid.h>
 #include <ros/ros.h>
-#include <tf2/transform_datatypes.h>
-#include <tf2_ros/buffer.h>
 #include <tf2_ros/transform_listener.h>
-#include <tf2_ros/transform_broadcaster.h>
-#include <tf2_geometry_msgs/tf2_geometry_msgs.h>
-#include <tf2_eigen/tf2_eigen.h>
-#include <nav_msgs/Odometry.h>
+#include <costmap_2d/costmap_2d_ros.h>
 
-#include "wolf_navigation_utils/odom_publisher.h"
-
-#define NODE_NAME "odom_publisher_node"
-
-int main(int argc, char** argv)
+namespace wolf_navigation_utils
 {
-  std::string ns = NODE_NAME;
+class Costmap2DServer
+{
+public:
 
-  ros::init(argc, argv, ns);
+  Costmap2DServer(const std::string &costmap_name);
 
-  ros::NodeHandle n(ns); // load the relative namespace
+  void start();
+  void stop();
+  void pause();
 
-  wolf_navigation_utils::OdomPublisher odom_publisher(n);
-  odom_publisher.init();
+protected:
 
-  ros::spin();
+  std::shared_ptr<costmap_2d::Costmap2DROS> costmap_;
+  std::shared_ptr<tf2_ros::Buffer> buffer_;
+  std::shared_ptr<tf2_ros::TransformListener> tf_;
 
-  return 0;
-}
+
+};
+
+}  // namespace explore
+
+#endif

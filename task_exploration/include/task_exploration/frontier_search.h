@@ -24,7 +24,7 @@
 
 #include <costmap_2d/costmap_2d.h>
 
-namespace frontier_exploration
+namespace task_exploration
 {
 /**
  * @brief Represents a frontier

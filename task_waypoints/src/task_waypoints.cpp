@@ -27,7 +27,7 @@ void TaskWaypoints::init(unsigned int priority, TaskManager* task_manager, const
   nh_.getParam("robot_base_frame", robot_base_frame_);
 
   #ifdef RT_GUI
-  if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
+  if(spawn_interface_)
   {
     rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),&patrol_mode_);
     rt_gui::RtGuiClient::getIstance().addTrigger(getTaskName(),std::string("Add waypoint"),boost::bind(&TaskWaypoints::addWaypoint ,this));

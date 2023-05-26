@@ -50,7 +50,7 @@ void TaskExploration::init(unsigned int priority, TaskManager* task_manager, con
   marker_array_publisher_ = nh_.advertise<visualization_msgs::MarkerArray>("frontiers", 10);
 
   #ifdef RT_GUI
-  if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
+  if(spawn_interface_)
     rt_gui::RtGuiClient::getIstance().addText(getTaskName(),std::string("save_map_to"),map_name_,boost::bind(&TaskExploration::saveExploredMap,this,_1),false);
   #endif
 }

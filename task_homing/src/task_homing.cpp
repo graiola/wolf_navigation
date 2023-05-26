@@ -27,7 +27,7 @@ void TaskHoming::init(unsigned int priority, TaskManager* task_manager, const st
   costmap_client_ = std::make_shared<Costmap2DClient>(nh_, tf_listener_.get());
 
   #ifdef RT_GUI
-  if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
+  if(spawn_interface_)
   {
     rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Battery control"),&battery_control_);
     rt_gui::RtGuiClient::getIstance().addLabel(getTaskName(),std::string("Battery level"),&battery_level_visual_);

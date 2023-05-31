@@ -67,7 +67,7 @@ void Task::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* t
 Task::~Task()
 {
   #ifdef RT_GUI
-  if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
+  if(spawn_interface_)
     rt_gui::RtGuiClient::getIstance().remove(getTaskName());
   #endif
 }

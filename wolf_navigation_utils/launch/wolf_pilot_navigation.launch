@@ -24,7 +24,7 @@
     </include>
 
     <!-- Convert joint states to TF transforms for rviz, etc -->
-    <node name="$(arg robot_name)_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" respawn="false" output="log">
+    <node name="$(anon state_publisher)" pkg="robot_state_publisher" type="robot_state_publisher" respawn="false" output="log">
 	<param name="ignore_timestamp" value="true"/>
     </node>
 

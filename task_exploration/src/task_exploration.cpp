@@ -9,10 +9,10 @@ using namespace task_interface;
 namespace task_exploration
 {
 
-void TaskExploration::init(unsigned int priority, TaskManager* task_manager, const std::string& task_name)
+void TaskExploration::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* task_manager, const std::string& task_name)
 {
 
-  Task::init(priority,task_manager,task_name);
+  Task::init(nh,priority,task_manager,task_name);
 
   tf_listener_.reset(new tf::TransformListener(ros::Duration(10.0)));
   last_markers_count_ = 0;
@@ -50,7 +50,7 @@ void TaskExploration::init(unsigned int priority, TaskManager* task_manager, con
   marker_array_publisher_ = nh_.advertise<visualization_msgs::MarkerArray>("frontiers", 10);
 
   #ifdef RT_GUI
-  if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
+  if(spawn_interface_)
     rt_gui::RtGuiClient::getIstance().addText(getTaskName(),std::string("save_map_to"),map_name_,boost::bind(&TaskExploration::saveExploredMap,this,_1),false);
   #endif
 }

@@ -1,0 +1,175 @@
+<?xml version="1.0" ?>
+<launch>
+
+    <arg name="robot_name"      default=""/>
+    <arg name="prefix"          default=""/>
+    <arg name="world_name"      default=""/>
+    <arg name="scan_topic"      default=""/>
+    <arg name="lidar_topic"     default=""/>
+    <arg name="depth_topic"     default=""/>
+    <arg name="gps_topic"       default=""/>
+    <arg name="imu_topic"       default=""/>
+    <arg name="map_topic"       default=""/>
+    <arg name="mapping"         default=""/>
+    <arg name="type"            default=""/>
+    <arg name="launch_odometry" default=""/>
+    <arg name="task_gui"        default=""/>
+    <arg name="rviz_gui"        default=""/>
+    <arg name="robot_odom"      default=""/>
+    <arg name="visual_odom"     default=""/>
+    <arg name="local_planner"   default=""/>
+    <arg name="global_planner"  default=""/>
+    <arg name="cmd_vel_topic"   default=""/>
+    <arg name="global_frame"    default=""/>
+    <arg name="odom_frame"      default=""/>
+    <arg name="base_frame"      default=""/>
+    <arg name="robot_params"    default=""/>
+    <arg name="map_file"        default=""/>
+
+    <!-- Filter the lidar pointcloud -->
+    <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
+         <param name="tf_prefix"    value="$(arg robot_name)"/>
+         <param name="flat_height"  value="-0.25"/>
+         <param name="slope"        value="1.0"/>
+         <param name="new_frame"    value="$(arg base_frame)"/>
+         <param name="pc_topic_in"  value="$(arg lidar_topic)" />
+         <param name="pc_topic_out" value="$(arg lidar_topic)_filtered" />
+    </node>
+
+    <!-- TODO Filter the depth camera pointcloud -->
+    <!--
+    <node pkg="wolf_navigation_utils" type="slope_filter_node" name="depth_filter" output="screen">
+        <param name="flat_height" value="-0.25"/>
+        <param name="slope" value="1.0"/>
+        <param name="new_frame" value="$(arg base_frame)"/>
+        <param name="pc_topic_in"  value="$(arg depth_topic)" />
+        <param name="pc_topic_out" value="$(arg depth_topic)_filtered" />
+    </node>
+    -->
+
+    <!-- Convert from PointCould2 to Laserscan -->
+    <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
+        <remap from="cloud_in"   to="$(arg lidar_topic)_filtered"/>
+        <remap from="scan"       to="$(arg scan_topic)" />
+        <param name="use_inf"    value="false"/>
+        <param name="range_max"  value="200"/>
+        <param name="max_height" value="0.7"/>
+    </node>
+
+    <!-- Launch outdoor navigation -->
+    <group if="$(eval type == 'outdoor')">
+        <!-- Outdoor launch file -->
+        <include file="$(find wolf_navigation_utils)/launch/include/outdoor_navigation.launch" >
+            <arg name="robot_params"        value="$(arg robot_params)"/>
+            <arg name="robot_name"          value="$(arg robot_name)"/>
+            <arg name="global_frame"        value="$(arg global_frame)"/>
+            <arg name="odom_frame"          value="$(arg odom_frame)"/>
+            <arg name="base_frame"          value="$(arg base_frame)"/>
+            <arg name="scan_topic"          value="$(arg scan_topic)"/>
+            <arg name="gps_topic"           value="$(arg gps_topic)" />
+            <arg name="imu_topic"           value="$(arg imu_topic)" />
+            <arg name="map_topic"           value="$(arg map_topic)" />
+            <arg name="mapping"             value="$(arg mapping)" />
+            <arg name="launch_odometry"     value="$(arg launch_odometry)" />
+            <arg name="robot_odom"          value="$(arg robot_odom)" />
+            <arg name="visual_odom"         value="$(arg visual_odom)" />
+        </include>
+        <!-- Map server launch file (NOTE: if mapping=false load an empty map) -->
+        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
+            <arg name="tf_prefix"  value="$(arg robot_name)"/>
+            <arg name="frame_id"   value="$(arg global_frame)"/>
+            <arg name="map_file"   value="$(find wolf_navigation_utils)/maps/empty.yaml"/>
+        </include>
+    </group>
+
+    <!-- Launch hybrid navigation -->
+    <group if="$(eval type == 'hybrid')">
+        <!-- Hybrid launch file -->
+        <include file="$(find wolf_navigation_utils)/launch/include/hybrid_navigation.launch" >
+            <arg name="robot_params"        value="$(arg robot_params)"/>
+            <arg name="robot_name"          value="$(arg robot_name)"/>
+            <arg name="global_frame"        value="$(arg global_frame)"/>
+            <arg name="odom_frame"          value="$(arg odom_frame)"/>
+            <arg name="base_frame"          value="$(arg base_frame)"/>
+            <arg name="scan_topic"          value="$(arg scan_topic)"/>
+            <arg name="gps_topic"           value="$(arg gps_topic)" />
+            <arg name="imu_topic"           value="$(arg imu_topic)" />
+            <arg name="map_topic"           value="$(arg map_topic)" />
+            <arg name="mapping"             value="$(arg mapping)" />
+            <arg name="launch_odometry"     value="$(arg launch_odometry)" />
+            <arg name="robot_odom"          value="$(arg robot_odom)" />
+            <arg name="visual_odom"         value="$(arg visual_odom)" />
+        </include>
+        <!-- Map server launch file -->
+        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
+            <arg name="tf_prefix"  value="$(arg robot_name)"/>
+            <arg name="frame_id"   value="$(arg global_frame)"/>
+            <arg name="map_file"   value="$(arg map_file)"/>
+        </include>
+    </group>
+
+    <!-- Launch indoor navigation -->
+    <group if="$(eval type == 'indoor')">
+        <!-- Indoor launch file -->
+        <include file="$(find wolf_navigation_utils)/launch/include/indoor_navigation.launch" >
+            <arg name="robot_params"             value="$(arg robot_params)"/>
+            <arg name="robot_name"               value="$(arg robot_name)"/>
+            <arg name="global_frame"             value="$(arg global_frame)"/>
+            <arg name="odom_frame"               value="$(arg odom_frame)"/>
+            <arg name="base_frame"               value="$(arg base_frame)"/>
+            <arg name="scan_topic"               value="$(arg scan_topic)"/>
+            <arg name="imu_topic"                value="$(arg imu_topic)" />
+            <arg name="map_topic"                value="$(arg map_topic)" />
+            <arg name="mapping"                  value="$(arg mapping)" />
+            <arg name="launch_odometry"          value="$(arg launch_odometry)" />
+            <arg name="robot_odom"               value="$(arg robot_odom)" />
+            <arg name="visual_odom"              value="$(arg visual_odom)" />
+        </include>
+        <!-- Map server launch file -->
+        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
+            <arg name="tf_prefix"  value="$(arg robot_name)"/>
+            <arg name="frame_id"   value="$(arg global_frame)"/>
+            <arg name="map_file"   value="$(arg map_file)"/>
+        </include>
+    </group>
+
+    <!-- Pose publisher -->
+    <node pkg="wolf_navigation_utils" type="pose_publisher_node" name="pose_publisher_node" output="screen">
+        <param name="target_frame" value="$(arg base_frame)"/>
+        <param name="source_frame" value="$(arg global_frame)"/>
+        <param name="topic_out"    value="wolf_navigation/pose"/>
+    </node>
+
+    <!-- Run move base -->
+    <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen" clear_params="true">
+        <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="global_costmap" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="local_costmap"  subst_value="true"/>
+        <rosparam file="$(arg robot_params)/move_base_params.yaml"      command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/local_costmap_params.yaml"  command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/global_costmap_params.yaml" command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/planners_params.yaml"       command="load" subst_value="true"/>
+        <param name="base_local_planner"  value="$(arg local_planner)"/>
+        <param name="base_global_planner" value="$(arg global_planner)"/>
+        <remap from="cmd_vel" to="$(arg cmd_vel_topic)"/>
+        <remap from="$(arg prefix)map"  to="/$(arg prefix)map" />
+        <remap from="$(arg prefix)scan" to="/$(arg prefix)scan" />
+    </node>
+
+    <!-- Loading default navigation plugins params -->
+    <!-- Spawn the WoLF navigation task manager -->
+    <node pkg="task_interface" type="task_manager_node" respawn="false" name="wolf_navigation" output="screen">
+          <param name="frequency" value="10.0"/>
+          <rosparam file="$(find task_interface)/params/plugins.yaml"  command="load"/>
+          <rosparam file="$(find task_exploration)/params/params.yaml" command="load" subst_value="true"/>
+          <rosparam file="$(find task_homing)/params/params.yaml"      command="load" subst_value="true"/>
+          <rosparam file="$(find task_waypoints)/params/params.yaml"   command="load" subst_value="true"/>
+    </node>
+
+    <!-- Rviz -->
+    <node name="wolf_rviz" pkg="rviz" type="rviz" output="screen"
+          args="$(eval '-d '+find('wolf_navigation_utils')+'/rviz/navigation.rviz')" if="$(arg rviz_gui)">
+          <remap from="/move_base_simple/goal" to="/$(arg robot_name)/move_base_simple/goal"/>
+          <remap from="/initialpose" to="/$(arg robot_name)/initialpose"/>
+    </node>
+
+</launch>

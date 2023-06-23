@@ -7,27 +7,29 @@ using namespace task_interface;
 namespace task_homing
 {
 
-void TaskHoming::init(unsigned int priority, TaskManager* task_manager, const std::string& task_name)
+void TaskHoming::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* task_manager, const std::string& task_name)
 {
 
-  Task::init(priority,task_manager,task_name);
+  Task::init(nh,priority,task_manager,task_name);
 
   initial_home_set_ = false;
   tf_listener_.reset(new tf::TransformListener(ros::Duration(10.0)));
   battery_level_visual_ = "100%";
   battery_level_ = 100.0;
 
-  nh_.param("battery_control", battery_control_, true);
-  nh_.param("battery_level_trigger", battery_level_trigger_, 10.0);
+  battery_control_ = true;
+  nh_.getParam("battery_control", battery_control_);
+  battery_level_trigger_ = 10.0;
+  nh_.getParam("battery_level_trigger", battery_level_trigger_);
   std::string battery_topic = "/battery_state";
-  nh_.param("battery_topic", battery_topic);
+  nh_.getParam("battery_topic", battery_topic);
   std::string home_topic = "/home";
-  nh_.param("home_topic", home_topic);
+  nh_.getParam("home_topic", home_topic);
 
   costmap_client_ = std::make_shared<Costmap2DClient>(nh_, tf_listener_.get());
 
   #ifdef RT_GUI
-  if(spawn_interface_ && rt_gui::RtGuiClient::getIstance().isInitialized())
+  if(spawn_interface_)
   {
     rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Battery control"),&battery_control_);
     rt_gui::RtGuiClient::getIstance().addLabel(getTaskName(),std::string("Battery level"),&battery_level_visual_);

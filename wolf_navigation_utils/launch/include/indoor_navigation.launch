@@ -3,23 +3,28 @@
 
     <!-- Common args -->
     <arg name="robot_params"        default=""/>
-    <arg name="global_frame"        default="map"/>
-    <arg name="odom_frame"          default="odom"/>
-    <arg name="base_frame"          default="base_footprint"/>
-    <arg name="scan_topic"          default="/scan"/>
-    <arg name="mapping"             default="true" />
-    <arg name="launch_odometry"     default="true" />
+    <arg name="robot_name"          default=""/>
+    <arg name="global_frame"        default=""/>
+    <arg name="odom_frame"          default=""/>
+    <arg name="base_frame"          default=""/>
+    <arg name="scan_topic"          default=""/>
+    <arg name="map_topic"           default=""/>
+    <arg name="mapping"             default=""/>
+    <arg name="launch_odometry"     default=""/>
 
     <!-- Odometry args -->
-    <arg name="robot_odom"          default="true" />
-    <arg name="visual_odom"         default="true" />
-    <arg name="imu_topic"           default="/imu" />
+    <arg name="robot_odom"          default=""/>
+    <arg name="visual_odom"         default=""/>
+    <arg name="imu_topic"           default=""/>
 
     <!-- Run gmapping slam -->
     <include file="$(find wolf_navigation_utils)/launch/include/gmapping.launch" if="$(arg mapping)">
         <arg name="map_frame"    value="$(arg global_frame)" />
         <arg name="base_frame"   value="$(arg base_frame)"   />
         <arg name="odom_frame"   value="$(arg odom_frame)"   />
+        <arg name="scan_topic"   value="$(arg scan_topic)"   />
+        <arg name="map_topic"    value="$(arg map_topic)"    />
+        <arg name="tf_prefix"    value="$(arg robot_name)"   />
     </include>
 
     <!-- Run slam toolbox -->
@@ -37,7 +42,7 @@
         <arg name="scan_topic"                    value="$(arg scan_topic)"/>
         <arg name="pub_map_odom_transform"        value="true"   />
         <arg name="pub_map_scanmatch_transform"   value="true"   />
-        <arg name="localization_topic"            value="/pose/localization"/>
+        <arg name="localization_topic"            value="/$(arg robot_name)/pose/localization"/>
     </include>-->
 
     <!-- Run cartographer slam -->
@@ -51,13 +56,14 @@
    <!-- Run local odometry (odom -> base) -->
    <include file="$(find wolf_navigation_utils)/launch/include/local_odometry.launch" if="$(arg launch_odometry)">
         <arg name="robot_params"             value="$(arg robot_params)" />
+        <arg name="robot_name"               value="$(arg robot_name)" />
         <arg name="robot_odom"               value="$(arg robot_odom)" />
         <arg name="visual_odom"              value="$(arg visual_odom)" />
         <arg name="imu_topic"                value="$(arg imu_topic)" />
         <arg name="odom_frame"               value="$(arg odom_frame)" />
         <arg name="map_frame"                value="$(arg global_frame)" />
         <arg name="base_frame"               value="$(arg base_frame)" />
-        <arg name="odom_topic"               value="/odom" /> <!-- Move base odom input -->
+        <arg name="odom_topic"               value="/$(arg robot_name)/odom" /> <!-- Move base odom input -->
    </include>
 
     <!-- Run AMCL for localization -->
@@ -66,6 +72,7 @@
         <arg name="base_frame"   value="$(arg base_frame)"/>
         <arg name="odom_frame"   value="$(arg odom_frame)"/>
         <arg name="scan_topic"   value="$(arg scan_topic)"/>
+        <arg name="tf_prefix"    value="$(arg robot_name)"/>
     </include>
 
 </launch>

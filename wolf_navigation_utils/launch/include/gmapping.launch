@@ -5,23 +5,33 @@
   <arg name="base_frame" default="base_link"/>
   <arg name="map_frame"  default="map"/>
 
-  <arg name="scan_topic"               default="/scan" />
-  <arg name="map_topic"                default="/map" />
+  <arg name="scan_topic"               default="scan" />
+  <arg name="map_topic"                default="map" />
   <arg name="transform_publish_period" default="0.05" />
+
+  <arg name="tf_prefix"  default=""/>
 
   <node pkg="gmapping" type="slam_gmapping" name="gmapping" output="log" >
 
     <!-- Setting frames -->
-    <param name="odom_frame" value="$(arg odom_frame)"/>
+    <param name="odom_frame" value="/$(arg tf_prefix)/$(arg odom_frame)" if="$(eval tf_prefix != '')"/>
+    <param name="base_frame" value="/$(arg tf_prefix)/$(arg base_frame)" if="$(eval tf_prefix != '')"/>
+    <param name="map_frame"  value="/$(arg tf_prefix)/$(arg map_frame)"  if="$(eval tf_prefix != '')"/>
+
+    <param name="odom_frame" value="$(arg odom_frame)" if="$(eval tf_prefix == '')"/>
+    <param name="base_frame" value="$(arg base_frame)" if="$(eval tf_prefix == '')"/>
+    <param name="map_frame"  value="$(arg map_frame)"  if="$(eval tf_prefix == '')"/>
+
+    <!--<param name="odom_frame" value="$(arg odom_frame)"/>
     <param name="base_frame" value="$(arg base_frame)"/>
-    <param name="map_frame"  value="$(arg map_frame)"/>
+    <param name="map_frame"  value="$(arg map_frame)" />-->
 
     <!-- How long (in seconds) between transform publications. To disable broadcasting transforms, set to 0. -->
     <param name="transform_publish_period" value="$(arg transform_publish_period)"/>
 
     <!-- Remap output topics to selected ones -->
     <remap from="scan" to="$(arg scan_topic)"/>
-    <remap from="map" to="$(arg map_topic)"/>
+    <remap from="map"  to="$(arg map_topic)"/>
 
     <!-- Process 1 out of every this many scans (set it to a higher number to skip more scans) -->
     <param name="throttle_scans" value="1"/>

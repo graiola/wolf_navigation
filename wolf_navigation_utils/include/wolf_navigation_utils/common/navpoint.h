@@ -37,6 +37,16 @@ inline double getPoseYaw(const geometry_msgs::Pose& pose)
   return yaw;
 }
 
+inline void yawToPose(const double& yaw, geometry_msgs::Pose& pose)
+{
+  tf2::Quaternion q;
+  q.setRPY(0.0,0.0,yaw);
+  pose.orientation.w = q.w();
+  pose.orientation.x = q.x();
+  pose.orientation.y = q.y();
+  pose.orientation.z = q.z();
+}
+
 class Navpoint
 {
 

@@ -27,6 +27,8 @@
 
 #include <pluginlib/class_list_macros.h>
 
+#include <task_waypoints/AddWaypoints.h>
+
 namespace task_waypoints {
 
 class TaskWaypoints : public task_interface::Task
@@ -40,6 +42,8 @@ public:
   virtual ~TaskWaypoints() override;
 
   virtual void init(const ros::NodeHandle& nh, unsigned int priority, task_interface::TaskManager* task_manager, const std::string& task_name = "task_waypoints") override;
+
+  bool addWaypointsCB(task_waypoints::AddWaypointsRequest& req, task_waypoints::AddWaypointsResponse& res);
 
 protected:
 
@@ -55,9 +59,10 @@ protected:
 
 private:
 
-  void mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude);
-  void gpsToMap(const double& latitude, const double& longitude, geometry_msgs::Pose& map_T_waypoint);
+  void mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude, double& yaw);
+  void gpsToMap(const double& latitude, const double& longitude, const double& yaw, geometry_msgs::Pose& map_T_waypoint);
 
+  void addWaypoint(const double& x, const double& y, const double& yaw = 0.0, bool global = false, const double& pause_time = 0.0);
   void addWaypoint();
   void saveWaypoints();
   void loadWaypoints();
@@ -71,6 +76,8 @@ private:
 
   std::string utm_zone_;
   std::string robot_base_frame_;
+
+  ros::ServiceServer add_waypoints_;
 
 };
 

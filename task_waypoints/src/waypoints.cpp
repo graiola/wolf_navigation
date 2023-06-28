@@ -57,7 +57,7 @@ void Waypoints::addWaypoint(const geometry_msgs::TransformStamped& transform, co
   goal.target_pose.pose.orientation.y = transform.transform.rotation.y;
   goal.target_pose.pose.orientation.z = transform.transform.rotation.z;
   goal.target_pose.pose.orientation.w = transform.transform.rotation.w;
-  addWaypoint(goal);
+  addWaypoint(goal,pause_time);
 }
 
 void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose, const double& pause_time)
@@ -73,7 +73,7 @@ void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose, const double
   goal.target_pose.pose.orientation.y = pose.pose.orientation.y;
   goal.target_pose.pose.orientation.z = pose.pose.orientation.z;
   goal.target_pose.pose.orientation.w = pose.pose.orientation.w;
-  addWaypoint(goal);
+  addWaypoint(goal,pause_time);
 }
 
 void Waypoints::addWaypoint(const geometry_msgs::PointStamped& point, const double& pause_time)
@@ -110,7 +110,7 @@ void Waypoints::addWaypoint(const geometry_msgs::PointStamped& point, const doub
 
   mtx_.unlock();
 
-  addWaypoint(goal);
+  addWaypoint(goal,pause_time);
 }
 
 void Waypoints::addWaypointCallback(const geometry_msgs::PoseStamped &waypoint)

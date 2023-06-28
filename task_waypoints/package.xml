@@ -19,6 +19,9 @@
   <depend>tf2_ros</depend>
   <depend>task_interface</depend>
   <depend>wolf_navigation_utils</depend>
+  <depend>std_msgs</depend>
+  <depend>message_generation</depend>
+  <depend>message_runtime</depend>
   <depend condition="$rt_gui_FOUND == True">rt_gui</depend>
 
   <export>

@@ -9,6 +9,9 @@ find_package(catkin REQUIRED COMPONENTS
   robot_localization
   task_interface
   wolf_navigation_utils
+  std_msgs
+  message_generation
+  message_runtime
 )
 
 ## Find rt_gui quietly
@@ -24,6 +27,20 @@ endif()
 # Geographiclib installs FindGeographicLib.cmake to this non-standard location
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "/usr/share/cmake/geographiclib/")
 find_package(GeographicLib REQUIRED)
+
+add_message_files(FILES
+    Waypoint.msg
+)
+
+add_service_files(
+    FILES
+    AddWaypoints.srv
+)
+
+generate_messages(
+    DEPENDENCIES
+    std_msgs
+)
 
 ###################################
 ## catkin specific configuration ##

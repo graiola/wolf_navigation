@@ -73,6 +73,7 @@ add_library(task_waypoints
   src/task_waypoints.cpp
 )
 target_link_libraries(task_waypoints ${catkin_LIBRARIES} ${rt_gui_LIBRARIES} yaml-cpp ${GeographicLib_LIBRARIES})
+add_dependencies(task_waypoints ${task_waypoints_EXPORTED_TARGETS})
 
 
 #############

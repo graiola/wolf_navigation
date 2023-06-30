@@ -63,7 +63,7 @@ bool TaskWaypoints::addWaypointsCB(task_waypoints::AddWaypointsRequest& req, tas
   for(unsigned int i=0; i<wps.size(); i++)
   {
     const auto  wp = wps[i];
-    addWaypoint(wp.x,wp.y,wp.yaw,wp.global,wp.hold);
+    addWaypoint(wp.x,wp.y,wp.yaw,wp.global_coord,wp.hold);
   }
   res.success = true;
   return res.success;

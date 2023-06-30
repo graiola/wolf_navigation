@@ -34,6 +34,8 @@
     <arg name="engine"            default="ode"  />
     <arg name="launch_controller" default="true" />
     <arg name="robot_model"       default="spot" />
+    <arg name="initial_xyz"       default="[0,0,0]" />
+    <arg name="initial_rpy"       default="[0,0,0]" />
 
     <!-- Move base args -->
     <arg name="local_planner"  default="teb_local_planner/TebLocalPlannerROS" doc="[dwa_local_planner/DWAPlannerROS, teb_local_planner/TebLocalPlannerROS]"/>
@@ -122,6 +124,8 @@
         <arg name="engine"                   value="$(arg engine)"/>
         <arg name="publish_odom_msg"         value="$(arg robot_odom)"/>
         <arg name="publish_odom_tf"          value="false"/>
+        <arg name="initial_xyz"              value="$(arg initial_xyz)"/>
+        <arg name="initial_rpy"              value="$(arg initial_rpy)"/>
     </include>
 
 </launch>

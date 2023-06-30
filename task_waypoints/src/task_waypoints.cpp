@@ -54,6 +54,7 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   waypoints_.reset(new Waypoints(waypoints_topic));
 
   // Add ROS services
+  add_waypoint_  = nh_.advertiseService("add_waypoint",  &TaskWaypoints::addWaypointCB, this);
   add_waypoints_ = nh_.advertiseService("add_waypoints", &TaskWaypoints::addWaypointsCB, this);
 }
 
@@ -65,6 +66,14 @@ bool TaskWaypoints::addWaypointsCB(task_waypoints::AddWaypointsRequest& req, tas
     const auto  wp = wps[i];
     addWaypoint(wp.x,wp.y,wp.yaw,wp.global_coord,wp.hold);
   }
+  res.success = true;
+  return res.success;
+}
+
+bool TaskWaypoints::addWaypointCB(task_waypoints::AddWaypointRequest& req, task_waypoints::AddWaypointResponse& res)
+{
+  const auto wp = req.waypoint;
+  addWaypoint(wp.x,wp.y,wp.yaw,wp.global_coord,wp.hold);
   res.success = true;
   return res.success;
 }
@@ -222,6 +231,7 @@ void TaskWaypoints::addWaypoint()
 void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& yaw, bool global, const double& pause_time)
 {
   geometry_msgs::PoseStamped map_T_waypoint;
+  map_T_waypoint.header.frame_id = "map";
 
   if(global && gps_enabled_)
     gpsToMap(x,y,yaw,map_T_waypoint.pose);

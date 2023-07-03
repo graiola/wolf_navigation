@@ -20,6 +20,11 @@
     <!-- Specific type args -->
     <arg name="gps_topic"           default=""/>
 
+    <!-- Create a static transform between utm (multi-robot) -->
+    <group if="$(eval robot_name != '')">
+        <node pkg="tf" type="static_transform_publisher" name="$(arg robot_name)_utm_transform" args="0 0 0 0 0 0 /utm $(arg robot_name)/utm 100"/>
+    </group>
+
     <!-- Run gmapping slam -->
     <include file="$(find wolf_navigation_utils)/launch/include/gmapping.launch" if="$(arg mapping)">
         <arg name="map_frame"    value="$(arg global_frame)" />

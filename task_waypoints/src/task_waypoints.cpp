@@ -243,6 +243,7 @@ void TaskWaypoints::addWaypoint()
 void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& yaw, const bool& global, const double& pause_time)
 {
   geometry_msgs::PoseStamped map_T_waypoint;
+  map_T_waypoint.header.frame_id = tf_prefix_ + MAP_FRAME;
 
   if(global && gps_enabled_)
     gpsToMap(x,y,yaw,map_T_waypoint.pose);

@@ -3,13 +3,21 @@
 
 #include <yaml-cpp/yaml.h>
 #include <robot_localization/navsat_conversions.h>
-#include <tf2_ros/transform_listener.h>
 #include <sensor_msgs/NavSatFix.h>
 
 using namespace task_interface;
 
 namespace task_waypoints
 {
+
+#define MAP_FRAME "map"
+#define UTM_FRAME "utm"
+
+TaskWaypoints::TaskWaypoints()
+{
+  tf_buffer_ = std::make_unique<tf2_ros::Buffer>();
+  tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
+}
 
 void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* task_manager, const std::string& task_name)
 {
@@ -25,6 +33,16 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   nh_.getParam("gps_topic", gps_topic);
   robot_base_frame_ = "base_link";
   nh_.getParam("robot_base_frame", robot_base_frame_);
+  std::string tf_prefix = "";
+  nh_.getParam("tf_prefix", tf_prefix);
+
+  // Check and fix tf_prefix
+  if(tf_prefix == "/")
+    tf_prefix = "";
+  else if (!tf_prefix.empty())
+    tf_prefix = tf_prefix + "/";
+
+  tf_prefix_ = tf_prefix;
 
   #ifdef RT_GUI
   if(spawn_interface_)
@@ -149,14 +167,12 @@ void TaskWaypoints::entryFinished()
 
 void TaskWaypoints::mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude, double& yaw)
 {
-  tf2_ros::Buffer tf_buffer;
-  tf2_ros::TransformListener tf_listener(tf_buffer);
   geometry_msgs::Pose utm_T_waypoint;
   geometry_msgs::TransformStamped utm_T_map;
 
   try
   {
-    utm_T_map = tf_buffer.lookupTransform("utm", "map", ros::Time(0), ros::Duration(5.0));
+    utm_T_map = tf_buffer_->lookupTransform(tf_prefix_+UTM_FRAME, tf_prefix_+MAP_FRAME, ros::Time(0), ros::Duration(5.0));
   }
   catch (tf2::TransformException &ex)
   {
@@ -177,14 +193,12 @@ void TaskWaypoints::mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& 
 
 void TaskWaypoints::gpsToMap(const double& latitude, const double& longitude, const double& yaw, geometry_msgs::Pose& map_T_waypoint)
 {
-  tf2_ros::Buffer tf_buffer;
-  tf2_ros::TransformListener tf_listener(tf_buffer);
   geometry_msgs::Pose utm_T_waypoint;
   geometry_msgs::TransformStamped map_T_utm;
 
   try
   {
-    map_T_utm = tf_buffer.lookupTransform("map", "utm", ros::Time(0), ros::Duration(5.0));
+    map_T_utm = tf_buffer_->lookupTransform(tf_prefix_+MAP_FRAME, tf_prefix_+UTM_FRAME, ros::Time(0), ros::Duration(5.0));
   }
   catch (tf2::TransformException &ex)
   {
@@ -210,14 +224,12 @@ void TaskWaypoints::gpsToMap(const double& latitude, const double& longitude, co
 void TaskWaypoints::addWaypoint()
 {
   // Retrive current robot position
-  tf2_ros::Buffer tf_buffer;
-  tf2_ros::TransformListener tf_listener(tf_buffer);
   geometry_msgs::Pose utm_T_waypoint;
   geometry_msgs::TransformStamped map_T_robot;
 
   try
   {
-    map_T_robot = tf_buffer.lookupTransform("map", robot_base_frame_, ros::Time(0), ros::Duration(2.0));
+    map_T_robot = tf_buffer_->lookupTransform(tf_prefix_+MAP_FRAME, tf_prefix_+robot_base_frame_, ros::Time(0), ros::Duration(2.0));
   }
   catch (tf2::TransformException &ex)
   {
@@ -228,10 +240,9 @@ void TaskWaypoints::addWaypoint()
   waypoints_->addWaypoint(map_T_robot);
 }
 
-void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& yaw, bool global, const double& pause_time)
+void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& yaw, const bool& global, const double& pause_time)
 {
   geometry_msgs::PoseStamped map_T_waypoint;
-  map_T_waypoint.header.frame_id = "map";
 
   if(global && gps_enabled_)
     gpsToMap(x,y,yaw,map_T_waypoint.pose);
@@ -364,7 +375,7 @@ void TaskWaypoints::loadWaypoints()
         yawToPose(map_coordinates[2],map_T_waypoint);
       }
 
-      goal.target_pose.header.frame_id = "map";
+      goal.target_pose.header.frame_id = tf_prefix_+MAP_FRAME;
       goal.target_pose.pose.position = map_T_waypoint.position;
       goal.target_pose.pose.orientation = map_T_waypoint.orientation;
 

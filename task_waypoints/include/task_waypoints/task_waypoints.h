@@ -26,6 +26,7 @@
 #include "task_waypoints/waypoints.h"
 
 #include <pluginlib/class_list_macros.h>
+#include <tf2_ros/transform_listener.h>
 
 #include <task_waypoints/AddWaypoint.h>
 #include <task_waypoints/AddWaypoints.h>
@@ -39,7 +40,7 @@ public:
 
   typedef std::shared_ptr<TaskWaypoints> Ptr;
 
-  TaskWaypoints() {}
+  TaskWaypoints();
   virtual ~TaskWaypoints() override;
 
   virtual void init(const ros::NodeHandle& nh, unsigned int priority, task_interface::TaskManager* task_manager, const std::string& task_name = "task_waypoints") override;
@@ -64,7 +65,7 @@ private:
   void mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude, double& yaw);
   void gpsToMap(const double& latitude, const double& longitude, const double& yaw, geometry_msgs::Pose& map_T_waypoint);
 
-  void addWaypoint(const double& x, const double& y, const double& yaw = 0.0, bool global = false, const double& pause_time = 0.0);
+  void addWaypoint(const double& x, const double& y, const double& yaw = 0.0, const bool& global = false, const double& pause_time = 0.0);
   void addWaypoint();
   void saveWaypoints();
   void loadWaypoints();
@@ -78,9 +79,13 @@ private:
 
   std::string utm_zone_;
   std::string robot_base_frame_;
+  std::string tf_prefix_;
 
   ros::ServiceServer add_waypoint_;
   ros::ServiceServer add_waypoints_;
+
+  std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
+  std::unique_ptr<tf2_ros::TransformListener> tf_listener_;
 
 };
 

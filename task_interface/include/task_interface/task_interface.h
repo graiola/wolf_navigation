@@ -108,6 +108,7 @@ protected:
   move_base_msgs::MoveBaseGoal goal_;
   double pause_time_;
   std::string status_;
+  std::string tf_prefix_;
 
   bool spawn_interface_;
 

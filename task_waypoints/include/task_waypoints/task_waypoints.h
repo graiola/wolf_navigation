@@ -79,7 +79,6 @@ private:
 
   std::string utm_zone_;
   std::string robot_base_frame_;
-  std::string tf_prefix_;
 
   ros::ServiceServer add_waypoint_;
   ros::ServiceServer add_waypoints_;

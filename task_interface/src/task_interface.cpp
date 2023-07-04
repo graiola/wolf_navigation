@@ -46,6 +46,17 @@ void Task::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* t
 
   nh_.param("task_gui", spawn_interface_, false);
 
+  std::string tf_prefix = "";
+  nh_.getParam("tf_prefix", tf_prefix);
+
+  // Check and fix tf_prefix
+  if(tf_prefix == "/")
+    tf_prefix = "";
+  else if (!tf_prefix.empty())
+    tf_prefix = tf_prefix + "/";
+
+  tf_prefix_ = tf_prefix;
+
   // create interface
   #ifdef RT_GUI
   if(spawn_interface_)

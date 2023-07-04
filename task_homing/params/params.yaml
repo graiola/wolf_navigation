@@ -8,3 +8,4 @@ homing:
   costmap_topic: "/$(arg robot_name)/map"
   costmap_updates_topic: "/$(arg robot_name)/map_updates"
   transform_tolerance: 2.0
+  tf_prefix: "$(arg robot_name)"

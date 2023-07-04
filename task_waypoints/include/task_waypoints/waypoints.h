@@ -58,6 +58,7 @@ public:
 
 private:
 
+  unsigned int assignId();
 
   void updateLines();
 

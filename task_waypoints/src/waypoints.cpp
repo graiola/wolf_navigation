@@ -42,7 +42,7 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const unsi
 void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const double &pause_time)
 {
   mtx_.lock();
-  unsigned int id = static_cast<unsigned int>(list_.size()+1);
+  unsigned int id = assignId();
   mtx_.unlock();
 
   addWaypoint(goal,id,pause_time);
@@ -84,7 +84,7 @@ void Waypoints::addWaypoint(const geometry_msgs::PointStamped& point, const doub
 {
   mtx_.lock();
 
-  unsigned int id_waypoint = list_.size()+1;
+  unsigned int id_waypoint = assignId();
 
   move_base_msgs::MoveBaseGoal goal;
   // fill in the navigation goal message
@@ -153,6 +153,16 @@ const std::deque<Navpoint::Ptr> &Waypoints::getWaypointsList()
 {
   std::lock_guard<std::mutex> lk(mtx_);
   return list_;
+}
+
+unsigned int Waypoints::assignId()
+{
+  // Find the max id and add +1
+  unsigned int id_max = 0;
+  for(unsigned int i = 0; i < list_.size(); i++)
+    if(id_max <= list_[i]->getId())
+      id_max = list_[i]->getId();
+  return id_max + 1;
 }
 
 void Waypoints::removeCurrentWaypoint()

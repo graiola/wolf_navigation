@@ -53,6 +53,13 @@ const move_base_msgs::MoveBaseGoal& Navpoint::getGoal()
 void Navpoint::updateGoal( const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback )
 {
   goal_.target_pose.pose = feedback->pose;
+
+  update_lines_fun_();
+}
+
+void Navpoint::updateLines(boost::function<void()> f)
+{
+  update_lines_fun_ = f;
 }
 
 void Navpoint::setPauseTime(const double& time)

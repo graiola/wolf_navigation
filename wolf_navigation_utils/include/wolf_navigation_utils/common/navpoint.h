@@ -75,6 +75,8 @@ public:
 
   void updateGoal(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback);
 
+  void updateLines(boost::function<void()> f);
+
 private:
 
   void createInteractiveMarker(const visualization_msgs::Marker& marker);
@@ -92,6 +94,8 @@ private:
   double pause_time_;
   bool movable_;
   bool menu_;
+
+  boost::function<void() > update_lines_fun_;
 };
 
 #endif

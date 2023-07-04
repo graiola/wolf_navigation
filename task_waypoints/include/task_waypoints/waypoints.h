@@ -58,6 +58,9 @@ public:
 
 private:
 
+
+  void updateLines();
+
   Navpoint *getWaypoint(const int& idx) const;
 
   std::deque<Navpoint::Ptr> list_;
@@ -68,6 +71,8 @@ private:
   //std::shared_ptr<MoveBaseClient> move_base_;
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
   ros::Subscriber add_waypoint_sub_;
+  ros::Publisher lines_pub_;
+
 };
 
 #endif

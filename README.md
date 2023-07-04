@@ -129,6 +129,9 @@ sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan  \
                      ros-${ROS_DISTRO}-gazebo-plugins           \
                      ros-${ROS_DISTRO}-sparse-bundle-adjustment \
                      ros-${ROS_DISTRO}-fuse-loss                \
+                     ros-${ROS_DISTRO}-slam-toolbox             \
+                     ros-${ROS_DISTRO}-slam-toolbox-msgs        \
+                     ros-${ROS_DISTRO}-slam-toolbox-rviz        \
                      -y
 ```
 

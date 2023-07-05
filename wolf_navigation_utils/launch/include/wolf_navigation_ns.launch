@@ -167,7 +167,7 @@
 
     <!-- Rviz -->
     <node name="wolf_rviz" pkg="rviz" type="rviz" output="screen"
-          args="$(eval '-d '+find('wolf_navigation_utils')+'/rviz/navigation.rviz')" if="$(arg rviz_gui)">
+          args="$(eval '-d '+find('wolf_navigation_utils')+'/rviz/navigation.rviz' + ' -f '+arg('robot_name')+'/map')" if="$(arg rviz_gui)">
           <remap from="/move_base_simple/goal" to="/$(arg robot_name)/move_base_simple/goal"/>
           <remap from="/initialpose" to="/$(arg robot_name)/initialpose"/>
     </node>

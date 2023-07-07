@@ -160,6 +160,7 @@
     <node pkg="task_interface" type="task_manager_node" respawn="false" name="wolf_navigation" output="screen">
           <param name="frequency" value="10.0"/>
           <rosparam file="$(find task_interface)/params/plugins.yaml"  command="load"/>
+          <rosparam file="$(find task_goto)/params/params.yaml"        command="load" subst_value="true"/>
           <rosparam file="$(find task_exploration)/params/params.yaml" command="load" subst_value="true"/>
           <rosparam file="$(find task_homing)/params/params.yaml"      command="load" subst_value="true"/>
           <rosparam file="$(find task_waypoints)/params/params.yaml"   command="load" subst_value="true"/>
@@ -168,7 +169,7 @@
     <!-- Rviz -->
     <node name="wolf_rviz" pkg="rviz" type="rviz" output="screen"
           args="$(eval '-d '+find('wolf_navigation_utils')+'/rviz/navigation.rviz' + ' -f '+arg('robot_name')+'/map')" if="$(arg rviz_gui)">
-          <remap from="/move_base_simple/goal" to="/$(arg robot_name)/move_base_simple/goal"/>
+          <remap from="/move_base_simple/goal" to="/$(arg robot_name)/wolf_navigation/goto/pose"/>
           <remap from="/initialpose" to="/$(arg robot_name)/initialpose"/>
     </node>
 

@@ -16,6 +16,7 @@
   <depend>roscpp</depend>
   <depend>pluginlib</depend>
   <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
   <depend>wolf_navigation_utils</depend>
   <depend>task_interface</depend>
   <depend condition="$rt_gui_FOUND == True">rt_gui</depend>

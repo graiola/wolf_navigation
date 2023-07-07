@@ -23,6 +23,7 @@
 
 #include <task_interface/task_interface.h>
 #include <geometry_msgs/PoseStamped.h>
+#include <sensor_msgs/NavSatFix.h>
 #include <pluginlib/class_list_macros.h>
 
 namespace task_goto {
@@ -54,8 +55,10 @@ protected:
 private:
 
   void poseCallback(const geometry_msgs::PoseStamped& pose);
+  void gpsCallback(const sensor_msgs::NavSatFix& gps);
 
   ros::Subscriber pose_sub_;
+  ros::Subscriber gps_sub_;
 
 };
 
@@ -64,4 +67,3 @@ private:
 PLUGINLIB_EXPORT_CLASS(task_goto::TaskGoto, task_interface::Task)
 
 #endif
-

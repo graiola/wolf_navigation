@@ -11,6 +11,7 @@ void TaskGoto::init(const ros::NodeHandle& nh, unsigned int priority, TaskManage
   Task::init(nh,priority,task_manager,task_name);
 
   pose_sub_ = nh_.subscribe("pose", 1, &TaskGoto::poseCallback, this);
+  gps_sub_  = nh_.subscribe("gps", 1, &TaskGoto::gpsCallback, this);
 }
 
 TaskGoto::~TaskGoto()

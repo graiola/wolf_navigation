@@ -6,6 +6,7 @@ find_package(catkin REQUIRED COMPONENTS
   roscpp
   pluginlib
   geometry_msgs
+  sensor_msgs
   task_interface
   wolf_navigation_utils
 )

@@ -61,4 +61,9 @@ void TaskGoto::poseCallback(const geometry_msgs::PoseStamped& pose)
   setTrigger(Task::RUNNING);
 }
 
+void TaskGoto::gpsCallback(const sensor_msgs::NavSatFix& gps)
+{
+
+}
+
 }  // namespace

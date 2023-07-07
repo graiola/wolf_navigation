@@ -3,7 +3,8 @@
 
 #include <ros/ros.h>
 #include <ros/console.h>
-#include <nav_msgs/GetMap.h>
+#include <geometry_msgs/Pose.h>
+
 #include <cstdio>
 
 namespace wolf_navigation_utils {
@@ -15,8 +16,14 @@ class GpsMapConverter
 {
 
 public:
+
   GpsMapConverter();
 
+  void init();
+
+  void mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude, double& yaw);
+
+  void gpsToMap(const double& latitude, const double& longitude, const double& yaw, geometry_msgs::Pose& map_T_waypoint);
 
 };
 

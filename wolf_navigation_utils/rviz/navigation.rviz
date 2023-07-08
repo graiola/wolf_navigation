@@ -61,6 +61,56 @@ Visualization Manager:
         Expand Link Details: false
         Expand Tree: false
         Link Tree Style: Links in Alphabetic Order
+        base_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        d435_bottom_screw_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_color_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_color_optical_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_depth_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_depth_optical_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_left_ir_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_left_ir_optical_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        d435_right_ir_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_right_ir_optical_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        front_rail:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
         lf_foot:
           Alpha: 1
           Show Axes: false
@@ -71,10 +121,6 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        lf_hip_shoulder:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
         lf_lowerleg:
           Alpha: 1
           Show Axes: false
@@ -95,10 +141,6 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        lh_hip_shoulder:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
         lh_lowerleg:
           Alpha: 1
           Show Axes: false
@@ -109,6 +151,20 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
+        lidar_mount:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        pack_mount:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        rear_rail:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
         rf_foot:
           Alpha: 1
           Show Axes: false
@@ -119,10 +175,6 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        rf_hip_shoulder:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
         rf_lowerleg:
           Alpha: 1
           Show Axes: false
@@ -143,30 +195,12 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        rh_hip_shoulder:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
         rh_lowerleg:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
         rh_upperleg:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        rslidar:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        rslidar-16:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        rslidar-16_base_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -208,12 +242,21 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        trunk:
+        trunk_imu:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        velodyne:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        trunk_imu:
+        velodyne_base_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        velodyne_mount:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -477,12 +520,12 @@ Visualization Manager:
       Enabled: true
       Head Length: 0.30000001192092896
       Head Radius: 0.10000000149011612
-      Name: MoveBaseGoal
+      Name: GoToGoal
       Queue Size: 10
       Shaft Length: 1
       Shaft Radius: 0.05000000074505806
       Shape: Axes
-      Topic: move_base_simple/goal
+      Topic: wolf_navigation/goto/pose
       Unreliable: false
       Value: true
     - Class: rviz/InteractiveMarkers
@@ -558,7 +601,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 10.771942138671875
+      Distance: 16.755281448364258
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1

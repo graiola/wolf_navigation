@@ -25,11 +25,13 @@
 
 #include "task_waypoints/waypoints.h"
 
-#include <pluginlib/class_list_macros.h>
-#include <tf2_ros/transform_listener.h>
-
 #include <task_waypoints/AddWaypoint.h>
 #include <task_waypoints/AddWaypoints.h>
+
+#include <wolf_navigation_utils/common/gps_map_converter.h>
+
+#include <pluginlib/class_list_macros.h>
+#include <tf2_ros/transform_listener.h>
 
 namespace task_waypoints {
 
@@ -62,22 +64,17 @@ protected:
 
 private:
 
-  void mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude, double& yaw);
-  void gpsToMap(const double& latitude, const double& longitude, const double& yaw, geometry_msgs::Pose& map_T_waypoint);
-
   void addWaypoint(const double& x, const double& y, const double& yaw = 0.0, const bool& global = false, const double& pause_time = 0.0);
   void addWaypoint();
   void saveWaypoints();
   void loadWaypoints();
 
   Waypoints::Ptr waypoints_;
+  wolf_navigation_utils::GpsMapConverter::Ptr gps_map_converter_;
 
   bool patrol_mode_;
-  bool gps_enabled_;
 
   std::string waypoints_file_;
-
-  std::string utm_zone_;
   std::string robot_base_frame_;
 
   ros::ServiceServer add_waypoint_;

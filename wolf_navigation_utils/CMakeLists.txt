@@ -45,7 +45,7 @@ add_executable(obstacle_avoidance_node src/common/obstacle_avoidance_node.cpp)
 target_link_libraries(obstacle_avoidance_node ${catkin_LIBRARIES})
 
 # utils library
-add_library(common_utils src/common/navpoint.cpp src/common/map_saver.cpp)
+add_library(common_utils src/common/navpoint.cpp src/common/map_saver.cpp src/common/gps_map_converter.cpp)
 target_link_libraries(common_utils ${catkin_LIBRARIES})
 
 add_library(costmap_utils src/costmap/costmap_client.cpp src/costmap/costmap_server.cpp)

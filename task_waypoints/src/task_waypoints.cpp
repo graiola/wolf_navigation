@@ -6,6 +6,7 @@
 #include <sensor_msgs/NavSatFix.h>
 
 using namespace task_interface;
+using namespace wolf_navigation_utils;
 
 namespace task_waypoints
 {
@@ -54,22 +55,10 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   }
   #endif
 
-  // Get the utm zone if we are performing outdoor navigation
-  auto gps_msg = ros::topic::waitForMessage<sensor_msgs::NavSatFix>(gps_topic,nh_,ros::Duration(3.0));
-  if(gps_msg != nullptr)
-  {
-    // Get the UTM zone from the GPS signal
-    double utm_y, utm_x;
-    RobotLocalization::NavsatConversions::LLtoUTM(gps_msg->latitude, gps_msg->longitude, utm_y, utm_x, utm_zone_);
-    gps_enabled_ = true;
-  }
-  else
-  {
-    ROS_WARN("Can not retrieve utm zone from the GPS topic, be sure that %s is being published, proceeding without it...",gps_topic.c_str());
-    gps_enabled_ = false;
-  }
+  waypoints_= std::make_shared<Waypoints>(waypoints_topic);
 
-  waypoints_.reset(new Waypoints(waypoints_topic));
+  gps_map_converter_ = std::make_shared<GpsMapConverter>(nh_);
+  gps_map_converter_->init(tf_prefix_,gps_topic,MAP_FRAME,UTM_FRAME);
 
   // Add ROS services
   add_waypoint_  = nh_.advertiseService("add_waypoint",  &TaskWaypoints::addWaypointCB, this);
@@ -135,9 +124,8 @@ void TaskWaypoints::onRunning()
       }
     }
   }
-  else {
+  else
     setTrigger(Task::FINISHED);
-  }
 }
 
 void TaskWaypoints::onFinished()
@@ -165,62 +153,6 @@ void TaskWaypoints::entryFinished()
   ROS_INFO("Finished tracking waypoints");
 }
 
-void TaskWaypoints::mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude, double& yaw)
-{
-  geometry_msgs::Pose utm_T_waypoint;
-  geometry_msgs::TransformStamped utm_T_map;
-
-  try
-  {
-    utm_T_map = tf_buffer_->lookupTransform(tf_prefix_+UTM_FRAME, tf_prefix_+MAP_FRAME, ros::Time(0), ros::Duration(5.0));
-  }
-  catch (tf2::TransformException &ex)
-  {
-    ROS_ERROR("%s",ex.what());
-    return;
-  }
-
-  tf2::doTransform(map_T_waypoint,utm_T_waypoint,utm_T_map);
-
-  RobotLocalization::NavsatConversions::UTMtoLL(utm_T_waypoint.position.y,
-                                                utm_T_waypoint.position.x,
-                                                utm_zone_,
-                                                latitude,
-                                                longitude);
-
-  yaw = getPoseYaw(map_T_waypoint);
-}
-
-void TaskWaypoints::gpsToMap(const double& latitude, const double& longitude, const double& yaw, geometry_msgs::Pose& map_T_waypoint)
-{
-  geometry_msgs::Pose utm_T_waypoint;
-  geometry_msgs::TransformStamped map_T_utm;
-
-  try
-  {
-    map_T_utm = tf_buffer_->lookupTransform(tf_prefix_+MAP_FRAME, tf_prefix_+UTM_FRAME, ros::Time(0), ros::Duration(5.0));
-  }
-  catch (tf2::TransformException &ex)
-  {
-    ROS_ERROR("%s",ex.what());
-    return;
-  }
-
-  double utm_x, utm_y;
-  RobotLocalization::NavsatConversions::LLtoUTM(latitude,
-                                                longitude,
-                                                utm_y,
-                                                utm_x,
-                                                utm_zone_);
-
-  utm_T_waypoint.position.x = utm_x;
-  utm_T_waypoint.position.y = utm_y;
-  utm_T_waypoint.position.z = 0.0;
-  yawToPose(yaw,utm_T_waypoint);
-
-  tf2::doTransform(utm_T_waypoint,map_T_waypoint,map_T_utm);
-}
-
 void TaskWaypoints::addWaypoint()
 {
   // Retrive current robot position
@@ -245,8 +177,8 @@ void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& 
   geometry_msgs::PoseStamped map_T_waypoint;
   map_T_waypoint.header.frame_id = tf_prefix_ + MAP_FRAME;
 
-  if(global && gps_enabled_)
-    gpsToMap(x,y,yaw,map_T_waypoint.pose);
+  if(global && gps_map_converter_->isGpsEnabled())
+    gps_map_converter_->gpsToMap(x,y,yaw,map_T_waypoint.pose);
   else
   {
     map_T_waypoint.pose.position.x = x;
@@ -279,7 +211,7 @@ void TaskWaypoints::saveWaypoints()
       map_coordinates[2] = getPoseYaw(map_T_waypoint);
       pause_time = waypoints_list[i]->getPauseTime();
 
-      if(gps_enabled_)
+      if(gps_map_converter_->isGpsEnabled())
       {
         unsigned int n = 5; // Perform an average over n cycles
         double latitude_sum = 0.0;
@@ -291,7 +223,7 @@ void TaskWaypoints::saveWaypoints()
 
         for(unsigned int i = 0; i<n; i++)
         {
-          mapToGps(map_T_waypoint,latitude,longitude,yaw);
+          gps_map_converter_->mapToGps(map_T_waypoint,latitude,longitude,yaw);
           latitude_sum += latitude;
           longitude_sum += longitude;
           yaw_sum += yaw;
@@ -350,7 +282,7 @@ void TaskWaypoints::loadWaypoints()
         return;
       }
 
-      if(gps_enabled_)
+      if(gps_map_converter_->isGpsEnabled())
       {
         unsigned int n = 5; // Perform an average over n cycles
         double x_sum = 0.0;
@@ -358,7 +290,7 @@ void TaskWaypoints::loadWaypoints()
         double yaw_sum = 0.0;
         for(unsigned int i = 0; i<n; i++)
         {
-          gpsToMap(gps_coordinates[0],gps_coordinates[1],gps_coordinates[2],map_T_waypoint);
+          gps_map_converter_->gpsToMap(gps_coordinates[0],gps_coordinates[1],gps_coordinates[2],map_T_waypoint);
           x_sum += map_T_waypoint.position.x;
           y_sum += map_T_waypoint.position.y;
           yaw_sum += getPoseYaw(map_T_waypoint);

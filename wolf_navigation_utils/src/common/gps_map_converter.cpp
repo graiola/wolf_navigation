@@ -1,19 +1,40 @@
 #include "wolf_navigation_utils/common/gps_map_converter.h"
 #include "wolf_navigation_utils/common/common.h"
+#include <robot_localization/navsat_conversions.h>
+#include <sensor_msgs/NavSatFix.h>
 #include <tf/transform_datatypes.h>
 
-GpsMapConverter::GpsMapConverter()
+using namespace wolf_navigation_utils;
+
+GpsMapConverter::GpsMapConverter(ros::NodeHandle& nh)
+  :nh_(nh), gps_enabled_(false)
 {
   tf_buffer_ = std::make_unique<tf2_ros::Buffer>();
   tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
 }
 
-void GpsMapConverter::init()
+bool GpsMapConverter::init(const std::string& tf_prefix, const std::string& gps_topic, const std::string& map_frame, const std::string& utm_frame)
 {
+
+  tf_prefix_ = tf_prefix;
+  map_frame_ = map_frame;
+  utm_frame_ = utm_frame;
+
   auto gps_msg = ros::topic::waitForMessage<sensor_msgs::NavSatFix>(gps_topic,nh_,ros::Duration(3.0));
-  // Get the UTM zone from the GPS signal
-  double utm_y, utm_x;
-  RobotLocalization::NavsatConversions::LLtoUTM(gps_msg->latitude, gps_msg->longitude, utm_y, utm_x, utm_zone_);
+  if(gps_msg != nullptr)
+  {
+    // Get the UTM zone from the GPS signal
+    double utm_y, utm_x;
+    RobotLocalization::NavsatConversions::LLtoUTM(gps_msg->latitude, gps_msg->longitude, utm_y, utm_x, utm_zone_);
+    gps_enabled_ = true;
+  }
+  else
+  {
+    ROS_WARN("[GpsMapConverter] Can not retrieve utm zone from the GPS topic, be sure that %s is being published, proceeding without it...",gps_topic.c_str());
+    gps_enabled_ = false;
+  }
+
+  return gps_enabled_;
 }
 
 void GpsMapConverter::mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude, double& yaw)
@@ -23,11 +44,11 @@ void GpsMapConverter::mapToGps(const geometry_msgs::Pose& map_T_waypoint, double
 
   try
   {
-    utm_T_map = tf_buffer_->lookupTransform(tf_prefix_+UTM_FRAME, tf_prefix_+MAP_FRAME, ros::Time(0), ros::Duration(5.0));
+    utm_T_map = tf_buffer_->lookupTransform(tf_prefix_+utm_frame_, tf_prefix_+map_frame_, ros::Time(0), ros::Duration(5.0));
   }
   catch (tf2::TransformException &ex)
   {
-    ROS_ERROR("%s",ex.what());
+    ROS_ERROR("[GpsMapConverter] %s",ex.what());
     return;
   }
 
@@ -49,11 +70,11 @@ void GpsMapConverter::gpsToMap(const double& latitude, const double& longitude, 
 
   try
   {
-    map_T_utm = tf_buffer_->lookupTransform(tf_prefix_+MAP_FRAME, tf_prefix_+UTM_FRAME, ros::Time(0), ros::Duration(5.0));
+    map_T_utm = tf_buffer_->lookupTransform(tf_prefix_+map_frame_, tf_prefix_+utm_frame_, ros::Time(0), ros::Duration(5.0));
   }
   catch (tf2::TransformException &ex)
   {
-    ROS_ERROR("%s",ex.what());
+    ROS_ERROR("[GpsMapConverter] %s",ex.what());
     return;
   }
 
@@ -70,4 +91,9 @@ void GpsMapConverter::gpsToMap(const double& latitude, const double& longitude, 
   yawToPose(yaw,utm_T_waypoint);
 
   tf2::doTransform(utm_T_waypoint,map_T_waypoint,map_T_utm);
+}
+
+bool GpsMapConverter::isGpsEnabled()
+{
+  return gps_enabled_;
 }

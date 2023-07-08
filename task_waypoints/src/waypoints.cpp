@@ -1,5 +1,6 @@
 #include "task_waypoints/waypoints.h"
 
+
 Waypoints::Waypoints(const std::string& waypoints_topic)
 {
   interactive_marker_server_ = std::make_shared<interactive_markers::InteractiveMarkerServer>("waypoints");
@@ -235,13 +236,10 @@ Navpoint* Waypoints::getWaypoint(const int &idx) const
 void Waypoints::updateLines()
 {
   visualization_msgs::Marker line_strip;
-
   // Line strip is blue
   line_strip.color.b = 1.0;
   line_strip.color.a = 1.0;
   line_strip.scale.x = 0.1;
-
-  line_strip.header.frame_id = list_[0]->getGoal().target_pose.header.frame_id;
   line_strip.header.stamp = ros::Time::now();
   line_strip.type = visualization_msgs::Marker::LINE_STRIP;
   line_strip.id = 1;
@@ -250,9 +248,9 @@ void Waypoints::updateLines()
   line_strip.pose.orientation.x = 0.0;
   line_strip.pose.orientation.y = 0.0;
   line_strip.pose.orientation.z = 0.0;
-
   if(list_.size()>1)
   {
+    line_strip.header.frame_id = list_[0]->getGoal().target_pose.header.frame_id;
     line_strip.action = visualization_msgs::Marker::ADD;
 
     // Create the vertices for the points and lines
@@ -269,6 +267,5 @@ void Waypoints::updateLines()
   {
     line_strip.action = visualization_msgs::Marker::DELETEALL;
   }
-
   lines_pub_.publish(line_strip);
 }

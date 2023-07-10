@@ -10,6 +10,9 @@
 
 namespace wolf_navigation_utils {
 
+#define MAP_FRAME "map"
+#define UTM_FRAME "utm"
+
 /**
  * @brief GpsMapConverter
  */
@@ -23,7 +26,7 @@ public:
   GpsMapConverter(ros::NodeHandle& nh);
 
   bool init(const std::string& tf_prefix = "", const std::string& gps_topic = "gps/fix",
-            const std::string& map_frame = "map", const std::string& utm_frame = "utm");
+            const std::string& map_frame = MAP_FRAME, const std::string& utm_frame = UTM_FRAME);
 
   void mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude, double& yaw);
 

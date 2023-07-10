@@ -48,13 +48,7 @@ void Task::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* t
 
   std::string tf_prefix = "";
   nh_.getParam("tf_prefix", tf_prefix);
-
-  // Check and fix tf_prefix
-  if(tf_prefix == "/")
-    tf_prefix = "";
-  else if (!tf_prefix.empty())
-    tf_prefix = tf_prefix + "/";
-
+  wolf_controller_utils::fixTFprefix(tf_prefix);
   tf_prefix_ = tf_prefix;
 
   // create interface

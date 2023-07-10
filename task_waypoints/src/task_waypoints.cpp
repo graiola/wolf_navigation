@@ -5,14 +5,14 @@
 #include <robot_localization/navsat_conversions.h>
 #include <sensor_msgs/NavSatFix.h>
 
+#include <wolf_controller_utils/tools.h>
+
 using namespace task_interface;
 using namespace wolf_navigation_utils;
+using namespace wolf_controller_utils;
 
 namespace task_waypoints
 {
-
-#define MAP_FRAME "map"
-#define UTM_FRAME "utm"
 
 TaskWaypoints::TaskWaypoints()
 {
@@ -34,16 +34,6 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   nh_.getParam("gps_topic", gps_topic);
   robot_base_frame_ = "base_link";
   nh_.getParam("robot_base_frame", robot_base_frame_);
-  std::string tf_prefix = "";
-  nh_.getParam("tf_prefix", tf_prefix);
-
-  // Check and fix tf_prefix
-  if(tf_prefix == "/")
-    tf_prefix = "";
-  else if (!tf_prefix.empty())
-    tf_prefix = tf_prefix + "/";
-
-  tf_prefix_ = tf_prefix;
 
   #ifdef RT_GUI
   if(spawn_interface_)

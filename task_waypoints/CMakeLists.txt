@@ -8,6 +8,7 @@ find_package(catkin REQUIRED COMPONENTS
   tf2_ros
   robot_localization
   task_interface
+  wolf_controller_utils
   wolf_navigation_utils
   std_msgs
   message_generation

@@ -9,6 +9,7 @@ find_package(catkin REQUIRED COMPONENTS
   sensor_msgs
   task_interface
   wolf_navigation_utils
+  wolf_msgs
 )
 
 find_package(rt_gui QUIET)
@@ -29,6 +30,7 @@ catkin_package(
     pluginlib
     task_interface
     wolf_navigation_utils
+    wolf_msgs
 )
 
 ###########

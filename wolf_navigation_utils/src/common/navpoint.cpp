@@ -123,22 +123,34 @@ void Navpoint::createInteractiveMarker(const visualization_msgs::Marker& marker)
   interactive_marker_.controls.push_back(menu_control);
 
   // Add the control
-  visualization_msgs::InteractiveMarkerControl control;
-  control.orientation.w = 1.0;
-  control.orientation.x = 0.0;
-  control.orientation.y = 1.0;
-  control.orientation.z = 0.0;
-  control.always_visible = true;
   if(movable_)
   {
-    // FIXME the following controls overlap, this is why it is hard to interact with them.
-    // possible solution: activate a specific control via menu and deactivate the other
-    control.interaction_mode = visualization_msgs::InteractiveMarkerControl::MOVE_PLANE;
-    control.name = "translation";
-    interactive_marker_.controls.push_back(control);
-    control.interaction_mode = visualization_msgs::InteractiveMarkerControl::ROTATE_AXIS;
-    control.name = "orientation";
-    interactive_marker_.controls.push_back(control);
+    visualization_msgs::InteractiveMarkerControl move_plane;
+    move_plane.always_visible = true;
+    move_plane.orientation.w = 1;
+    move_plane.orientation.x = 0;
+    move_plane.orientation.y = 1;
+    move_plane.orientation.z = 0;
+    visualization_msgs::Marker move_plane_marker;
+    move_plane_marker.color.b = 1.0;
+    move_plane_marker.color.a = 1.0;
+    move_plane_marker.scale.x = 0.3;
+    move_plane_marker.scale.y = 0.3;
+    move_plane_marker.type = visualization_msgs::Marker::SPHERE;
+    move_plane.markers.push_back(move_plane_marker);
+    move_plane.interaction_mode = visualization_msgs::InteractiveMarkerControl::MOVE_PLANE;
+    move_plane.name = "translation";
+    interactive_marker_.controls.push_back(move_plane);
+
+    visualization_msgs::InteractiveMarkerControl rotate_axis;
+    rotate_axis.always_visible = true;
+    rotate_axis.orientation.w = 1;
+    rotate_axis.orientation.x = 0;
+    rotate_axis.orientation.y = 1;
+    rotate_axis.orientation.z = 0;
+    rotate_axis.interaction_mode = visualization_msgs::InteractiveMarkerControl::ROTATE_AXIS;
+    rotate_axis.name = "orientation";
+    interactive_marker_.controls.push_back(rotate_axis);
   }
 }
 

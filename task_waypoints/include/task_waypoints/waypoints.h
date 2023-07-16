@@ -9,6 +9,7 @@
 #include <actionlib/client/simple_action_client.h>
 #include <move_base/move_base.h>
 #include <tf2/utils.h>
+#include <visualization_msgs/MarkerArray.h>
 
 #include <deque>
 #include <mutex>
@@ -73,7 +74,7 @@ private:
   //std::shared_ptr<MoveBaseClient> move_base_;
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
   ros::Subscriber add_waypoint_sub_;
-  ros::Publisher lines_pub_;
+  ros::Publisher connections_pub_;
 
 };
 

@@ -5,7 +5,7 @@ Waypoints::Waypoints(const std::string& waypoints_topic)
 {
   interactive_marker_server_ = std::make_shared<interactive_markers::InteractiveMarkerServer>("waypoints");
   add_waypoint_sub_ = nh_.subscribe(waypoints_topic, 1000, &Waypoints::addWaypointCallback, this);
-  lines_pub_ = nh_.advertise<visualization_msgs::Marker>("waypoint_lines", 10);
+  connections_pub_  = nh_.advertise<visualization_msgs::MarkerArray>("waypoint_connections", 10);
 }
 
 void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const unsigned int& id, const double& pause_time)
@@ -235,37 +235,82 @@ Navpoint* Waypoints::getWaypoint(const int &idx) const
 
 void Waypoints::updateLines()
 {
-  visualization_msgs::Marker line_strip;
-  // Line strip is blue
-  line_strip.color.b = 1.0;
-  line_strip.color.a = 1.0;
-  line_strip.scale.x = 0.1;
-  line_strip.header.stamp = ros::Time::now();
-  line_strip.type = visualization_msgs::Marker::LINE_STRIP;
-  line_strip.id = 1;
-  line_strip.frame_locked = 1;
-  line_strip.pose.orientation.w = 1.0;
-  line_strip.pose.orientation.x = 0.0;
-  line_strip.pose.orientation.y = 0.0;
-  line_strip.pose.orientation.z = 0.0;
+
+  visualization_msgs::MarkerArray connection;
+
+  visualization_msgs::Marker cleanup;
+
+  //visualization_msgs::Marker line_strip;
+  //// Line strip is blue
+  //line_strip.color.b = 1.0;
+  //line_strip.color.a = 1.0;
+  //line_strip.scale.x = 0.1;
+  //line_strip.header.stamp = ros::Time::now();
+  //line_strip.type = visualization_msgs::Marker::LINE_STRIP;
+  //line_strip.id = 0;
+  //line_strip.frame_locked = 1;
+  //line_strip.pose.orientation.w = 1.0;
+  //line_strip.pose.orientation.x = 0.0;
+  //line_strip.pose.orientation.y = 0.0;
+  //line_strip.pose.orientation.z = 0.0;
+
+  // Clean first
+  cleanup.action = visualization_msgs::Marker::DELETEALL;
+  cleanup.id = -1;
+  connection.markers.push_back(cleanup);
+
   if(list_.size()>1)
   {
-    line_strip.header.frame_id = list_[0]->getGoal().target_pose.header.frame_id;
-    line_strip.action = visualization_msgs::Marker::ADD;
+    //line_strip.header.frame_id = list_[0]->getGoal().target_pose.header.frame_id;
+    //line_strip.action = visualization_msgs::Marker::ADD;
 
     // Create the vertices for the points and lines
     geometry_msgs::Point p;
     for (unsigned int i = 0; i < list_.size(); ++i)
-    {
-      p.x = list_[i]->getGoal().target_pose.pose.position.x;
-      p.y = list_[i]->getGoal().target_pose.pose.position.y;
-      p.z = 0;
-      line_strip.points.push_back(p);
+    { 
+      // Create the line strip
+      //p.x = list_[i]->getGoal().target_pose.pose.position.x;
+      //p.y = list_[i]->getGoal().target_pose.pose.position.y;
+      //p.z = 0;
+      //line_strip.points.push_back(p);
+
+      // Create the arrow
+      if(i<list_.size()-1)
+      {
+        visualization_msgs::Marker arrow;
+        // Arrow is blue
+        arrow.color.b = 1.0;
+        arrow.color.a = 1.0;
+        arrow.scale.x = 0.1;
+        arrow.scale.y = 0.2;
+        arrow.header.stamp = ros::Time::now();
+        arrow.type = visualization_msgs::Marker::ARROW;
+        arrow.id = list_[i]->getId()+1;
+        arrow.frame_locked = 1;
+        arrow.pose.orientation.w = 1.0;
+        arrow.pose.orientation.x = 0.0;
+        arrow.pose.orientation.y = 0.0;
+        arrow.pose.orientation.z = 0.0;
+        arrow.points.resize(2);
+        arrow.header.frame_id = list_[i]->getGoal().target_pose.header.frame_id;
+        arrow.action = visualization_msgs::Marker::MODIFY;
+
+        // Start
+        arrow.points[0].x = list_[i]->getGoal().target_pose.pose.position.x;
+        arrow.points[0].y = list_[i]->getGoal().target_pose.pose.position.y;
+        // End
+        arrow.points[1].x = list_[i+1]->getGoal().target_pose.pose.position.x;
+        arrow.points[1].y = list_[i+1]->getGoal().target_pose.pose.position.y;
+        connection.markers.push_back(arrow);
+      }
     }
   }
-  else
-  {
-    line_strip.action = visualization_msgs::Marker::DELETEALL;
-  }
-  lines_pub_.publish(line_strip);
+  //else
+  //{
+  //  line_strip.action = visualization_msgs::Marker::DELETE;
+  //}
+
+  //connection.markers.push_back(line_strip);
+
+  connections_pub_.publish(connection);
 }

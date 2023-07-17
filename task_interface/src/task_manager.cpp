@@ -240,5 +240,18 @@ bool TaskManager::unloadTaskService(task_interface::TaskName::Request &req, task
   return res.success;
 }
 
+void TaskManager::resetAllTasks()
+{
+  for(unsigned int i=0; i<tasks_.size(); i++)
+    tasks_[i]->changeState(Task::IDLE);
+}
+
+void TaskManager::resetLowerPriorityTasks(const unsigned int& priority)
+{
+  for(unsigned int i=0; i<tasks_.size(); i++)
+    if(tasks_[i]->getPriority() < priority)
+      tasks_[i]->changeState(Task::IDLE);
+}
+
 
 }  // namespace

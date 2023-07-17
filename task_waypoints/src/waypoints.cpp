@@ -2,6 +2,7 @@
 
 
 Waypoints::Waypoints(const std::string& waypoints_topic)
+  :connect_ends_(false)
 {
   interactive_marker_server_ = std::make_shared<interactive_markers::InteractiveMarkerServer>("waypoints");
   add_waypoint_sub_ = nh_.subscribe(waypoints_topic, 1000, &Waypoints::addWaypointCallback, this);
@@ -32,12 +33,12 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const unsi
   list_.back()->createDeleteMenuEntry(boost::bind(&Waypoints::removeWaypoint,this,list_.back()->getId()));
   list_.back()->createTimerMenuEntry();
   list_.back()->setPauseTime(pause_time);
-  list_.back()->updateLines(boost::bind(&Waypoints::updateLines,this));
+  list_.back()->setUpdateConnectionsCallback(boost::bind(&Waypoints::updateConnections,this));
   interactive_marker_server_->setCallback(list_.back()->getName(),boost::bind(&Navpoint::updateGoal,list_.back(),_1));
 
   interactive_marker_server_->applyChanges();
 
-  updateLines();
+  updateConnections();
 }
 
 void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const double &pause_time)
@@ -156,6 +157,11 @@ const std::deque<Navpoint::Ptr> &Waypoints::getWaypointsList()
   return list_;
 }
 
+void Waypoints::setConnectEnds(const bool& connect)
+{
+  connect_ends_ = connect;
+}
+
 unsigned int Waypoints::assignId()
 {
   // Find the max id and add +1
@@ -176,7 +182,7 @@ void Waypoints::removeCurrentWaypoint()
     interactive_marker_server_->applyChanges();
     list_.pop_front();
   }
-  updateLines();
+  updateConnections();
 }
 
 void Waypoints::removeAllWaypoints()
@@ -190,7 +196,7 @@ void Waypoints::removeAllWaypoints()
   }
   list_.clear();
   interactive_marker_server_->applyChanges();
-  updateLines();
+  updateConnections();
 }
 
 void Waypoints::removeWaypoint(const int &id)
@@ -209,7 +215,7 @@ void Waypoints::removeWaypoint(const int &id)
     interactive_marker_server_->applyChanges();
     list_.erase(list_.begin()+idx_to_remove);
   }
-  updateLines();
+  updateConnections();
 }
 
 void Waypoints::moveToNextWaypoint()
@@ -233,26 +239,34 @@ Navpoint* Waypoints::getWaypoint(const int &idx) const
     return nullptr;
 }
 
-void Waypoints::updateLines()
+visualization_msgs::Marker Waypoints::createArrow(const int& id, const std::string& frame)
+{
+  visualization_msgs::Marker arrow;
+  // Arrow is blue
+  arrow.color.b = 1.0;
+  arrow.color.a = 1.0;
+  arrow.scale.x = 0.1;
+  arrow.scale.y = 0.2;
+  arrow.header.stamp = ros::Time::now();
+  arrow.type = visualization_msgs::Marker::ARROW;
+  arrow.id = id;
+  arrow.frame_locked = 1;
+  arrow.pose.orientation.w = 1.0;
+  arrow.pose.orientation.x = 0.0;
+  arrow.pose.orientation.y = 0.0;
+  arrow.pose.orientation.z = 0.0;
+  arrow.points.resize(2);
+  arrow.header.frame_id = frame;
+  arrow.action = visualization_msgs::Marker::MODIFY;
+  return arrow;
+}
+
+void Waypoints::updateConnections()
 {
 
   visualization_msgs::MarkerArray connection;
 
   visualization_msgs::Marker cleanup;
-
-  //visualization_msgs::Marker line_strip;
-  //// Line strip is blue
-  //line_strip.color.b = 1.0;
-  //line_strip.color.a = 1.0;
-  //line_strip.scale.x = 0.1;
-  //line_strip.header.stamp = ros::Time::now();
-  //line_strip.type = visualization_msgs::Marker::LINE_STRIP;
-  //line_strip.id = 0;
-  //line_strip.frame_locked = 1;
-  //line_strip.pose.orientation.w = 1.0;
-  //line_strip.pose.orientation.x = 0.0;
-  //line_strip.pose.orientation.y = 0.0;
-  //line_strip.pose.orientation.z = 0.0;
 
   // Clean first
   cleanup.action = visualization_msgs::Marker::DELETEALL;
@@ -261,39 +275,14 @@ void Waypoints::updateLines()
 
   if(list_.size()>1)
   {
-    //line_strip.header.frame_id = list_[0]->getGoal().target_pose.header.frame_id;
-    //line_strip.action = visualization_msgs::Marker::ADD;
-
     // Create the vertices for the points and lines
     geometry_msgs::Point p;
     for (unsigned int i = 0; i < list_.size(); ++i)
     { 
-      // Create the line strip
-      //p.x = list_[i]->getGoal().target_pose.pose.position.x;
-      //p.y = list_[i]->getGoal().target_pose.pose.position.y;
-      //p.z = 0;
-      //line_strip.points.push_back(p);
-
       // Create the arrow
       if(i<list_.size()-1)
       {
-        visualization_msgs::Marker arrow;
-        // Arrow is blue
-        arrow.color.b = 1.0;
-        arrow.color.a = 1.0;
-        arrow.scale.x = 0.1;
-        arrow.scale.y = 0.2;
-        arrow.header.stamp = ros::Time::now();
-        arrow.type = visualization_msgs::Marker::ARROW;
-        arrow.id = list_[i]->getId()+1;
-        arrow.frame_locked = 1;
-        arrow.pose.orientation.w = 1.0;
-        arrow.pose.orientation.x = 0.0;
-        arrow.pose.orientation.y = 0.0;
-        arrow.pose.orientation.z = 0.0;
-        arrow.points.resize(2);
-        arrow.header.frame_id = list_[i]->getGoal().target_pose.header.frame_id;
-        arrow.action = visualization_msgs::Marker::MODIFY;
+        auto arrow = createArrow(list_[i]->getId()+1,list_[i]->getGoal().target_pose.header.frame_id);
 
         // Start
         arrow.points[0].x = list_[i]->getGoal().target_pose.pose.position.x;
@@ -304,13 +293,22 @@ void Waypoints::updateLines()
         connection.markers.push_back(arrow);
       }
     }
-  }
-  //else
-  //{
-  //  line_strip.action = visualization_msgs::Marker::DELETE;
-  //}
 
-  //connection.markers.push_back(line_strip);
+    if(connect_ends_)
+    {
+
+      auto arrow = createArrow(list_.back()->getId()+1,list_.back()->getGoal().target_pose.header.frame_id);
+
+      // Start
+      arrow.points[0].x = list_.back()->getGoal().target_pose.pose.position.x;
+      arrow.points[0].y = list_.back()->getGoal().target_pose.pose.position.y;
+      // End
+      arrow.points[1].x = list_.front()->getGoal().target_pose.pose.position.x;
+      arrow.points[1].y = list_.front()->getGoal().target_pose.pose.position.y;
+      connection.markers.push_back(arrow);
+    }
+
+  }
 
   connections_pub_.publish(connection);
 }

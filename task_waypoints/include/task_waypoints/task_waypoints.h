@@ -50,6 +50,8 @@ public:
   bool addWaypointCB(task_waypoints::AddWaypointRequest& req, task_waypoints::AddWaypointResponse& res);
   bool addWaypointsCB(task_waypoints::AddWaypointsRequest& req, task_waypoints::AddWaypointsResponse& res);
 
+  void setPatrolMode(bool patrol);
+
 protected:
 
   virtual void onIdle() override;

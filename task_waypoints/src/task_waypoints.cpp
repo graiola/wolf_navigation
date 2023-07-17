@@ -38,7 +38,7 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   #ifdef RT_GUI
   if(spawn_interface_)
   {
-    rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),&patrol_mode_);
+    rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),patrol_mode_,boost::bind(&TaskWaypoints::setPatrolMode, this, _1));
     rt_gui::RtGuiClient::getIstance().addTrigger(getTaskName(),std::string("Add waypoint"),boost::bind(&TaskWaypoints::addWaypoint ,this));
     rt_gui::RtGuiClient::getIstance().addTrigger(getTaskName(),std::string("Save waypoints"),boost::bind(&TaskWaypoints::saveWaypoints ,this));
     rt_gui::RtGuiClient::getIstance().addTrigger(getTaskName(),std::string("Load waypoints"),boost::bind(&TaskWaypoints::loadWaypoints ,this));
@@ -65,6 +65,16 @@ bool TaskWaypoints::addWaypointsCB(task_waypoints::AddWaypointsRequest& req, tas
   }
   res.success = true;
   return res.success;
+}
+
+void TaskWaypoints::setPatrolMode(bool patrol)
+{
+  patrol_mode_ = patrol;
+  if(waypoints_)
+  {
+    waypoints_->setConnectEnds(patrol_mode_);
+    waypoints_->updateConnections();
+  }
 }
 
 bool TaskWaypoints::addWaypointCB(task_waypoints::AddWaypointRequest& req, task_waypoints::AddWaypointResponse& res)

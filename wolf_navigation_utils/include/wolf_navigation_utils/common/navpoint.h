@@ -44,7 +44,7 @@ public:
 
   void updateGoal(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback);
 
-  void updateLines(boost::function<void()> f);
+  void setUpdateConnectionsCallback(boost::function<void()> f);
 
 private:
 
@@ -64,7 +64,7 @@ private:
   bool movable_;
   bool menu_;
 
-  boost::function<void() > update_lines_fun_;
+  boost::function<void() > update_connections_fun_;
 };
 
 #endif

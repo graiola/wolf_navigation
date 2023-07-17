@@ -58,11 +58,15 @@ public:
 
   const std::deque<Navpoint::Ptr>& getWaypointsList();
 
+  void setConnectEnds(const bool& connect);
+
+  void updateConnections();
+
 private:
 
   unsigned int assignId();
 
-  void updateLines();
+  visualization_msgs::Marker createArrow(const int& id, const std::string& frame);
 
   Navpoint *getWaypoint(const int& idx) const;
 
@@ -71,10 +75,11 @@ private:
 
   ros::NodeHandle nh_;
 
-  //std::shared_ptr<MoveBaseClient> move_base_;
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
   ros::Subscriber add_waypoint_sub_;
   ros::Publisher connections_pub_;
+
+  bool connect_ends_;
 
 };
 

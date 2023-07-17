@@ -68,7 +68,7 @@ void TaskHoming::onRunning()
   }
   else
   {
-    ROS_WARN("Home navpoint has not been defined!");
+    ROS_WARN("[TaskHoming] Home navpoint has not been defined!");
     setTrigger(Task::IDLE);
   }
 }
@@ -97,12 +97,12 @@ void TaskHoming::entryPaused()
 
 void TaskHoming::entryRunning()
 {
-  ROS_INFO("Going back home");
+  ROS_INFO("[TaskHoming] Going back home");
 }
 
 void TaskHoming::entryFinished()
 {
-  ROS_INFO("Reached home navpoint");
+  ROS_INFO("[TaskHoming] Reached home navpoint");
 }
 
 void TaskHoming::batteryStateCallback(const sensor_msgs::BatteryState::ConstPtr &msg)

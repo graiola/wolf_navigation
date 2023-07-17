@@ -115,11 +115,11 @@ void TaskWaypoints::onRunning()
           waypoints_->moveToNextWaypoint();
         else
           waypoints_->removeWaypoint(id);
-        ROS_INFO("Reached waypoint %i",id);
+        ROS_INFO("[TaskWaypoints] Reached waypoint %i",id);
       }
       else if (task_manager_->isGoalAborted())
       {
-        ROS_WARN("Can not reach waypoint %i, aborted",id);
+        ROS_WARN("[TaskWaypoints] Can not reach waypoint %i, aborted",id);
         setTrigger(Task::PAUSED);
       }
     }
@@ -134,23 +134,23 @@ void TaskWaypoints::onFinished()
 
 void TaskWaypoints::entryIdle()
 {
-  ROS_INFO("Reset all waypoints");
+  ROS_INFO("[TaskWaypoints] Reset all waypoints");
   waypoints_->removeAllWaypoints();
 }
 
 void TaskWaypoints::entryPaused()
 {
-  ROS_INFO("Stop tracking the current waypoint");
+  ROS_INFO("[TaskWaypoints] Stop tracking the current waypoint");
 }
 
 void TaskWaypoints::entryRunning()
 {
-  ROS_INFO("Start tracking waypoints");
+  ROS_INFO("[TaskWaypoints] Start tracking waypoints");
 }
 
 void TaskWaypoints::entryFinished()
 {
-  ROS_INFO("Finished tracking waypoints");
+  ROS_INFO("[TaskWaypoints] Finished tracking waypoints");
 }
 
 void TaskWaypoints::addWaypoint()
@@ -165,7 +165,7 @@ void TaskWaypoints::addWaypoint()
   }
   catch (tf2::TransformException &ex)
   {
-    ROS_ERROR("%s",ex.what());
+    ROS_ERROR("[TaskWaypoints] %s",ex.what());
     return;
   }
 
@@ -246,13 +246,13 @@ void TaskWaypoints::saveWaypoints()
   std::ofstream fout(waypoints_file_);
   fout << config.c_str();
 
-  ROS_INFO("Waypoints saved to %s",waypoints_file_.c_str());
+  ROS_INFO("[TaskWaypoints] Waypoints saved to %s",waypoints_file_.c_str());
 }
 
 void TaskWaypoints::loadWaypoints()
 {
 
-  ROS_INFO("Load waypoints from %s",waypoints_file_.c_str());
+  ROS_INFO("[TaskWaypoints] Load waypoints from %s",waypoints_file_.c_str());
 
   move_base_msgs::MoveBaseGoal goal;
   geometry_msgs::Pose map_T_waypoint;
@@ -272,13 +272,13 @@ void TaskWaypoints::loadWaypoints()
       // checks
       if(map_coordinates.size()!=3)
       {
-        ROS_ERROR("Wrong map_coords dimensions");
+        ROS_ERROR("[TaskWaypoints] Wrong map_coords dimensions");
         return;
       }
 
       if(gps_coordinates.size()!=3)
       {
-        ROS_ERROR("Wrong gps_coords dimensions");
+        ROS_ERROR("[TaskWaypoints] Wrong gps_coords dimensions");
         return;
       }
 

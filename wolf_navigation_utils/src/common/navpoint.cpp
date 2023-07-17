@@ -73,7 +73,7 @@ void Navpoint::setPauseTime(const double& time)
 
     menu_handler_.setCheckState(T_entries_[static_cast<unsigned int>(time)],interactive_markers::MenuHandler::CHECKED);
     menu_handler_.apply(*interactive_marker_server_,interactive_marker_.name);
-    ROS_INFO("Set pause time of %f secs for Navpoints %i",time,getId());
+    ROS_INFO("[Navpoint] Set pause time of %f secs for Navpoints %i",time,getId());
     interactive_marker_server_->applyChanges();
   }
 }

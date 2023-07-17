@@ -48,13 +48,13 @@ bool TaskManager::loadTask(const TaskInfo& task)
 
   try
   {
-    ROS_INFO("Loading plugin %s with name %s and priority %i",task.plugin_.c_str(),task.name_.c_str(),task.priority_);
+    ROS_INFO("[TaskManager] Loading plugin %s with name %s and priority %i",task.plugin_.c_str(),task.name_.c_str(),task.priority_);
 
     // check if name exists
     for(unsigned int i=0;i<tasks_.size();i++)
       if(tasks_[i]->getTaskName() == task.name_)
       {
-        ROS_ERROR("Task %s already exists!", task.name_.c_str());
+        ROS_ERROR("[TaskManager] Task %s already exists!", task.name_.c_str());
         return false;
       }
 
@@ -64,7 +64,7 @@ bool TaskManager::loadTask(const TaskInfo& task)
   }
   catch(pluginlib::PluginlibException& ex)
   {
-    ROS_ERROR("The %s plugin failed to load for some reason. Error: %s", task.plugin_.c_str(), ex.what());
+    ROS_ERROR("[TaskManager] The %s plugin failed to load for some reason. Error: %s", task.plugin_.c_str(), ex.what());
     return false;
   }
   return true;
@@ -74,13 +74,13 @@ bool TaskManager::unloadTask(const std::string& task_name)
 {
   std::lock_guard<std::mutex> lg(mtx_);
 
-  ROS_INFO("Unloading plugin with name %s",task_name.c_str());
+  ROS_INFO("[TaskManager] Unloading plugin with name %s",task_name.c_str());
 
   // first check if we are trying to remove the running task,
   // in this case throw a warning
   if(running_task_.get() && running_task_.get()->getTaskName() == task_name)
   {
-    ROS_WARN("Trying to unload a running task, abort");
+    ROS_WARN("[TaskManager] Trying to unload a running task, abort");
     return false;
   }
 

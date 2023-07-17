@@ -116,7 +116,7 @@ void TaskGoto::gpsCallback(const sensor_msgs::NavSatFix& gps)
     }
   }
   else
-    ROS_ERROR_ONCE("Gps is not enabled");
+    ROS_ERROR_ONCE("[TaskGoto] Gps is not enabled");
 }
 
 bool TaskGoto::checkAcceptanceRadius(const geometry_msgs::Pose& pose)

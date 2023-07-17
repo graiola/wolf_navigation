@@ -17,13 +17,13 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const unsi
   for(int i=0; i<list_.size(); i++)
     if(list_[i]->getId() == id)
     {
-      ROS_WARN("Waypoint %i already exists! Please remove the waypoint before adding a new one with the same id", id);
+      ROS_WARN("[Waypoints] Waypoint %i already exists! Please remove the waypoint before adding a new one with the same id", id);
       return;
     }
 
   double yaw = getGoalYaw(goal);
 
-  ROS_INFO("Add waypoint %i -> [x: %f, y: %f, z: %f, yaw: %f]",
+  ROS_INFO("[Waypoints] Add waypoint %i -> [x: %f, y: %f, z: %f, yaw: %f]",
            id,goal.target_pose.pose.position.x,goal.target_pose.pose.position.y,goal.target_pose.pose.position.z,yaw);
 
   list_.push_back(std::make_shared<Navpoint>(id,goal,interactive_marker_server_));
@@ -178,7 +178,7 @@ void Waypoints::removeCurrentWaypoint()
   if(interactive_marker_server_->erase(list_.front()->getName()))
   {
     //cancelGoal();
-    ROS_INFO("Remove current waypoint %i ", list_.front()->getId());
+    ROS_INFO("[Waypoints] Remove current waypoint %i ", list_.front()->getId());
     interactive_marker_server_->applyChanges();
     list_.pop_front();
   }
@@ -192,7 +192,7 @@ void Waypoints::removeAllWaypoints()
   for(unsigned int i=0; i<list_.size(); i++)
   {
     interactive_marker_server_->erase(list_[static_cast<unsigned int>(i)]->getName());
-    ROS_INFO("Remove waypoint %i ", list_[i]->getId());
+    ROS_INFO("[Waypoints] Remove waypoint %i ", list_[i]->getId());
   }
   list_.clear();
   interactive_marker_server_->applyChanges();
@@ -211,7 +211,7 @@ void Waypoints::removeWaypoint(const int &id)
     //if(idx_to_remove == 0)
     //  cancelGoal();
 
-    ROS_INFO("Remove waypoint %i ", id);
+    ROS_INFO("[Waypoints] Remove waypoint %i ", id);
     interactive_marker_server_->applyChanges();
     list_.erase(list_.begin()+idx_to_remove);
   }

@@ -10,6 +10,8 @@
 #include <tf2_sensor_msgs/tf2_sensor_msgs.h>
 #include <cmath>
 
+#include <wolf_controller_utils/tools.h>
+
 float flat_height;
 float slope_threshold;
 
@@ -44,10 +46,7 @@ int main(int argc, char *argv[])
   private_nh.getParam("pc_topic_out",    pc_topic_out);
 
   // Check and fix tf_prefix
-  if(tf_prefix == "/")
-    tf_prefix = "";
-  else if (!tf_prefix.empty())
-    tf_prefix = tf_prefix + "/";
+  wolf_controller_utils::fixTFprefix(tf_prefix);
 
   private_nh.getParam("flat_frame",      flat_frame);
   private_nh.getParam("new_frame",       new_frame);

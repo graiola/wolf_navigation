@@ -1,5 +1,6 @@
 #include "task_waypoints/waypoints.h"
 
+#define Z_OFFSET 0.01 // NOTE: this is needed to be able to correctly interact with the interactive marker
 
 Waypoints::Waypoints(const std::string& waypoints_topic)
   :connect_ends_(false)
@@ -58,7 +59,7 @@ void Waypoints::addWaypoint(const geometry_msgs::TransformStamped& transform, co
   goal.target_pose.header.stamp       = transform.header.stamp;
   goal.target_pose.pose.position.x    = transform.transform.translation.x;
   goal.target_pose.pose.position.y    = transform.transform.translation.y;
-  goal.target_pose.pose.position.z    = 0.0;
+  goal.target_pose.pose.position.z    = Z_OFFSET;
   goal.target_pose.pose.orientation.x = transform.transform.rotation.x;
   goal.target_pose.pose.orientation.y = transform.transform.rotation.y;
   goal.target_pose.pose.orientation.z = transform.transform.rotation.z;
@@ -74,7 +75,7 @@ void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose, const double
   goal.target_pose.header.stamp       = pose.header.stamp;
   goal.target_pose.pose.position.x    = pose.pose.position.x;
   goal.target_pose.pose.position.y    = pose.pose.position.y;
-  goal.target_pose.pose.position.z    = 0.0;
+  goal.target_pose.pose.position.z    = Z_OFFSET;
   goal.target_pose.pose.orientation.x = pose.pose.orientation.x;
   goal.target_pose.pose.orientation.y = pose.pose.orientation.y;
   goal.target_pose.pose.orientation.z = pose.pose.orientation.z;
@@ -94,7 +95,7 @@ void Waypoints::addWaypoint(const geometry_msgs::PointStamped& point, const doub
   goal.target_pose.header.stamp    = point.header.stamp;
   goal.target_pose.pose.position.x = point.point.x;
   goal.target_pose.pose.position.y = point.point.y;
-  goal.target_pose.pose.position.z = 0.0;
+  goal.target_pose.pose.position.z = Z_OFFSET;
 
   // align the robot with the heading of the current waypoint wrt the previous one
   double yaw = 0.0;

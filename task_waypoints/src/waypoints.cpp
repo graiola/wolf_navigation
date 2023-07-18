@@ -6,7 +6,7 @@ Waypoints::Waypoints(const std::string& waypoints_topic)
 {
   interactive_marker_server_ = std::make_shared<interactive_markers::InteractiveMarkerServer>("waypoints");
   add_waypoint_sub_ = nh_.subscribe(waypoints_topic, 1000, &Waypoints::addWaypointCallback, this);
-  connections_pub_  = nh_.advertise<visualization_msgs::MarkerArray>("waypoint_connections", 10);
+  connections_pub_  = nh_.advertise<visualization_msgs::MarkerArray>("waypoints/connections", 10);
 }
 
 void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const unsigned int& id, const double& pause_time)

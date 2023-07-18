@@ -542,7 +542,7 @@ Visualization Manager:
       Marker Topic: waypoints/connections
       Name: WaypointConnections
       Namespaces:
-        "": true
+        {}
       Queue Size: 100
       Value: true
     - Class: rviz/InteractiveMarkers
@@ -558,7 +558,7 @@ Visualization Manager:
       Blocks: 3
       Class: rviz_plugins/AerialMapDisplay
       Draw Behind: false
-      Enabled: true
+      Enabled: false
       Map Frame: map
       Map transform type: NavSatFix Messages and Map Frame
       Name: AerialMapDisplay
@@ -566,7 +566,7 @@ Visualization Manager:
       Topic: gps/fix
       UTM Frame: utm
       UTM Zone: -1
-      Value: true
+      Value: false
       XY Reference: <NavSatFix Message>
       Z Offset: 0
       Z Reference: <NavSatFix Message>
@@ -601,7 +601,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 19.726591110229492
+      Distance: 12.246112823486328
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -617,9 +617,9 @@ Visualization Manager:
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.6853972673416138
+      Pitch: 0.580397367477417
       Target Frame: <Fixed Frame>
-      Yaw: 5.213642120361328
+      Yaw: 5.1886420249938965
     Saved: ~
 Window Geometry:
   Displays:

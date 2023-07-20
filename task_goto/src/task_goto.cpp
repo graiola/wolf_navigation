@@ -107,6 +107,8 @@ void TaskGoto::gpsCallback(const sensor_msgs::NavSatFix& gps)
   {
     geometry_msgs::PoseStamped target_pose;
     target_pose.header = gps.header;
+    // Note: overwrite the frame_id with map
+    target_pose.header.frame_id = tf_prefix_+MAP_FRAME;
     gps_map_converter_->gpsToMap(gps.latitude,gps.longitude,0.0,target_pose.pose); // FIXME yaw
     if(checkAcceptanceRadius(target_pose.pose))
     {

@@ -13,20 +13,47 @@ FleetAgent::FleetAgent(const std::string& agent_name)
   fixTFprefix(tf_prefix_);
 }
 
+FleetAgent::~FleetAgent()
+{
+  interactive_marker_server_->erase(agent_name_);
+  interactive_marker_server_->applyChanges();
+}
+
 bool FleetAgent::init(ros::NodeHandle& nh, std::shared_ptr<interactive_markers::InteractiveMarkerServer>& server)
 {
   std::string gps_topic;
   nh.getParam("/"+agent_name_+"/wolf_navigation/goto/gps_topic", gps_topic);
 
-  std::string robot_description_param = "/"+agent_name_+"/robot_description";
-
-  // ToDo
-  // LOAD BASE NAME!
+  std::string robot_description_param          = "/"+agent_name_+"/robot_description";
+  std::string robot_description_semantic_param = "/"+agent_name_+"/robot_description_semantic";
 
   if(nh.hasParam(robot_description_param))
   {
-    model_.initParam(robot_description_param);
-    model_.getLinks(links_);
+    // Create URDF model
+    urdf_model_.initParam(robot_description_param);
+    urdf_model_.getLinks(links_);
+
+    // Create SRDF model
+    if(nh.hasParam(robot_description_semantic_param))
+    {
+      std::string srdf;
+      nh.getParam(robot_description_semantic_param,srdf);
+      srdf_model_.initString(urdf_model_,srdf);
+
+      // Retrieve base_link info
+      auto groups = srdf_model_.getGroups();
+      for(unsigned int i=0;i < groups.size(); i++)
+      {
+          const auto& links  = groups[i].links_;
+          if(groups[i].name_.find("base") != std::string::npos)
+            base_link_name_ = links[0]; // Get the first entry
+      }
+    }
+    else
+    {
+      ROS_WARN("[FleetAgent] %s does not exist!",robot_description_semantic_param.c_str());
+      return false;
+    }
   }
   else
   {
@@ -36,8 +63,8 @@ bool FleetAgent::init(ros::NodeHandle& nh, std::shared_ptr<interactive_markers::
 
   interactive_marker_server_ = server;
 
-  // GetPose and initialize the interactive marker
-  interactive_marker_server_->insert(createInteractiveMarker(pose_getter_.getPose(tf_prefix_+MAP_FRAME,tf_prefix_+model_.getRoot()->name)));
+  // Initialize the interactive marker
+  interactive_marker_server_->insert(createInteractiveMarker(pose_getter_.getPose(tf_prefix_+MAP_FRAME,tf_prefix_+base_link_name_)));
   interactive_marker_server_->applyChanges();
 
   gps_map_converter_ = std::make_shared<GpsMapConverter>(nh);
@@ -69,17 +96,14 @@ GpsMapConverter* FleetAgent::getGpsMapConverter() const
   return gps_map_converter_.get();
 }
 
-//void FleetAgent::updateMarkerPose(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback)
-//{
-//  goal_.target_pose.pose = feedback->pose;
-//}
-
 visualization_msgs::MarkerArray FleetAgent::createMarker(const geometry_msgs::Pose& ref)
 {
   visualization_msgs::MarkerArray agent_marker;
 
-  Eigen::Affine3d ref_T_map, map_T_link, ref_T_link;
-  tf2::convert(ref, ref_T_map);
+  Eigen::Affine3d map_T_ref, base_T_link, map_T_link;
+  tf2::convert(ref, map_T_ref);
+
+  map_T_ref.translation().z() = pose_getter_.getAffine3d(tf_prefix_+MAP_FRAME,tf_prefix_+base_link_name_).translation().z(); // Just to get the height
 
   if(links_.size()>0)
   {
@@ -103,9 +127,16 @@ visualization_msgs::MarkerArray FleetAgent::createMarker(const geometry_msgs::Po
         link_marker.color.g = 0.5;
         link_marker.color.b = 0.5;
         link_marker.color.a = 0.9;
-        map_T_link = pose_getter_.getAffine3d(tf_prefix_+MAP_FRAME,tf_prefix_+links_[i]->name);
-        ref_T_link = ref_T_map * map_T_link;
-        tf2::convert(ref_T_link,link_marker.pose);
+        if(links_[i]->name != base_link_name_)
+        {
+          base_T_link = pose_getter_.getAffine3d(tf_prefix_+base_link_name_,tf_prefix_+links_[i]->name);
+        }
+        else
+        {
+          base_T_link = Eigen::Affine3d::Identity();
+        }
+        map_T_link = map_T_ref * base_T_link;
+        tf2::convert(map_T_link,link_marker.pose);
         agent_marker.markers.push_back(link_marker);
       }
     }
@@ -130,6 +161,7 @@ visualization_msgs::InteractiveMarker FleetAgent::createInteractiveMarker(const 
   interactive_marker.header      = marker.markers[0].header;
   interactive_marker.description = agent_name_;
 
+  // TODO add menu... for what?
   //visualization_msgs::InteractiveMarkerControl menu_control;
   //menu_control.interaction_mode = visualization_msgs::InteractiveMarkerControl::BUTTON;
   //menu_control.always_visible = true;

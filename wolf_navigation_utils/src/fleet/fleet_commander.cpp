@@ -95,6 +95,10 @@ bool FleetCommander::registerAgentCB(wolf_msgs::stringRequest &req, wolf_msgs::s
     {
       agents_.push_back(new_agent);
       updateAgentRelativePoses();
+
+      // FIXME no mutex in the callback!
+      interactive_marker_server_->setCallback(new_agent->getAgentName(),boost::bind(&FleetCommander::updateAgentRelativePoses,this));
+
       ROS_INFO("[FleetCommander] %s has been successfully registered in the fleet",req.data.c_str());
     }
     else
@@ -126,24 +130,34 @@ bool FleetCommander::unregisterAgentCB(wolf_msgs::stringRequest &req, wolf_msgs:
     updateAgentRelativePoses();
     ROS_INFO("[FleetCommander] %s has been successfully removed from the fleet",req.data.c_str());
   }
-
   return res.success;
 }
 
 void FleetCommander::updateAgentRelativePoses()
 {
   relative_poses_.clear();
-  std::string base_link; // Target frame
-  std::string distal_link; // Source frame
+  visualization_msgs::InteractiveMarker int_marker;
+  Eigen::Affine3d map_T_map, map_T_leader, map_T_wingman, leader_T_wingman;
   for(agents_list_t::iterator it = agents_.begin(); it != agents_.end(); it++)
   {
-    distal_link = it->get()->getTFPrefix() + it->get()->getBaseLinkName();
-    if(it == agents_.begin()) // Leader
-      base_link = it->get()->getTFPrefix() + UTM_FRAME;
-    else // Wingman
-      base_link = agents_.begin()->get()->getTFPrefix() + agents_.begin()->get()->getBaseLinkName();
+    auto current_agent = it->get();
+    auto leader_agent = agents_.begin()->get();
 
-    relative_poses_.push_back(pose_getter_.getAffine3d(base_link,distal_link));
+    if(interactive_marker_server_->get(current_agent->getAgentName(),int_marker))
+    {
+      if(it == agents_.begin()) // Leader
+      {
+        tf2::convert(int_marker.pose,map_T_leader);
+        relative_poses_.push_back(Eigen::Affine3d::Identity());
+      }
+      else // Wingman
+      {
+        map_T_map = pose_getter_.getAffine3d(leader_agent->getTFPrefix()+MAP_FRAME,current_agent->getTFPrefix()+MAP_FRAME);
+        tf2::convert(int_marker.pose,map_T_wingman);
+        leader_T_wingman = map_T_leader.inverse() * map_T_map * map_T_wingman;
+        relative_poses_.push_back(leader_T_wingman);
+      }
+    }
   }
 
 }

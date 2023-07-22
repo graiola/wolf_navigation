@@ -27,6 +27,7 @@
 #include <interactive_markers/menu_handler.h>
 #include <visualization_msgs/MarkerArray.h>
 #include <urdf/model.h>
+#include <srdfdom/model.h>
 #include <tf2_ros/transform_listener.h>
 #include <tf2_eigen/tf2_eigen.h>
 #include <sensor_msgs/NavSatFix.h>
@@ -47,6 +48,8 @@ public:
   typedef std::shared_ptr<FleetAgent> Ptr;
 
   FleetAgent(const std::string& agent_name);
+
+  ~FleetAgent();
 
   bool init(ros::NodeHandle& nh, std::shared_ptr<interactive_markers::InteractiveMarkerServer>& server);
 
@@ -71,7 +74,8 @@ public:
 
   wolf_controller_utils::PoseGetter pose_getter_;
 
-  urdf::Model model_;
+  urdf::Model urdf_model_;
+  srdf::Model srdf_model_;
   std::vector<urdf::LinkSharedPtr> links_;
 
   std::string tf_prefix_;

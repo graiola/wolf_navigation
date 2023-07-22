@@ -21,13 +21,19 @@
 #ifndef WOLF_NAVIGATION_UTILS_FLEET_COMMANDER_H
 #define WOLF_NAVIGATION_UTILS_FLEET_COMMANDER_H
 
+// ROS
 #include <ros/ros.h>
 #include <geometry_msgs/PoseStamped.h>
 #include <sensor_msgs/NavSatFix.h>
-#include <wolf_navigation_utils/common/gps_map_converter.h>
+#include <tf2_ros/transform_listener.h>
+
+// WoLF
+#include <wolf_navigation_utils/fleet/fleet_agent.h>
 #include <wolf_msgs/string.h>
 #include <wolf_controller_utils/tools.h>
+#include <wolf_controller_utils/pose_getter.h>
 
+// STD
 #include <memory>
 #include <mutex>
 
@@ -39,28 +45,8 @@ class FleetCommander
 
 public:
 
-  struct FleetMember
-  {
-    FleetMember(const std::string& name)
-      :name_(name)
-      ,gps_map_converter_(nullptr)
-    {
-    }
-    void init(ros::NodeHandle& nh)
-    {
-      std::string tf_prefix = name_;
-      wolf_controller_utils::fixTFprefix(tf_prefix);
-      std::string gps_topic;
-      ros::param::get("/"+name_+"/wolf_navigation/goto/gps_topic", gps_topic);
-      gps_map_converter_ = std::make_shared<GpsMapConverter>(nh);
-      gps_map_converter_->init(tf_prefix,gps_topic);
-    }
-    std::string name_;
-    GpsMapConverter::Ptr gps_map_converter_;
-  };
-
   typedef std::shared_ptr<FleetCommander> Ptr;
-  typedef std::list<FleetMember> members_list_t;
+  typedef std::list<FleetAgent::Ptr> agents_list_t;
 
   FleetCommander();
   ~FleetCommander();
@@ -69,23 +55,31 @@ public:
 
 private:
 
-  void poseCallback(const geometry_msgs::PoseStamped& pose);
+  void poseCallback(const geometry_msgs::PoseStamped& ref);
 
   void gpsCallback(const sensor_msgs::NavSatFix& gps);
 
-  bool registerMemberCB(wolf_msgs::stringRequest& req, wolf_msgs::stringResponse& res);
+  bool registerAgentCB(wolf_msgs::stringRequest& req, wolf_msgs::stringResponse& res);
 
-  bool unregisterMemberCB(wolf_msgs::stringRequest& req, wolf_msgs::stringResponse& res);
+  bool unregisterAgentCB(wolf_msgs::stringRequest& req, wolf_msgs::stringResponse& res);
 
-  members_list_t members_;
+  void updateAgentRelativePoses();
+
+  wolf_controller_utils::PoseGetter pose_getter_;
+
+  agents_list_t agents_;
+  std::vector<Eigen::Affine3d> relative_poses_;
 
   ros::NodeHandle nh_;
 
   ros::Subscriber pose_sub_;
   ros::Subscriber gps_sub_;
+  ros::Publisher robot_markers_pub_;
 
   ros::ServiceServer register_srv_;
   ros::ServiceServer unregister_srv_;
+
+  std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
 
   std::mutex mtx_;
 

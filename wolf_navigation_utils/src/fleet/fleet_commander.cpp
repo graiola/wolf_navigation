@@ -39,6 +39,8 @@ void FleetCommander::poseCallback(const geometry_msgs::PoseStamped& ref)
 
   tf2::convert(ref.pose,ref_T_leader);
 
+  updateAgentRelativePoses();
+
   std::lock_guard<std::mutex> lg(mtx_);
 
   // Fleet management
@@ -94,11 +96,7 @@ bool FleetCommander::registerAgentCB(wolf_msgs::stringRequest &req, wolf_msgs::s
     if(new_agent->init(nh_,interactive_marker_server_))
     {
       agents_.push_back(new_agent);
-      updateAgentRelativePoses();
-
-      // FIXME no mutex in the callback!
       interactive_marker_server_->setCallback(new_agent->getAgentName(),boost::bind(&FleetCommander::updateAgentRelativePoses,this));
-
       ROS_INFO("[FleetCommander] %s has been successfully registered in the fleet",req.data.c_str());
     }
     else
@@ -127,7 +125,6 @@ bool FleetCommander::unregisterAgentCB(wolf_msgs::stringRequest &req, wolf_msgs:
   else
   {
     res.success = true;
-    updateAgentRelativePoses();
     ROS_INFO("[FleetCommander] %s has been successfully removed from the fleet",req.data.c_str());
   }
   return res.success;
@@ -138,6 +135,8 @@ void FleetCommander::updateAgentRelativePoses()
   relative_poses_.clear();
   visualization_msgs::InteractiveMarker int_marker;
   Eigen::Affine3d map_T_map, map_T_leader, map_T_wingman, leader_T_wingman;
+
+  std::lock_guard<std::mutex> lg(mtx_);
   for(agents_list_t::iterator it = agents_.begin(); it != agents_.end(); it++)
   {
     auto current_agent = it->get();

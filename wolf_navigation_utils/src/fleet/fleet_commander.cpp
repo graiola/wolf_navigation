@@ -33,9 +33,7 @@ void FleetCommander::poseCallback(const geometry_msgs::PoseStamped& ref)
 {
   unsigned int idx = 0;
 
-  Eigen::Affine3d ref_T_leader, utm_T_ref, map_T_utm, map_T_leader, map_T_wingman, leader_T_wingman;
-
-  utm_T_ref = pose_getter_.getAffine3d(UTM_FRAME,ref.header.frame_id);
+  Eigen::Affine3d ref_T_leader, map_T_ref, map_T_wingman, leader_T_wingman;
 
   tf2::convert(ref.pose,ref_T_leader);
 
@@ -46,23 +44,12 @@ void FleetCommander::poseCallback(const geometry_msgs::PoseStamped& ref)
   // Fleet management
   if(agents_.size())
   {
-
     for (auto& agent : agents_)
     {
-
-      map_T_utm = pose_getter_.getAffine3d(agent->getTFPrefix()+MAP_FRAME,UTM_FRAME);
-
-      if(idx==0) // Leader
-      {
-        map_T_leader = map_T_utm * utm_T_ref * ref_T_leader;
-        agent->goTo(map_T_leader);
-      }
-      else // Wingman
-      {
-        leader_T_wingman = relative_poses_[idx];
-        map_T_wingman = map_T_utm * utm_T_ref * ref_T_leader * leader_T_wingman;
-        agent->goTo(map_T_wingman);
-      }
+      map_T_ref = pose_getter_.getAffine3d(agent->getTFPrefix()+MAP_FRAME,ref.header.frame_id);
+      leader_T_wingman = relative_poses_[idx];
+      map_T_wingman = map_T_ref * ref_T_leader * leader_T_wingman;
+      agent->goTo(map_T_wingman);
 
       idx++;
     }

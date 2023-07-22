@@ -10,6 +10,7 @@ find_package(catkin REQUIRED COMPONENTS
     nav_msgs
     sensor_msgs
     urdf
+    srdfdom
     tf2
     tf2_ros
     tf2_eigen

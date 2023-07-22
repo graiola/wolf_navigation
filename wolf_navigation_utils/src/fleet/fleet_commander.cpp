@@ -24,10 +24,9 @@ void FleetCommander::init(ros::NodeHandle& nh)
   register_srv_    = nh_.advertiseService("register_agent",    &FleetCommander::registerAgentCB,   this);
   unregister_srv_  = nh_.advertiseService("unregister_agent",  &FleetCommander::unregisterAgentCB, this);
 
-  robot_markers_pub_ = nh_.advertise<visualization_msgs::MarkerArray>("robot_markers", 1);
-
   pose_sub_ = nh_.subscribe("goto_pose", 1, &FleetCommander::poseCallback, this);
   gps_sub_  = nh_.subscribe("goto_gps",  1, &FleetCommander::gpsCallback,  this);
+
 }
 
 void FleetCommander::poseCallback(const geometry_msgs::PoseStamped& ref)

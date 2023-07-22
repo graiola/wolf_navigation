@@ -74,7 +74,6 @@ private:
 
   ros::Subscriber pose_sub_;
   ros::Subscriber gps_sub_;
-  ros::Publisher robot_markers_pub_;
 
   ros::ServiceServer register_srv_;
   ros::ServiceServer unregister_srv_;

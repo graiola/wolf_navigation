@@ -11,6 +11,10 @@ FleetAgent::FleetAgent(const std::string& agent_name)
 {
   tf_prefix_ = agent_name_;
   fixTFprefix(tf_prefix_);
+
+  marker_color_.r = 0.5;
+  marker_color_.g = 0.5;
+  marker_color_.b = 0.5;
 }
 
 FleetAgent::~FleetAgent()
@@ -65,6 +69,7 @@ bool FleetAgent::init(ros::NodeHandle& nh, std::shared_ptr<interactive_markers::
 
   // Initialize the interactive marker
   interactive_marker_server_->insert(createInteractiveMarker(pose_getter_.getPose(tf_prefix_+MAP_FRAME,tf_prefix_+base_link_name_)));
+  createInteractiveMarkerMenu();
   interactive_marker_server_->applyChanges();
 
   gps_map_converter_ = std::make_shared<GpsMapConverter>(nh);
@@ -120,12 +125,11 @@ visualization_msgs::MarkerArray FleetAgent::createMarker(const geometry_msgs::Po
         link_marker.frame_locked = 1;
         link_marker.header.frame_id = tf_prefix_+MAP_FRAME;
         link_marker.mesh_resource = mesh->filename;
+        link_marker.mesh_use_embedded_materials = false;
         link_marker.scale.x = mesh->scale.x;
         link_marker.scale.y = mesh->scale.y;
         link_marker.scale.z = mesh->scale.z;
-        link_marker.color.r = 0.5;
-        link_marker.color.g = 0.5;
-        link_marker.color.b = 0.5;
+        link_marker.color = marker_color_;
         link_marker.color.a = 0.9;
         if(links_[i]->name != base_link_name_)
         {
@@ -161,13 +165,10 @@ visualization_msgs::InteractiveMarker FleetAgent::createInteractiveMarker(const 
   interactive_marker.header      = marker.markers[0].header;
   interactive_marker.description = agent_name_;
 
-  // TODO add menu... for what?
-  //visualization_msgs::InteractiveMarkerControl menu_control;
-  //menu_control.interaction_mode = visualization_msgs::InteractiveMarkerControl::BUTTON;
-  //menu_control.always_visible = true;
-  //menu_control.markers.push_back(marker);
-  //menu_control.always_visible = true;
-  //interactive_marker_.controls.push_back(menu_control);
+  visualization_msgs::InteractiveMarkerControl menu_control;
+  menu_control.interaction_mode = visualization_msgs::InteractiveMarkerControl::BUTTON;
+  menu_control.always_visible = true;
+  interactive_marker.controls.push_back(menu_control);
 
   // Add the control
   visualization_msgs::InteractiveMarkerControl move_plane;
@@ -179,7 +180,7 @@ visualization_msgs::InteractiveMarker FleetAgent::createInteractiveMarker(const 
   move_plane.markers = marker.markers;
   move_plane.interaction_mode = visualization_msgs::InteractiveMarkerControl::MOVE_PLANE;
   move_plane.name = "translation";
-  interactive_marker.controls[0] = move_plane;
+  interactive_marker.controls[TRANSLATION] = move_plane;
 
   visualization_msgs::InteractiveMarkerControl rotate_axis;
   rotate_axis.always_visible = true;
@@ -189,7 +190,7 @@ visualization_msgs::InteractiveMarker FleetAgent::createInteractiveMarker(const 
   rotate_axis.orientation.z = 0;
   rotate_axis.interaction_mode = visualization_msgs::InteractiveMarkerControl::ROTATE_AXIS;
   rotate_axis.name = "orientation";
-  interactive_marker.controls[1] = rotate_axis;
+  interactive_marker.controls[ORIENTATION] = rotate_axis;
 
   return interactive_marker;
 }
@@ -250,4 +251,67 @@ void FleetAgent::goTo(const Eigen::Affine3d& pose, bool send_gps_coord)
   geometry_msgs::Pose pose_msg;
   tf2::convert(pose,pose_msg);
   goTo(pose_msg,send_gps_coord);
+}
+
+void FleetAgent::setFormation(FleetAgent::formation_t formation)
+{
+  formation_ = formation;
+}
+
+FleetAgent::formation_t FleetAgent::getFormation()
+{
+  return formation_;
+}
+
+void FleetAgent::setLooseFormation()
+{
+  formation_ = FleetAgent::formation_t::LOOSE;
+  menu_handler_.setCheckState(compact_entry_,interactive_markers::MenuHandler::UNCHECKED);
+  menu_handler_.setCheckState(loose_entry_,interactive_markers::MenuHandler::CHECKED);
+  menu_handler_.apply(*interactive_marker_server_,agent_name_);
+  interactive_marker_server_->applyChanges();
+
+  ROS_INFO("[FleetAgent] set loose formation for %s",agent_name_.c_str());
+}
+
+void FleetAgent::setCompactFormation()
+{
+  formation_ = FleetAgent::formation_t::COMPACT;
+  menu_handler_.setCheckState(compact_entry_,interactive_markers::MenuHandler::CHECKED);
+  menu_handler_.setCheckState(loose_entry_,interactive_markers::MenuHandler::UNCHECKED);
+  menu_handler_.apply(*interactive_marker_server_,agent_name_);
+  interactive_marker_server_->applyChanges();
+
+  ROS_INFO("[FleetAgent] set compact formation for %s",agent_name_.c_str());
+}
+
+void FleetAgent::setMarkerColor(const double& r, const double& g, const double& b)
+{
+  //visualization_msgs::InteractiveMarker int_marker;
+  //interactive_marker_server_->get(agent_name_,int_marker);
+  //unsigned int n_markers = int_marker.controls[FleetAgent::TRANSLATION].markers.size();
+  //for(unsigned int i=0; i<n_markers; i++)
+  //{
+  //  int_marker.controls[FleetAgent::TRANSLATION].markers[i].color.r = r;
+  //  int_marker.controls[FleetAgent::TRANSLATION].markers[i].color.g = g;
+  //  int_marker.controls[FleetAgent::TRANSLATION].markers[i].color.b = b;
+  //}
+  //interactive_marker_server_->insert(int_marker);
+  //interactive_marker_server_->applyChanges();
+
+  marker_color_.r = r;
+  marker_color_.g = g;
+  marker_color_.b = b;
+}
+
+
+void FleetAgent::createInteractiveMarkerMenu()
+{
+  auto formation_entry = menu_handler_.insert("Formation");
+  menu_handler_.setVisible(formation_entry, true);
+  loose_entry_ = menu_handler_.insert(formation_entry,"Loose",boost::bind(&FleetAgent::setLooseFormation,this));
+  compact_entry_ = menu_handler_.insert(formation_entry,"Compact",boost::bind(&FleetAgent::setCompactFormation,this));
+  menu_handler_.setCheckState(loose_entry_,interactive_markers::MenuHandler::CHECKED);
+  menu_handler_.setCheckState(compact_entry_,interactive_markers::MenuHandler::UNCHECKED);
+  menu_handler_.apply(*interactive_marker_server_,agent_name_);
 }

@@ -28,9 +28,9 @@
 #include <visualization_msgs/MarkerArray.h>
 #include <urdf/model.h>
 #include <srdfdom/model.h>
-#include <tf2_ros/transform_listener.h>
 #include <tf2_eigen/tf2_eigen.h>
 #include <sensor_msgs/NavSatFix.h>
+#include <std_msgs/ColorRGBA.h>
 
 // WoLF
 #include <wolf_navigation_utils/common/gps_map_converter.h>
@@ -44,6 +44,9 @@ class FleetAgent
 {
 
 public:
+
+  enum formation_t {LOOSE=0,COMPACT};
+  enum int_marker_controls_t {TRANSLATION=0,ORIENTATION};
 
   typedef std::shared_ptr<FleetAgent> Ptr;
 
@@ -67,8 +70,19 @@ public:
 
   void goTo(const Eigen::Affine3d& pose, bool send_gps_coord = false);
 
+  void setFormation(formation_t formation);
+
+  formation_t getFormation();
+
+  void setLooseFormation();
+
+  void setCompactFormation();
+
+  void setMarkerColor(const double& r, const double& g, const double& b);
+
  private:
 
+  void createInteractiveMarkerMenu();
   visualization_msgs::InteractiveMarker createInteractiveMarker(const geometry_msgs::Pose& ref);
   visualization_msgs::MarkerArray createMarker(const geometry_msgs::Pose& ref);
 
@@ -84,10 +98,15 @@ public:
 
   GpsMapConverter::Ptr gps_map_converter_;
 
+  interactive_markers::MenuHandler menu_handler_;
+  interactive_markers::MenuHandler::EntryHandle loose_entry_;
+  interactive_markers::MenuHandler::EntryHandle compact_entry_;
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
+  std_msgs::ColorRGBA marker_color_;
 
   ros::Publisher goto_gps_pub_;
   ros::Publisher goto_pose_pub_;
+  formation_t formation_;
 };
 
 } // namespace

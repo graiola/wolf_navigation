@@ -8,6 +8,7 @@ FleetAgent::FleetAgent(const std::string& agent_name)
   ,agent_name_(agent_name)
   ,base_link_name_("base_link")
   ,gps_map_converter_(nullptr)
+  ,formation_(LOOSE)
 {
   tf_prefix_ = agent_name_;
   fixTFprefix(tf_prefix_);
@@ -287,18 +288,6 @@ void FleetAgent::setCompactFormation()
 
 void FleetAgent::setMarkerColor(const double& r, const double& g, const double& b)
 {
-  //visualization_msgs::InteractiveMarker int_marker;
-  //interactive_marker_server_->get(agent_name_,int_marker);
-  //unsigned int n_markers = int_marker.controls[FleetAgent::TRANSLATION].markers.size();
-  //for(unsigned int i=0; i<n_markers; i++)
-  //{
-  //  int_marker.controls[FleetAgent::TRANSLATION].markers[i].color.r = r;
-  //  int_marker.controls[FleetAgent::TRANSLATION].markers[i].color.g = g;
-  //  int_marker.controls[FleetAgent::TRANSLATION].markers[i].color.b = b;
-  //}
-  //interactive_marker_server_->insert(int_marker);
-  //interactive_marker_server_->applyChanges();
-
   marker_color_.r = r;
   marker_color_.g = g;
   marker_color_.b = b;
@@ -313,5 +302,6 @@ void FleetAgent::createInteractiveMarkerMenu()
   compact_entry_ = menu_handler_.insert(formation_entry,"Compact",boost::bind(&FleetAgent::setCompactFormation,this));
   menu_handler_.setCheckState(loose_entry_,interactive_markers::MenuHandler::CHECKED);
   menu_handler_.setCheckState(compact_entry_,interactive_markers::MenuHandler::UNCHECKED);
+  formation_ = LOOSE;
   menu_handler_.apply(*interactive_marker_server_,agent_name_);
 }

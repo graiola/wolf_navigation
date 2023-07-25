@@ -37,9 +37,9 @@ bool GpsMapConverter::init(const std::string& tf_prefix, const std::string& gps_
   return gps_enabled_;
 }
 
-void GpsMapConverter::mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude, double& yaw)
+void GpsMapConverter::mapToGps(const geometry_msgs::Pose& map_T_pose, double& latitude, double& longitude, double& yaw)
 {
-  geometry_msgs::Pose utm_T_waypoint;
+  geometry_msgs::Pose utm_T_pose;
   geometry_msgs::TransformStamped utm_T_map;
 
   try
@@ -52,20 +52,20 @@ void GpsMapConverter::mapToGps(const geometry_msgs::Pose& map_T_waypoint, double
     return;
   }
 
-  tf2::doTransform(map_T_waypoint,utm_T_waypoint,utm_T_map);
+  tf2::doTransform(map_T_pose,utm_T_pose,utm_T_map);
 
-  RobotLocalization::NavsatConversions::UTMtoLL(utm_T_waypoint.position.y,
-                                                utm_T_waypoint.position.x,
+  RobotLocalization::NavsatConversions::UTMtoLL(utm_T_pose.position.y,
+                                                utm_T_pose.position.x,
                                                 utm_zone_,
                                                 latitude,
                                                 longitude);
 
-  yaw = getPoseYaw(map_T_waypoint);
+  yaw = getPoseYaw(map_T_pose);
 }
 
-void GpsMapConverter::gpsToMap(const double& latitude, const double& longitude, const double& yaw, geometry_msgs::Pose& map_T_waypoint)
+void GpsMapConverter::gpsToMap(const double& latitude, const double& longitude, const double& yaw, geometry_msgs::Pose& map_T_pose)
 {
-  geometry_msgs::Pose utm_T_waypoint;
+  geometry_msgs::Pose utm_T_pose;
   geometry_msgs::TransformStamped map_T_utm;
 
   try
@@ -85,12 +85,12 @@ void GpsMapConverter::gpsToMap(const double& latitude, const double& longitude, 
                                                 utm_x,
                                                 utm_zone_);
 
-  utm_T_waypoint.position.x = utm_x;
-  utm_T_waypoint.position.y = utm_y;
-  utm_T_waypoint.position.z = 0.0;
-  yawToPose(yaw,utm_T_waypoint);
+  utm_T_pose.position.x = utm_x;
+  utm_T_pose.position.y = utm_y;
+  utm_T_pose.position.z = 0.0;
+  yawToPose(yaw,utm_T_pose);
 
-  tf2::doTransform(utm_T_waypoint,map_T_waypoint,map_T_utm);
+  tf2::doTransform(utm_T_pose,map_T_pose,map_T_utm);
 }
 
 bool GpsMapConverter::isGpsEnabled()

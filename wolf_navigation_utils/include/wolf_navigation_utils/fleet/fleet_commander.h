@@ -63,12 +63,19 @@ private:
 
   bool unregisterAgentCB(wolf_msgs::stringRequest& req, wolf_msgs::stringResponse& res);
 
+  void setLooseFormation();
+
+  void setCompactFormation();
+
   void updateAgentRelativePoses();
+
+  void defineLeader();
 
   wolf_controller_utils::PoseGetter pose_getter_;
 
   agents_list_t agents_;
   std::vector<Eigen::Affine3d> relative_poses_;
+  FleetAgent* leader_;
 
   ros::NodeHandle nh_;
 

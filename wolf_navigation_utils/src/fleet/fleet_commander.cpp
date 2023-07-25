@@ -80,32 +80,10 @@ void FleetCommander::poseCallback(const geometry_msgs::PoseStamped& ref)
 
 void FleetCommander::defineLeader()
 {
-  // FIXME I should transform ref into the current agent map frame
-  //visualization_msgs::InteractiveMarker int_marker;
-  /*double min_distance = 1000.0;
-  Eigen::Affine3d map_T_ref, map_T_agent;
-  std::lock_guard<std::mutex> lg(mtx_);
-
-  for(agents_list_t::iterator it = agents_.begin(); it != agents_.end(); it++)
-  {
-     auto current_agent = it->get();
-     //interactive_marker_server_->get(current_agent->getAgentName(),int_marker);
-     map_T_ref   = pose_getter_.getAffine3d(current_agent->getTFPrefix()+MAP_FRAME,ref_frame_id);
-     map_T_agent = pose_getter_.getAffine3d(current_agent->getTFPrefix()+MAP_FRAME,current_agent->getTFPrefix()+current_agent->getBaseLinkName());
-
-     double distance = (map_T_agent.translation() - (map_T_ref * ref_T_leader).translation()).norm();
-     if(distance <= min_distance)
-     {
-       min_distance = distance;
-       leader_ = *it;
-     }
-  }
-*/
   if(agents_.size())
   {
     if(leader_ == nullptr)
       leader_ = agents_.begin()->get();
-
     // Change color for the leader and reset the color for the wingmen
     for(agents_list_t::iterator it = agents_.begin(); it != agents_.end(); it++)
     {
@@ -115,13 +93,11 @@ void FleetCommander::defineLeader()
       else
         current_agent->setMarkerColor(0.0,1.0,0.0); // Green
     }
-
   }
   else
   {
     leader_ = nullptr;
   }
-
 }
 
 void FleetCommander::gpsCallback(const sensor_msgs::NavSatFix& gps)

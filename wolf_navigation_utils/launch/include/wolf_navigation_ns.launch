@@ -29,9 +29,8 @@
     <!-- Filter the lidar pointcloud -->
     <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
          <param name="tf_prefix"    value="$(arg robot_name)"/>
-         <param name="flat_height"  value="-0.25"/>
          <param name="slope"        value="1.0"/>
-         <param name="new_frame"    value="$(arg base_frame)"/>
+         <param name="flat_frame"   value="$(arg base_frame)"/>
          <param name="pc_topic_in"  value="$(arg lidar_topic)" />
          <param name="pc_topic_out" value="$(arg lidar_topic)_filtered" />
     </node>
@@ -39,9 +38,9 @@
     <!-- TODO Filter the depth camera pointcloud -->
     <!--
     <node pkg="wolf_navigation_utils" type="slope_filter_node" name="depth_filter" output="screen">
-        <param name="flat_height" value="-0.25"/>
-        <param name="slope" value="1.0"/>
-        <param name="new_frame" value="$(arg base_frame)"/>
+        <param name="tf_prefix"    value="$(arg robot_name)"/>
+        <param name="slope"        value="1.0"/>
+        <param name="flat_frame"   value="$(arg base_frame)"/>
         <param name="pc_topic_in"  value="$(arg depth_topic)" />
         <param name="pc_topic_out" value="$(arg depth_topic)_filtered" />
     </node>

@@ -4,9 +4,33 @@
 #include <wolf_controller_utils/geometry.h>
 #include <wolf_navigation_utils/common/common.h>
 
+#include <nav_msgs/GetPlan.h>
+#include <nav_msgs/Path.h>
+
 using namespace wolf_navigation_utils;
 using namespace wolf_controller_utils;
 
+// Possible idea
+// Formation setup
+// The leader is defined as the closest robot to its final goal
+// the other robots are defined as wingmen (DONE)
+// To create the starting position of the formation,
+// move the wingmen wrt the leader and the selected formation
+// the leader has only to rotate in place if needed to re-orient
+// when the robots are ready, start the navigation
+
+// Formation navigation
+// Get the global plan of the leader ex. /ras_1/move_base/NavfnROS/plan
+// for each element of the plan, apply the formation transform
+// publish the new plan for each robot as via points of
+// /ras_2/move_base/TebLocalPlannerROS/via_points
+
+// GUI
+// Add a menu list to:
+// unregister a robot
+// select if the robot is in compact or loose formation (DONE)
+// if in compat formation, it will follow the formation setup and navigation
+// otherwise it only receives the final formation goal
 
 FleetCommander::FleetCommander()
   :leader_(nullptr)
@@ -62,13 +86,67 @@ void FleetCommander::poseCallback(const geometry_msgs::PoseStamped& ref)
    //   idx++;
    // }
 
+    std::string make_plan_srv = "/"+leader_->getAgentName()+"/move_base/make_plan";
+    nav_msgs::GetPlan srv_msg;
+    srv_msg.request.start.header.stamp = ros::Time::now();
+    srv_msg.request.start.header.frame_id = leader_->getTFPrefix()+MAP_FRAME;
+    srv_msg.request.start.pose = pose_getter_.getPose(leader_->getTFPrefix()+MAP_FRAME,leader_->getTFPrefix()+leader_->getBaseLinkName());
+    srv_msg.request.goal = ref;
+    if(ros::service::waitForService(make_plan_srv))
+    {
+      if(!ros::service::call(make_plan_srv,srv_msg))
+      {
+        ROS_ERROR("[FleetCommander] leader can not create a valid plan abort");
+        return;
+      }
+      else
+        ROS_INFO("[FleetCommander] got leader plan");
+
+    }
+
     // 2) Navigation
     for (auto& agent : agents_)
     {
-      map_T_ref = pose_getter_.getAffine3d(agent->getTFPrefix()+MAP_FRAME,ref.header.frame_id);
-      leader_T_wingman = relative_poses_[idx];
-      map_T_wingman = map_T_ref * ref_T_leader * leader_T_wingman;
-      agent->goTo(map_T_wingman);
+      switch(agent->getFormation())
+      {
+
+       case FleetAgent::formation_t::LOOSE:
+
+        map_T_ref = pose_getter_.getAffine3d(agent->getTFPrefix()+MAP_FRAME,ref.header.frame_id);
+        leader_T_wingman = relative_poses_[idx];
+        map_T_wingman = map_T_ref * ref_T_leader * leader_T_wingman;
+        agent->goTo(map_T_wingman);
+        break;
+
+      case FleetAgent::formation_t::COMPACT:
+
+        if(agent->getAgentName() != leader_->getAgentName())
+        {
+          Eigen::Affine3d map_T_ref;
+          Eigen::Affine3d plan_T_leader;
+          Eigen::Affine3d map_T_plan = pose_getter_.getAffine3d(agent->getTFPrefix()+MAP_FRAME,srv_msg.response.plan.header.frame_id);
+          leader_T_wingman = relative_poses_[idx];
+          auto wingman_path = srv_msg.response.plan;
+          for(unsigned int i = 0; i < srv_msg.response.plan.poses.size(); i ++)
+          {
+            auto header = wingman_path.poses[i].header;
+            tf2::convert(wingman_path.poses[i].pose,plan_T_leader);
+            map_T_wingman = map_T_plan * plan_T_leader * leader_T_wingman;
+            tf2::convert(ref_T_leader,wingman_path.poses[i].pose);
+            wingman_path.poses[i].header = header;
+            wingman_path.poses[i].header.frame_id = agent->getTFPrefix()+MAP_FRAME;
+          }
+          agent->sendPath(wingman_path);
+        }
+        else
+        {
+          agent->sendPath(srv_msg.response.plan);
+        }
+
+        break;
+
+      };
+
 
       idx++;
     }

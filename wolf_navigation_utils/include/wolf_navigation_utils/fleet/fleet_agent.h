@@ -31,6 +31,7 @@
 #include <tf2_eigen/tf2_eigen.h>
 #include <sensor_msgs/NavSatFix.h>
 #include <std_msgs/ColorRGBA.h>
+#include <nav_msgs/Path.h>
 
 // WoLF
 #include <wolf_navigation_utils/common/gps_map_converter.h>
@@ -70,6 +71,8 @@ public:
 
   void goTo(const Eigen::Affine3d& pose, bool send_gps_coord = false);
 
+  void sendPath(const nav_msgs::Path& path);
+
   void setFormation(formation_t formation);
 
   formation_t getFormation();
@@ -106,6 +109,8 @@ public:
 
   ros::Publisher goto_gps_pub_;
   ros::Publisher goto_pose_pub_;
+  ros::Publisher path_pub_;
+
   formation_t formation_;
 };
 

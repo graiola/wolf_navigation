@@ -78,6 +78,7 @@ bool FleetAgent::init(ros::NodeHandle& nh, std::shared_ptr<interactive_markers::
 
   goto_gps_pub_  = nh.advertise<sensor_msgs::NavSatFix>("/"+agent_name_+"/wolf_navigation/goto/gps", 10);
   goto_pose_pub_ = nh.advertise<geometry_msgs::PoseStamped>("/"+agent_name_+"/wolf_navigation/goto/pose", 10);
+  path_pub_      = nh.advertise<nav_msgs::Path>("/"+agent_name_+"/move_base/TebLocalPlannerROS/via_points", 10);
 
   return true;
 }
@@ -252,6 +253,11 @@ void FleetAgent::goTo(const Eigen::Affine3d& pose, bool send_gps_coord)
   geometry_msgs::Pose pose_msg;
   tf2::convert(pose,pose_msg);
   goTo(pose_msg,send_gps_coord);
+}
+
+void FleetAgent::sendPath(const nav_msgs::Path& path)
+{
+  path_pub_.publish(path);
 }
 
 void FleetAgent::setFormation(FleetAgent::formation_t formation)

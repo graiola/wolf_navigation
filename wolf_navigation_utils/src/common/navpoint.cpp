@@ -112,7 +112,6 @@ void Navpoint::createInteractiveMarker(const visualization_msgs::Marker& marker)
 
   visualization_msgs::InteractiveMarkerControl menu_control;
   menu_control.interaction_mode = visualization_msgs::InteractiveMarkerControl::BUTTON;
-  menu_control.always_visible = true;
   menu_control.markers.push_back(marker);
 
   if(menu_)

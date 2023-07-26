@@ -8,7 +8,11 @@ find_package(catkin REQUIRED COMPONENTS
   tf2_ros
   robot_localization
   task_interface
+  wolf_controller_utils
   wolf_navigation_utils
+  std_msgs
+  message_generation
+  message_runtime
 )
 
 ## Find rt_gui quietly
@@ -24,6 +28,21 @@ endif()
 # Geographiclib installs FindGeographicLib.cmake to this non-standard location
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "/usr/share/cmake/geographiclib/")
 find_package(GeographicLib REQUIRED)
+
+add_message_files(FILES
+    Waypoint.msg
+)
+
+add_service_files(
+    FILES
+    AddWaypoint.srv
+    AddWaypoints.srv
+)
+
+generate_messages(
+    DEPENDENCIES
+    std_msgs
+)
 
 ###################################
 ## catkin specific configuration ##
@@ -56,6 +75,7 @@ add_library(task_waypoints
   src/task_waypoints.cpp
 )
 target_link_libraries(task_waypoints ${catkin_LIBRARIES} ${rt_gui_ros_LIBRARIES} yaml-cpp ${GeographicLib_LIBRARIES})
+add_dependencies(task_waypoints ${task_waypoints_EXPORTED_TARGETS})
 
 
 #############

@@ -83,8 +83,8 @@ public:
 
   typedef std::shared_ptr<TaskManager> Ptr;
 
-  TaskManager(ros::NodeHandle& nh, const double& freq = 10.0);
-  TaskManager(ros::NodeHandle& nh, const std::vector<TaskInfo>& tasks, const double& freq = 10.0);
+  TaskManager(const ros::NodeHandle& nh, const double& freq = 10.0);
+  TaskManager(const ros::NodeHandle& nh, const std::vector<TaskInfo>& tasks, const double& freq = 10.0);
   ~TaskManager();
 
   void loop();
@@ -102,6 +102,10 @@ public:
 
   bool unloadTaskService(task_interface::TaskName::Request& req,
                          task_interface::TaskName::Response& res);
+
+  void resetAllTasks();
+
+  void resetLowerPriorityTasks(const unsigned int& priority);
 
 protected:
 
@@ -137,6 +141,8 @@ private:
   ros::ServiceServer unload_task_;
 
   std::mutex mtx_;
+
+  ros::NodeHandle nh_;
 
 };
 

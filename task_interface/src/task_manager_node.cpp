@@ -23,7 +23,7 @@ using namespace task_interface;
 
 int main(int argc, char** argv)
 {
-  std::string ns = "task_manager_node";
+  std::string ns = "wolf_navigation";
 
   ros::init(argc, argv, ns);
 

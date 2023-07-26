@@ -106,27 +106,32 @@ be sure to remap the topic `/cmd_vel` required by `move_base` to the one provide
 To install the required ROS dependencies use the following command:
 
 ```
-sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan \
-                     ros-${ROS_DISTRO}-velodyne-laserscan      \
-                     ros-${ROS_DISTRO}-velodyne-pointcloud     \
-                     ros-${ROS_DISTRO}-velodyne-gazebo-plugins \
-                     ros-${ROS_DISTRO}-velodyne-description    \
-                     ros-${ROS_DISTRO}-hector-mapping          \
-                     ros-${ROS_DISTRO}-hector-gazebo-plugins   \
-                     ros-${ROS_DISTRO}-move-base               \
-                     ros-${ROS_DISTRO}-global-planner          \
-                     ros-${ROS_DISTRO}-dwa-local-planner       \
-                     ros-${ROS_DISTRO}-teb-local-planner       \
-                     ros-${ROS_DISTRO}-map-server              \
-                     ros-${ROS_DISTRO}-amcl                    \
-                     ros-${ROS_DISTRO}-gmapping                \
-                     ros-${ROS_DISTRO}-costmap-converter       \
-                     ros-${ROS_DISTRO}-costmap-2d              \
-                     ros-${ROS_DISTRO}-robot-localization      \
-                     ros-${ROS_DISTRO}-pcl-ros                 \
-                     ros-${ROS_DISTRO}-pcl-conversions         \
-                     ros-${ROS_DISTRO}-rviz-satellite          \
-                     ros-${ROS_DISTRO}-gazebo-plugins          \
+sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan  \
+                     ros-${ROS_DISTRO}-velodyne-laserscan       \
+                     ros-${ROS_DISTRO}-velodyne-pointcloud      \
+                     ros-${ROS_DISTRO}-velodyne-gazebo-plugins  \
+                     ros-${ROS_DISTRO}-velodyne-description     \
+                     ros-${ROS_DISTRO}-hector-mapping           \
+                     ros-${ROS_DISTRO}-hector-gazebo-plugins    \
+                     ros-${ROS_DISTRO}-move-base                \
+                     ros-${ROS_DISTRO}-global-planner           \
+                     ros-${ROS_DISTRO}-dwa-local-planner        \
+                     ros-${ROS_DISTRO}-teb-local-planner        \
+                     ros-${ROS_DISTRO}-map-server               \
+                     ros-${ROS_DISTRO}-amcl                     \
+                     ros-${ROS_DISTRO}-gmapping                 \
+                     ros-${ROS_DISTRO}-costmap-converter        \
+                     ros-${ROS_DISTRO}-costmap-2d               \
+                     ros-${ROS_DISTRO}-robot-localization       \
+                     ros-${ROS_DISTRO}-pcl-ros                  \
+                     ros-${ROS_DISTRO}-pcl-conversions          \
+                     ros-${ROS_DISTRO}-rviz-satellite           \
+                     ros-${ROS_DISTRO}-gazebo-plugins           \
+                     ros-${ROS_DISTRO}-sparse-bundle-adjustment \
+                     ros-${ROS_DISTRO}-fuse-loss                \
+                     ros-${ROS_DISTRO}-slam-toolbox             \
+                     ros-${ROS_DISTRO}-slam-toolbox-msgs        \
+                     ros-${ROS_DISTRO}-slam-toolbox-rviz        \
                      -y
 ```
 

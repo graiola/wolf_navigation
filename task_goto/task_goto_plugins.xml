@@ -1,0 +1,5 @@
+<library path="lib/libtask_goto">
+  <class type="task_goto::TaskGoto" base_class_type="task_interface::Task">
+    <description>This is the goto task plugin for wolf_navigation.</description>
+  </class>
+</library>

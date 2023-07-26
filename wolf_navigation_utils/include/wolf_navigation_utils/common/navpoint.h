@@ -9,33 +9,12 @@
 #include <geometry_msgs/PoseStamped.h>
 #include <move_base_msgs/MoveBaseGoal.h>
 #include <move_base_msgs/MoveBaseAction.h>
-#include <tf2/utils.h>
 
 #include <interactive_markers/interactive_marker_server.h>
 #include <interactive_markers/menu_handler.h>
 
 #include <string>
 #include <memory>
-
-inline double getGoalYaw(const move_base_msgs::MoveBaseGoal& goal)
-{
-  tf2::Quaternion q;
-  tf2::fromMsg(goal.target_pose.pose.orientation,q);
-  tf2::Matrix3x3 mat(q);
-  tf2Scalar roll, pitch, yaw;
-  mat.getEulerYPR(yaw,pitch,roll);
-  return yaw;
-}
-
-inline double getPoseYaw(const geometry_msgs::Pose& pose)
-{
-  tf2::Quaternion q;
-  tf2::fromMsg(pose.orientation,q);
-  tf2::Matrix3x3 mat(q);
-  tf2Scalar roll, pitch, yaw;
-  mat.getEulerYPR(yaw,pitch,roll);
-  return yaw;
-}
 
 class Navpoint
 {
@@ -57,15 +36,17 @@ public:
 
   const move_base_msgs::MoveBaseGoal& getGoal();
 
+  void setPauseTime(const double& time);
+
   void createDeleteMenuEntry(const interactive_markers::MenuHandler::FeedbackCallback &f);
 
   void createTimerMenuEntry();
 
   void updateGoal(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback);
 
-private:
+  void setUpdateConnectionsCallback(boost::function<void()> f);
 
-  void setPauseTime(const double& time);
+private:
 
   void createInteractiveMarker(const visualization_msgs::Marker& marker);
 
@@ -82,6 +63,8 @@ private:
   double pause_time_;
   bool movable_;
   bool menu_;
+
+  boost::function<void() > update_connections_fun_;
 };
 
 #endif

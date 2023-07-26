@@ -10,24 +10,24 @@ inline bool compare_priorities (const task_interface::Task* first, const task_in
 namespace task_interface
 {
 
-TaskManager::TaskManager(ros::NodeHandle &nh, const double &freq)
+TaskManager::TaskManager(const ros::NodeHandle& nh, const double &freq)
   :timer_(0.0)
   ,goal_reached_(false)
   ,goal_aborted_(false)
   ,same_goal_(false)
   ,freq_(freq)
+  ,nh_(nh)
 {
 #ifdef RT_GUI
-  rt_gui::RtGuiClient::getIstance().init("wolf_panel","task_interface");
+  rt_gui::RtGuiClient::getIstance().init("/wolf_panel",nh_.getNamespace());
 #endif
   task_loader_.reset(new pluginlib::ClassLoader<Task>("task_interface", "task_interface::Task"));
   move_base_.reset(new MoveBaseClient("move_base", true));
-
-  load_task_ = nh.advertiseService("load_task", &TaskManager::loadTaskService, this);
-  unload_task_ = nh.advertiseService("unload_task", &TaskManager::unloadTaskService, this);
+  load_task_   = nh_.advertiseService("load_task",   &TaskManager::loadTaskService,   this);
+  unload_task_ = nh_.advertiseService("unload_task", &TaskManager::unloadTaskService, this);
 }
 
-TaskManager::TaskManager(ros::NodeHandle &nh, const std::vector<TaskInfo>& tasks, const double &freq)
+TaskManager::TaskManager(const ros::NodeHandle& nh, const std::vector<TaskInfo>& tasks, const double &freq)
   :TaskManager(nh,freq)
 {
   for(unsigned int i=0;i<tasks.size();i++)
@@ -48,23 +48,23 @@ bool TaskManager::loadTask(const TaskInfo& task)
 
   try
   {
-    ROS_INFO("Loading plugin %s with name %s and priority %i",task.plugin_.c_str(),task.name_.c_str(),task.priority_);
+    ROS_INFO("[TaskManager] Loading plugin %s with name %s and priority %i",task.plugin_.c_str(),task.name_.c_str(),task.priority_);
 
     // check if name exists
     for(unsigned int i=0;i<tasks_.size();i++)
       if(tasks_[i]->getTaskName() == task.name_)
       {
-        ROS_ERROR("Task %s already exists!", task.name_.c_str());
+        ROS_ERROR("[TaskManager] Task %s already exists!", task.name_.c_str());
         return false;
       }
 
     tasks_.push_back(task_loader_->createInstance(task.plugin_));
-    tasks_.back()->init(task.priority_,this,task.name_);
+    tasks_.back()->init(nh_,task.priority_,this,task.name_);
 
   }
   catch(pluginlib::PluginlibException& ex)
   {
-    ROS_ERROR("The %s plugin failed to load for some reason. Error: %s", task.plugin_.c_str(), ex.what());
+    ROS_ERROR("[TaskManager] The %s plugin failed to load for some reason. Error: %s", task.plugin_.c_str(), ex.what());
     return false;
   }
   return true;
@@ -74,13 +74,13 @@ bool TaskManager::unloadTask(const std::string& task_name)
 {
   std::lock_guard<std::mutex> lg(mtx_);
 
-  ROS_INFO("Unloading plugin with name %s",task_name.c_str());
+  ROS_INFO("[TaskManager] Unloading plugin with name %s",task_name.c_str());
 
   // first check if we are trying to remove the running task,
   // in this case throw a warning
   if(running_task_.get() && running_task_.get()->getTaskName() == task_name)
   {
-    ROS_WARN("Trying to unload a running task, abort");
+    ROS_WARN("[TaskManager] Trying to unload a running task, abort");
     return false;
   }
 
@@ -238,6 +238,19 @@ bool TaskManager::unloadTaskService(task_interface::TaskName::Request &req, task
 {
   res.success = unloadTask(req.name);
   return res.success;
+}
+
+void TaskManager::resetAllTasks()
+{
+  for(unsigned int i=0; i<tasks_.size(); i++)
+    tasks_[i]->changeState(Task::IDLE);
+}
+
+void TaskManager::resetLowerPriorityTasks(const unsigned int& priority)
+{
+  for(unsigned int i=0; i<tasks_.size(); i++)
+    if(tasks_[i]->getPriority() < priority)
+      tasks_[i]->changeState(Task::IDLE);
 }
 
 

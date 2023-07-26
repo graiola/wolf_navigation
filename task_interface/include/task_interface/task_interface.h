@@ -57,7 +57,7 @@ public:
   Task() {}
   virtual ~Task();
 
-  virtual void init(unsigned int priority, TaskManager* task_manager, const std::string& task_name = "task");
+  virtual void init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* task_manager, const std::string& task_name = "task");
 
   void setTrigger(state_t trigger);
 
@@ -108,6 +108,7 @@ protected:
   move_base_msgs::MoveBaseGoal goal_;
   double pause_time_;
   std::string status_;
+  std::string tf_prefix_;
 
   bool spawn_interface_;
 

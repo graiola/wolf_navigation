@@ -2,6 +2,7 @@
 <launch>
 
     <arg name="robot_params" default="" />
+    <arg name="robot_name"   default="" />
 
     <!-- Navsat subscribed topics -->
     <arg name="gps_topic"  default="/gps/fix" />
@@ -12,15 +13,15 @@
     <arg name="base_frame" default="base_footprint" />
 
     <!-- KF odometry output -->
-    <arg name="odom_topic"  default="/odom" />
+    <arg name="odom_topic"  default="/$(arg robot_name)/odom" />
 
     <!-- GPS transformation -->
     <node name="navsat_transform_node" pkg="robot_localization" type="navsat_transform_node" respawn="false">
-        <remap from="/gps/fix"           to="$(arg gps_topic)"  />
-        <remap from="/imu/data"          to="$(arg imu_topic)"  />
-        <remap from="/odometry/filtered" to="$(arg odom_topic)" /> <!-- This odometry should be the output of global odometry -->
+        <remap from="gps/fix"           to="$(arg gps_topic)"  />
+        <remap from="imu/data"          to="$(arg imu_topic)"  />
+        <remap from="odometry/filtered" to="$(arg odom_topic)" /> <!-- This odometry should be the output of global odometry -->
 
-        <rosparam command="load" file="$(arg robot_params)/navsat_transform_params.yaml" />
+        <rosparam command="load" file="$(arg robot_params)/navsat_transform_params.yaml" subst_value="true"/>
     </node>
 
     <!-- Robot global localization (map -> odom) -->
@@ -30,9 +31,10 @@
         <param name="base_link_frame" value="$(arg base_frame)" />
         <param name="world_frame"     value="$(arg map_frame)" />
         <param name="imu0"            value="$(arg imu_topic)"/>
-        <param name="odom0"           value="/odometry/robot"/>
-        <param name="odom1"           value="/odometry/visual"/>
-        <param name="odom2"           value="/odometry/gps"/>
+        <param name="odom0"           value="/$(arg robot_name)/odometry/robot"/>
+        <param name="odom1"           value="/$(arg robot_name)/odometry/visual"/>
+        <param name="odom2"           value="/$(arg robot_name)/odometry/gps"/>
+        <param name="pose0"           value="/$(arg robot_name)/pose/localization"/>
 
         <rosparam command="load" file="$(arg robot_params)/global_odom_params.yaml" />
 

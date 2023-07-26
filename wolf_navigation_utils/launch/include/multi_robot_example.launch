@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<launch>
+
+    <!-- RAS_1 -->
+    <include file="$(find wolf_navigation_utils)/launch/wolf_navigation.launch">
+        <arg name="robot_name"   value="ras_1" />
+        <arg name="initial_xyz"  value="[0,0,0.3]"   />
+        <arg name="type"         value="outdoor" />
+        <arg name="mapping"      value="false" />
+        <arg name="world_name"   value="agriculture" />
+        <arg name="rviz_gui"     value="false" />
+        <arg name="gazebo"       value="true"  />
+    </include>
+
+    <!-- RAS_2 -->
+    <include file="$(find wolf_navigation_utils)/launch/wolf_navigation.launch">
+        <arg name="robot_name"   value="ras_2" />
+        <arg name="initial_xyz"  value="[1.5,0.0,0.3]"   />
+        <arg name="type"         value="outdoor" />
+        <arg name="mapping"      value="false" />
+        <arg name="rviz_gui"     value="false" />
+        <arg name="gazebo"       value="false" />
+    </include>
+
+    <!-- Fleet commander node -->
+    <node name="fleet_commander_node" pkg="wolf_navigation_utils" type="fleet_commander_node" output="screen"/>
+
+    <!-- Load custom rviz config -->
+    <node name="multi_robot_rviz" pkg="rviz" type="rviz" output="screen" args="-d $(find wolf_navigation_utils)/rviz/multi_robot_example.rviz">
+          <remap from="/move_base_simple/goal" to="/ras_1/wolf_navigation/goto/pose"/>
+          <remap from="/initialpose"           to="/ras_1/initialpose"/>
+          <remap from="/waypoints"             to="/ras_1/waypoints"/>
+          <remap from="/home"                  to="/ras_1/home"/>
+    </node>
+
+</launch>

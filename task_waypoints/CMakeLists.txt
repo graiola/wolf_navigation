@@ -66,7 +66,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 ## Specify additional locations of header files
 include_directories(
   ${catkin_INCLUDE_DIRS}
-  ${rt_gui_INCLUDE_DIRS}
+  ${rt_gui_ros_INCLUDE_DIRS}
   include
 )
 

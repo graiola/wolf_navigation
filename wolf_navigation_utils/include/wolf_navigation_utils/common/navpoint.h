@@ -42,7 +42,9 @@ public:
 
   void createTimerMenuEntry();
 
-  void updateGoal(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback);
+  void updateGoalFeedback(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback);
+
+  void updateGoal(const move_base_msgs::MoveBaseGoal &goal);
 
   void setUpdateConnectionsCallback(boost::function<void()> f);
 

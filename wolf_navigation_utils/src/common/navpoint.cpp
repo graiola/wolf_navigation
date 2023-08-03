@@ -50,9 +50,18 @@ const move_base_msgs::MoveBaseGoal& Navpoint::getGoal()
   return goal_;
 }
 
-void Navpoint::updateGoal( const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback )
+void Navpoint::updateGoalFeedback( const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback )
 {
   goal_.target_pose.pose = feedback->pose;
+
+  update_connections_fun_();
+}
+
+void Navpoint::updateGoal(const move_base_msgs::MoveBaseGoal &goal)
+{
+  goal_ = goal;
+
+  interactive_marker_server_->setPose(name_,goal_.target_pose.pose);
 
   update_connections_fun_();
 }

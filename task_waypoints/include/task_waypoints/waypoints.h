@@ -28,15 +28,13 @@ public:
 
   ~Waypoints()  {}
 
-  void addWaypoint(const move_base_msgs::MoveBaseGoal& waypoint, const unsigned int& id, const double& pause_time = 0.0);
+  void addWaypoint(const move_base_msgs::MoveBaseGoal& waypoint, const double& pause_time = 0.0, const int& id = -1);
 
-  void addWaypoint(const move_base_msgs::MoveBaseGoal& waypoint, const double& pause_time = 0.0);
+  void addWaypoint(const geometry_msgs::PoseStamped& waypoint, const double& pause_time = 0.0, const int& id = -1);
 
-  void addWaypoint(const geometry_msgs::PoseStamped& waypoint, const double& pause_time = 0.0);
+  void addWaypoint(const geometry_msgs::PointStamped& waypoint, const double& pause_time = 0.0, const int& id = -1);
 
-  void addWaypoint(const geometry_msgs::PointStamped& waypoint, const double& pause_time = 0.0);
-
-  void addWaypoint(const geometry_msgs::TransformStamped& waypoint, const double& pause_time = 0.0);
+  void addWaypoint(const geometry_msgs::TransformStamped& waypoint, const double& pause_time = 0.0, const int& id = -1);
 
   void addWaypointCallback(const geometry_msgs::PoseStamped& waypoint);
 

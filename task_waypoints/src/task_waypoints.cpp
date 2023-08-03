@@ -61,7 +61,7 @@ bool TaskWaypoints::addWaypointsCB(task_waypoints::AddWaypointsRequest& req, tas
   for(unsigned int i=0; i<wps.size(); i++)
   {
     const auto  wp = wps[i];
-    addWaypoint(wp.x,wp.y,wp.yaw,wp.global_coord,wp.hold);
+    addWaypoint(wp.x,wp.y,wp.yaw,wp.global_coord,wp.hold,wp.header.seq);
   }
   res.success = true;
   return res.success;
@@ -80,7 +80,7 @@ void TaskWaypoints::setPatrolMode(bool patrol)
 bool TaskWaypoints::addWaypointCB(task_waypoints::AddWaypointRequest& req, task_waypoints::AddWaypointResponse& res)
 {
   const auto wp = req.waypoint;
-  addWaypoint(wp.x,wp.y,wp.yaw,wp.global_coord,wp.hold);
+  addWaypoint(wp.x,wp.y,wp.yaw,wp.global_coord,wp.hold,wp.header.seq);
   res.success = true;
   return res.success;
 }
@@ -172,7 +172,7 @@ void TaskWaypoints::addWaypoint()
   waypoints_->addWaypoint(map_T_robot);
 }
 
-void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& yaw, const bool& global, const double& pause_time)
+void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& yaw, const bool& global, const double& pause_time, const int& id)
 {
   geometry_msgs::PoseStamped map_T_waypoint;
   map_T_waypoint.header.frame_id = tf_prefix_ + MAP_FRAME;
@@ -186,7 +186,7 @@ void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& 
     map_T_waypoint.pose.position.z = 0.0;
     yawToPose(yaw,map_T_waypoint.pose);
   }
-  waypoints_->addWaypoint(map_T_waypoint,pause_time);
+  waypoints_->addWaypoint(map_T_waypoint,pause_time,id);
 }
 
 void TaskWaypoints::saveWaypoints()
@@ -312,7 +312,7 @@ void TaskWaypoints::loadWaypoints()
       goal.target_pose.pose.position = map_T_waypoint.position;
       goal.target_pose.pose.orientation = map_T_waypoint.orientation;
 
-      waypoints_->addWaypoint(goal,id,pause_time);
+      waypoints_->addWaypoint(goal,pause_time,id);
   }
 }
 

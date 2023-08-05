@@ -56,11 +56,7 @@ target_link_libraries(pose_publisher_node ${catkin_LIBRARIES})
 add_executable(obstacle_avoidance_node src/common/obstacle_avoidance_node.cpp)
 target_link_libraries(obstacle_avoidance_node ${catkin_LIBRARIES})
 
-# fleet commander node
-add_executable(fleet_commander_node src/fleet/fleet_agent.cpp src/fleet/fleet_commander.cpp src/fleet/fleet_commander_node.cpp)
-target_link_libraries(fleet_commander_node common_utils ${catkin_LIBRARIES})
-
-install(TARGETS common_utils costmap_utils slope_filter_node pose_publisher_node obstacle_avoidance_node fleet_commander_node
+install(TARGETS common_utils costmap_utils slope_filter_node pose_publisher_node obstacle_avoidance_node
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

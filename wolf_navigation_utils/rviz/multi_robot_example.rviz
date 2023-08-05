@@ -434,7 +434,7 @@ Visualization Manager:
       Radius: 0.029999999329447746
       Shaft Diameter: 0.10000000149011612
       Shaft Length: 0.10000000149011612
-      Topic: move_base/TebLocalPlannerROS/global_plan
+      Topic: /ras_1/move_base/TebLocalPlannerROS/global_plan
       Unreliable: false
       Value: true
     - Alpha: 1
@@ -458,7 +458,7 @@ Visualization Manager:
       Radius: 0.029999999329447746
       Shaft Diameter: 0.10000000149011612
       Shaft Length: 0.10000000149011612
-      Topic: move_base/TebLocalPlannerROS/local_plan
+      Topic: /ras_1/move_base/TebLocalPlannerROS/local_plan
       Unreliable: false
       Value: true
     - Alpha: 1
@@ -578,7 +578,7 @@ Visualization Manager:
       Show Axes: false
       Show Descriptions: true
       Show Visual Aids: false
-      Update Topic: /fleet_commander/update
+      Update Topic: /wolf_pack_commander/update
       Value: true
     - Alpha: 1
       Class: rviz/RobotModel
@@ -590,17 +590,62 @@ Visualization Manager:
         Expand Link Details: false
         Expand Tree: false
         Link Tree Style: Links in Alphabetic Order
+        base_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        d435_bottom_screw_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_color_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_color_optical_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_depth_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_depth_optical_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_left_ir_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_left_ir_optical_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        d435_right_ir_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_right_ir_optical_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        front_rail:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
         lf_foot:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
         lf_hip:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        lf_hip_shoulder:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -625,11 +670,6 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        lh_hip_shoulder:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
         lh_lowerleg:
           Alpha: 1
           Show Axes: false
@@ -640,17 +680,26 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
+        lidar_mount:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        pack_mount:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        rear_rail:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
         rf_foot:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
         rf_hip:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        rf_hip_shoulder:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -675,31 +724,12 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        rh_hip_shoulder:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
         rh_lowerleg:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
         rh_upperleg:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        rslidar:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        rslidar-16:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        rslidar-16_base_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -741,12 +771,21 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        trunk:
+        trunk_imu:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        velodyne:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        trunk_imu:
+        velodyne_base_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        velodyne_mount:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -761,6 +800,54 @@ Visualization Manager:
       Update Interval: 0
       Value: true
       Visual Enabled: true
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz/Path
+      Color: 25; 255; 0
+      Enabled: true
+      Head Diameter: 0.30000001192092896
+      Head Length: 0.20000000298023224
+      Length: 0.30000001192092896
+      Line Style: Lines
+      Line Width: 0.029999999329447746
+      Name: GlobalPath
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Color: 255; 85; 255
+      Pose Style: None
+      Queue Size: 10
+      Radius: 0.029999999329447746
+      Shaft Diameter: 0.10000000149011612
+      Shaft Length: 0.10000000149011612
+      Topic: /ras_2/move_base/TebLocalPlannerROS/global_plan
+      Unreliable: false
+      Value: true
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz/Path
+      Color: 239; 41; 41
+      Enabled: true
+      Head Diameter: 0.30000001192092896
+      Head Length: 0.20000000298023224
+      Length: 0.30000001192092896
+      Line Style: Lines
+      Line Width: 0.029999999329447746
+      Name: LocalPath
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Color: 255; 85; 255
+      Pose Style: None
+      Queue Size: 10
+      Radius: 0.029999999329447746
+      Shaft Diameter: 0.10000000149011612
+      Shaft Length: 0.10000000149011612
+      Topic: /ras_2/move_base/TebLocalPlannerROS/local_plan
+      Unreliable: false
+      Value: true
   Enabled: true
   Global Options:
     Background Color: 0; 0; 0
@@ -787,12 +874,12 @@ Visualization Manager:
       Topic: /clicked_point
     - Class: wolf_rviz_plugin/Waypoint
     - Class: wolf_rviz_plugin/Home
-    - Class: wolf_rviz_plugin/Fleet
+    - Class: wolf_rviz_plugin/Pack
   Value: true
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 18.27591323852539
+      Distance: 11.165364265441895
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -800,17 +887,17 @@ Visualization Manager:
         Value: false
       Field of View: 0.7853981852531433
       Focal Point:
-        X: 0.6505586504936218
-        Y: 0.2669743597507477
-        Z: 0.4378642737865448
+        X: 4.278553009033203
+        Y: 0.6238139867782593
+        Z: -0.003701193490996957
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.8003969788551331
+      Pitch: 0.6853969693183899
       Target Frame: <Fixed Frame>
-      Yaw: 5.243659973144531
+      Yaw: 4.688658714294434
     Saved: ~
 Window Geometry:
   Displays:

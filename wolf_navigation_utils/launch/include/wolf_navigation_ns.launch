@@ -25,6 +25,10 @@
     <arg name="base_frame"      default=""/>
     <arg name="robot_params"    default=""/>
     <arg name="map_file"        default=""/>
+    <arg name="max_vel_x"       default=""/>
+    <arg name="max_vel_y"       default=""/>
+    <arg name="max_vel_z"       default=""/>
+    <arg name="max_vel_yaw"     default=""/>
 
     <!-- Filter the lidar pointcloud -->
     <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">

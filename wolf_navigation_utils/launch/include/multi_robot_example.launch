@@ -14,8 +14,6 @@
             <arg name="rviz_gui"     value="false" />
             <arg name="gazebo"       value="true"  />
         </include>
-        <!-- Fleet commander node -->
-        <node name="wolf_pack_commander_node" pkg="wolf_pack" type="wolf_pack_commander_node" output="screen"/>
         <!-- Load custom rviz config -->
         <node name="multi_robot_rviz" pkg="rviz" type="rviz" output="screen" args="-d $(find wolf_navigation_utils)/rviz/multi_robot_example.rviz">
             <remap from="/move_base_simple/goal" to="/ras_1/wolf_navigation/goto/pose"/>

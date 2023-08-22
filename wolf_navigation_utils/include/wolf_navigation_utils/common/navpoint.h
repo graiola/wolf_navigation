@@ -50,9 +50,7 @@ public:
 
 private:
 
-  void createInteractiveMarker(const visualization_msgs::Marker& marker);
-
-  visualization_msgs::Marker createMarker(const unsigned int& id, const move_base_msgs::MoveBaseGoal& navpoint, const std_msgs::ColorRGBA &color);
+  void createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal, const std_msgs::ColorRGBA &color);
 
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
 
@@ -65,6 +63,8 @@ private:
   double pause_time_;
   bool movable_;
   bool menu_;
+
+  std_msgs::ColorRGBA color_;
 
   boost::function<void() > update_connections_fun_;
 };

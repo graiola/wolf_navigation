@@ -103,7 +103,7 @@ bool TaskManager::unloadTask(const std::string& task_name)
   }
   else
   {
-    ROS_ERROR("Task %s does not exists!", task_name.c_str());
+    ROS_ERROR("[TaskManager] Task %s does not exists!", task_name.c_str());
     return false;
   }
 
@@ -155,16 +155,19 @@ void TaskManager::loop()
       // check if we are pursuing the same goal
       same_goal_ = prev_goal_ == goal;
 
-      if(!same_goal_ && timer_ <= 0.0)
+      if(!same_goal_ && timer_ <= 0.0) // Move to the new goal
       {
-        ROS_DEBUG("moving to: [%f %f %f]",goal.target_pose.pose.position.x,goal.target_pose.pose.position.y,goal.target_pose.pose.position.z);
+        ROS_DEBUG("[TaskManager] Moving to: [%f %f %f]",goal.target_pose.pose.position.x,goal.target_pose.pose.position.y,goal.target_pose.pose.position.z);
         move_base_->sendGoal(goal);
-        timer_ = pause_time;
         prev_goal_ = goal;
       }
       else if(move_base_->getState() == actionlib::SimpleClientGoalState::SUCCEEDED) // We are on goal, let's decrease the wait timer
       {
         timer_= timer_ - dt;
+      }
+      else // Nothing to do, update the timer if it is changed
+      {
+        timer_ = pause_time;
       }
 
       // update the triggers

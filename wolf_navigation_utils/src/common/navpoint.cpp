@@ -13,16 +13,15 @@ Navpoint::Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& g
   interactive_marker_server_ = interactive_marker_server;
 
   // Default color is blue
-  std_msgs::ColorRGBA color;
-  color.a = 1.0;
-  color.r = color_r;
-  color.g = color_g;
-  color.b = color_b;
+  color_.a = 1.0;
+  color_.r = color_r;
+  color_.g = color_g;
+  color_.b = color_b;
 
   movable_ = movable;
   menu_ = menu;
 
-  createInteractiveMarker(createMarker(id,goal,color));
+  createInteractiveMarker(goal,color_);
 }
 
 visualization_msgs::InteractiveMarker Navpoint::getInteractiveMarker()
@@ -112,23 +111,24 @@ void Navpoint::createTimerMenuEntry()
   menu_handler_.apply(*interactive_marker_server_,interactive_marker_.name);
 }
 
-void Navpoint::createInteractiveMarker(const visualization_msgs::Marker& marker)
+void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal, const std_msgs::ColorRGBA &color)
 {
-  interactive_marker_.name = name_;
-  interactive_marker_.pose = marker.pose;
-  interactive_marker_.header = marker.header;
+
+  visualization_msgs::Marker marker;
+
+  marker.type = marker.MESH_RESOURCE;
+  marker.action = marker.ADD;
+  marker.mesh_use_embedded_materials = false;
+  marker.scale.x = 1.0;
+  marker.scale.y = 1.0;
+  marker.scale.z = 1.0;
+  marker.color = color;
+  marker.mesh_resource = "package://wolf_navigation_utils/media/navpoint.dae";
+
+  interactive_marker_.name        = name_;
+  interactive_marker_.pose        = goal.target_pose.pose;
+  interactive_marker_.header      = goal.target_pose.header;
   interactive_marker_.description = name_;
-
-  visualization_msgs::InteractiveMarkerControl menu_control;
-  menu_control.interaction_mode = visualization_msgs::InteractiveMarkerControl::BUTTON;
-  menu_control.markers.push_back(marker);
-
-  if(menu_)
-    menu_control.always_visible = true;
-  else
-    menu_control.always_visible = false;
-
-  interactive_marker_.controls.push_back(menu_control);
 
   // Add the control
   if(movable_)
@@ -160,34 +160,17 @@ void Navpoint::createInteractiveMarker(const visualization_msgs::Marker& marker)
     rotate_axis.name = "orientation";
     interactive_marker_.controls.push_back(rotate_axis);
   }
+
+  visualization_msgs::InteractiveMarkerControl menu_control;
+  menu_control.interaction_mode = visualization_msgs::InteractiveMarkerControl::BUTTON;
+  menu_control.markers.push_back(marker);
+
+  if(menu_)
+    menu_control.always_visible = true;
+  else
+    menu_control.always_visible = false;
+
+  interactive_marker_.controls.push_back(menu_control);
 }
-
-visualization_msgs::Marker Navpoint::createMarker(const unsigned int& id, const move_base_msgs::MoveBaseGoal& Navpoint, const std_msgs::ColorRGBA& color)
-{
-  visualization_msgs::Marker marker;
-
-  marker.header.frame_id = Navpoint.target_pose.header.frame_id;
-  marker.header.stamp = Navpoint.target_pose.header.stamp;
-  marker.ns = "wolf_navigation";
-  marker.id = id;
-  marker.frame_locked = 1;
-  marker.type = marker.MESH_RESOURCE;
-  marker.action = marker.ADD;
-  marker.mesh_use_embedded_materials = false;
-  marker.pose.position.x = Navpoint.target_pose.pose.position.x;
-  marker.pose.position.y = Navpoint.target_pose.pose.position.y;
-  marker.pose.position.z = Navpoint.target_pose.pose.position.z;
-
-  marker.pose.orientation = normalize(Navpoint.target_pose.pose.orientation);
-
-  marker.scale.x = 1.0;
-  marker.scale.y = 1.0;
-  marker.scale.z = 1.0;
-  marker.color = color;
-  marker.mesh_resource = "package://wolf_navigation_utils/media/navpoint.dae";
-
-  return marker;
-}
-
 
 

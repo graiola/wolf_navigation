@@ -21,6 +21,8 @@
   <build_depend>geometry_msgs</build_depend>
   <build_depend>sensor_msgs</build_depend>
   <build_depend>map_msgs</build_depend>
+  <build_depend>urdf</build_depend>
+  <build_depend>srdfdom</build_depend>
   <build_depend>costmap_2d</build_depend>
   <build_depend>costmap_converter</build_depend>
   <build_depend>tf2</build_depend>
@@ -29,6 +31,8 @@
   <build_depend>interactive_markers</build_depend>
   <build_depend>pcl_conversions</build_depend>
   <build_depend>pcl_ros</build_depend>
+  <build_depend>robot_localization</build_depend>
   <build_depend>wolf_controller_utils</build_depend>
+  <build_depend>wolf_msgs</build_depend>
 
 </package>

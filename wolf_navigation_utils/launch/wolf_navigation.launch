@@ -5,6 +5,10 @@
     <arg name="robot_name"  default="" />
     <arg name="prefix"      default="$(arg robot_name)" />
     <arg name="world_name"  default="empty" />
+    <arg name="max_vel_x"   default="0.7"/>
+    <arg name="max_vel_y"   default="0.5"/>
+    <arg name="max_vel_z"   default="0.5"/>
+    <arg name="max_vel_yaw" default="0.5"/>
 
     <!-- WoLF navigation args -->
     <!-- Topics -->
@@ -34,6 +38,8 @@
     <arg name="engine"            default="ode"  />
     <arg name="launch_controller" default="true" />
     <arg name="robot_model"       default="spot" />
+    <arg name="initial_xyz"       default="[0,0,0]" />
+    <arg name="initial_rpy"       default="[0,0,0]" />
 
     <!-- Move base args -->
     <arg name="local_planner"  default="teb_local_planner/TebLocalPlannerROS" doc="[dwa_local_planner/DWAPlannerROS, teb_local_planner/TebLocalPlannerROS]"/>
@@ -76,6 +82,10 @@
              <arg name="base_frame"      value="$(arg base_frame)"/>
              <arg name="robot_params"    value="$(arg robot_params)"/>
              <arg name="map_file"        value="$(arg map_file)"/>
+             <arg name="max_vel_x"       value="$(arg max_vel_x)"  />
+             <arg name="max_vel_y"       value="$(arg max_vel_y)"  />
+             <arg name="max_vel_z"       value="$(arg max_vel_z)"  />
+             <arg name="max_vel_yaw"     value="$(arg max_vel_yaw)"/>
          </include>
     </group>
     <group if="$(eval robot_name == '')">
@@ -103,6 +113,10 @@
              <arg name="base_frame"      value="$(arg base_frame)"/>
              <arg name="robot_params"    value="$(arg robot_params)"/>
              <arg name="map_file"        value="$(arg map_file)"/>
+             <arg name="max_vel_x"       value="$(arg max_vel_x)"  />
+             <arg name="max_vel_y"       value="$(arg max_vel_y)"  />
+             <arg name="max_vel_z"       value="$(arg max_vel_z)"  />
+             <arg name="max_vel_yaw"     value="$(arg max_vel_yaw)"/>
          </include>
     </group>
 
@@ -122,6 +136,12 @@
         <arg name="engine"                   value="$(arg engine)"/>
         <arg name="publish_odom_msg"         value="$(arg robot_odom)"/>
         <arg name="publish_odom_tf"          value="false"/>
+        <arg name="initial_xyz"              value="$(arg initial_xyz)"/>
+        <arg name="initial_rpy"              value="$(arg initial_rpy)"/>
+        <arg name="max_vel_x"                value="$(arg max_vel_x)"  />
+        <arg name="max_vel_y"                value="$(arg max_vel_y)"  />
+        <arg name="max_vel_z"                value="$(arg max_vel_z)"  />
+        <arg name="max_vel_yaw"              value="$(arg max_vel_yaw)"/>
     </include>
 
 </launch>

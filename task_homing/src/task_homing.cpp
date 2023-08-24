@@ -7,6 +7,8 @@ using namespace task_interface;
 namespace task_homing
 {
 
+#define MAP_FRAME "map"
+
 void TaskHoming::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* task_manager, const std::string& task_name)
 {
 
@@ -25,6 +27,7 @@ void TaskHoming::init(const ros::NodeHandle& nh, unsigned int priority, TaskMana
   nh_.getParam("battery_topic", battery_topic);
   std::string home_topic = "/home";
   nh_.getParam("home_topic", home_topic);
+
 
   costmap_client_ = std::make_shared<Costmap2DClient>(nh_, tf_listener_.get());
 
@@ -65,7 +68,7 @@ void TaskHoming::onRunning()
   }
   else
   {
-    ROS_WARN("Home navpoint has not been defined!");
+    ROS_WARN("[TaskHoming] Home navpoint has not been defined!");
     setTrigger(Task::IDLE);
   }
 }
@@ -82,7 +85,7 @@ void TaskHoming::entryIdle()
     initial_robot_pose.pose = costmap_client_->getRobotPose();
     initial_robot_pose.pose.position.x += 0.01; // otherwise move base gets stupid when the goal is (0,0)
     initial_robot_pose.header.stamp = ros::Time::now();
-    initial_robot_pose.header.frame_id = "map";
+    initial_robot_pose.header.frame_id = tf_prefix_ + MAP_FRAME;
     addHomeCallback(initial_robot_pose);
     initial_home_set_ = true;
   }
@@ -94,12 +97,12 @@ void TaskHoming::entryPaused()
 
 void TaskHoming::entryRunning()
 {
-  ROS_INFO("Going back home");
+  ROS_INFO("[TaskHoming] Going back home");
 }
 
 void TaskHoming::entryFinished()
 {
-  ROS_INFO("Reached home navpoint");
+  ROS_INFO("[TaskHoming] Reached home navpoint");
 }
 
 void TaskHoming::batteryStateCallback(const sensor_msgs::BatteryState::ConstPtr &msg)

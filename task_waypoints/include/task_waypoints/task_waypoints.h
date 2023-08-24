@@ -25,7 +25,13 @@
 
 #include "task_waypoints/waypoints.h"
 
+#include <task_waypoints/AddWaypoint.h>
+#include <task_waypoints/AddWaypoints.h>
+
+#include <wolf_navigation_utils/common/gps_map_converter.h>
+
 #include <pluginlib/class_list_macros.h>
+#include <tf2_ros/transform_listener.h>
 
 namespace task_waypoints {
 
@@ -36,10 +42,15 @@ public:
 
   typedef std::shared_ptr<TaskWaypoints> Ptr;
 
-  TaskWaypoints() {}
+  TaskWaypoints();
   virtual ~TaskWaypoints() override;
 
   virtual void init(const ros::NodeHandle& nh, unsigned int priority, task_interface::TaskManager* task_manager, const std::string& task_name = "task_waypoints") override;
+
+  bool addWaypointCB(task_waypoints::AddWaypointRequest& req, task_waypoints::AddWaypointResponse& res);
+  bool addWaypointsCB(task_waypoints::AddWaypointsRequest& req, task_waypoints::AddWaypointsResponse& res);
+
+  void setPatrolMode(bool patrol);
 
 protected:
 
@@ -55,22 +66,24 @@ protected:
 
 private:
 
-  void mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude);
-  void gpsToMap(const double& latitude, const double& longitude, geometry_msgs::Pose& map_T_waypoint);
-
+  void addWaypoint(const double& x, const double& y, const double& yaw = 0.0, const bool& global = false, const double& pause_time = 0.0, const int &id = -1);
   void addWaypoint();
   void saveWaypoints();
   void loadWaypoints();
 
   Waypoints::Ptr waypoints_;
+  wolf_navigation_utils::GpsMapConverter::Ptr gps_map_converter_;
 
   bool patrol_mode_;
-  bool gps_enabled_;
 
   std::string waypoints_file_;
-
-  std::string utm_zone_;
   std::string robot_base_frame_;
+
+  ros::ServiceServer add_waypoint_;
+  ros::ServiceServer add_waypoints_;
+
+  std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
+  std::unique_ptr<tf2_ros::TransformListener> tf_listener_;
 
 };
 

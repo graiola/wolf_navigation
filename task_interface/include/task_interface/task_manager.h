@@ -103,6 +103,10 @@ public:
   bool unloadTaskService(task_interface::TaskName::Request& req,
                          task_interface::TaskName::Response& res);
 
+  void resetAllTasks();
+
+  void resetLowerPriorityTasks(const unsigned int& priority);
+
 protected:
 
   void reset();

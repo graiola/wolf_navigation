@@ -9,33 +9,12 @@
 #include <geometry_msgs/PoseStamped.h>
 #include <move_base_msgs/MoveBaseGoal.h>
 #include <move_base_msgs/MoveBaseAction.h>
-#include <tf2/utils.h>
 
 #include <interactive_markers/interactive_marker_server.h>
 #include <interactive_markers/menu_handler.h>
 
 #include <string>
 #include <memory>
-
-inline double getGoalYaw(const move_base_msgs::MoveBaseGoal& goal)
-{
-  tf2::Quaternion q;
-  tf2::fromMsg(goal.target_pose.pose.orientation,q);
-  tf2::Matrix3x3 mat(q);
-  tf2Scalar roll, pitch, yaw;
-  mat.getEulerYPR(yaw,pitch,roll);
-  return yaw;
-}
-
-inline double getPoseYaw(const geometry_msgs::Pose& pose)
-{
-  tf2::Quaternion q;
-  tf2::fromMsg(pose.orientation,q);
-  tf2::Matrix3x3 mat(q);
-  tf2Scalar roll, pitch, yaw;
-  mat.getEulerYPR(yaw,pitch,roll);
-  return yaw;
-}
 
 class Navpoint
 {
@@ -63,13 +42,15 @@ public:
 
   void createTimerMenuEntry();
 
-  void updateGoal(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback);
+  void updateGoalFeedback(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback);
+
+  void updateGoal(const move_base_msgs::MoveBaseGoal &goal);
+
+  void setUpdateConnectionsCallback(boost::function<void()> f);
 
 private:
 
-  void createInteractiveMarker(const visualization_msgs::Marker& marker);
-
-  visualization_msgs::Marker createMarker(const unsigned int& id, const move_base_msgs::MoveBaseGoal& navpoint, const std_msgs::ColorRGBA &color);
+  void createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal, const std_msgs::ColorRGBA &color);
 
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
 
@@ -82,6 +63,10 @@ private:
   double pause_time_;
   bool movable_;
   bool menu_;
+
+  std_msgs::ColorRGBA color_;
+
+  boost::function<void() > update_connections_fun_;
 };
 
 #endif

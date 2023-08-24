@@ -25,13 +25,16 @@
     <arg name="base_frame"      default=""/>
     <arg name="robot_params"    default=""/>
     <arg name="map_file"        default=""/>
+    <arg name="max_vel_x"       default=""/>
+    <arg name="max_vel_y"       default=""/>
+    <arg name="max_vel_z"       default=""/>
+    <arg name="max_vel_yaw"     default=""/>
 
     <!-- Filter the lidar pointcloud -->
     <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
          <param name="tf_prefix"    value="$(arg robot_name)"/>
-         <param name="flat_height"  value="-0.25"/>
          <param name="slope"        value="1.0"/>
-         <param name="new_frame"    value="$(arg base_frame)"/>
+         <param name="flat_frame"   value="$(arg base_frame)"/>
          <param name="pc_topic_in"  value="$(arg lidar_topic)" />
          <param name="pc_topic_out" value="$(arg lidar_topic)_filtered" />
     </node>
@@ -39,9 +42,9 @@
     <!-- TODO Filter the depth camera pointcloud -->
     <!--
     <node pkg="wolf_navigation_utils" type="slope_filter_node" name="depth_filter" output="screen">
-        <param name="flat_height" value="-0.25"/>
-        <param name="slope" value="1.0"/>
-        <param name="new_frame" value="$(arg base_frame)"/>
+        <param name="tf_prefix"    value="$(arg robot_name)"/>
+        <param name="slope"        value="1.0"/>
+        <param name="flat_frame"   value="$(arg base_frame)"/>
         <param name="pc_topic_in"  value="$(arg depth_topic)" />
         <param name="pc_topic_out" value="$(arg depth_topic)_filtered" />
     </node>
@@ -135,6 +138,7 @@
 
     <!-- Pose publisher -->
     <node pkg="wolf_navigation_utils" type="pose_publisher_node" name="pose_publisher_node" output="screen">
+        <param name="tf_prefix"    value="$(arg robot_name)"/>
         <param name="target_frame" value="$(arg base_frame)"/>
         <param name="source_frame" value="$(arg global_frame)"/>
         <param name="topic_out"    value="wolf_navigation/pose"/>
@@ -160,6 +164,7 @@
     <node pkg="task_interface" type="task_manager_node" respawn="false" name="wolf_navigation" output="screen">
           <param name="frequency" value="10.0"/>
           <rosparam file="$(find task_interface)/params/plugins.yaml"  command="load"/>
+          <rosparam file="$(find task_goto)/params/params.yaml"        command="load" subst_value="true"/>
           <rosparam file="$(find task_exploration)/params/params.yaml" command="load" subst_value="true"/>
           <rosparam file="$(find task_homing)/params/params.yaml"      command="load" subst_value="true"/>
           <rosparam file="$(find task_waypoints)/params/params.yaml"   command="load" subst_value="true"/>
@@ -167,8 +172,8 @@
 
     <!-- Rviz -->
     <node name="wolf_rviz" pkg="rviz" type="rviz" output="screen"
-          args="$(eval '-d '+find('wolf_navigation_utils')+'/rviz/navigation.rviz')" if="$(arg rviz_gui)">
-          <remap from="/move_base_simple/goal" to="/$(arg robot_name)/move_base_simple/goal"/>
+          args="$(eval '-d '+find('wolf_navigation_utils')+'/rviz/navigation.rviz' + ' -f '+arg('robot_name')+'/map')" if="$(arg rviz_gui)">
+          <remap from="/move_base_simple/goal" to="/$(arg robot_name)/wolf_navigation/goto/pose"/>
           <remap from="/initialpose" to="/$(arg robot_name)/initialpose"/>
     </node>
 

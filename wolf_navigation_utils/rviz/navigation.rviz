@@ -3,10 +3,9 @@ Panels:
     Help Height: 78
     Name: Displays
     Property Tree Widget:
-      Expanded:
-        - /TF1
+      Expanded: ~
       Splitter Ratio: 0.5
-    Tree Height: 256
+    Tree Height: 170
   - Class: rviz/Selection
     Name: Selection
   - Class: rviz/Tool Properties
@@ -62,70 +61,62 @@ Visualization Manager:
         Expand Link Details: false
         Expand Tree: false
         Link Tree Style: Links in Alphabetic Order
-        camera_chin:
+        base_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        camera_face:
+        d435_bottom_screw_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_color_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_color_optical_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_depth_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_depth_optical_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_left_ir_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_left_ir_optical_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        d435_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        camera_laserscan_link_left:
+        d435_right_ir_frame:
           Alpha: 1
           Show Axes: false
           Show Trail: false
-        camera_laserscan_link_right:
+        d435_right_ir_optical_frame:
           Alpha: 1
           Show Axes: false
           Show Trail: false
-        camera_left:
+        front_rail:
           Alpha: 1
           Show Axes: false
           Show Trail: false
-          Value: true
-        camera_optical_chin:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        camera_optical_face:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        camera_optical_left:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        camera_optical_rearDown:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        camera_optical_right:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        camera_rearDown:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        camera_right:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
         lf_foot:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
         lf_hip:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        lf_hip_shoulder:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -150,11 +141,6 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        lh_hip_shoulder:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
         lh_lowerleg:
           Alpha: 1
           Show Axes: false
@@ -165,17 +151,26 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
+        lidar_mount:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        pack_mount:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        rear_rail:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
         rf_foot:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
         rf_hip:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        rf_hip_shoulder:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -200,31 +195,12 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        rh_hip_shoulder:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
         rh_lowerleg:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
         rh_upperleg:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        rslidar:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        rslidar-16:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        rslidar-16_base_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -266,27 +242,21 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        trunk:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
         trunk_imu:
           Alpha: 1
           Show Axes: false
           Show Trail: false
-          Value: true
-        ultraSound_face:
+        velodyne:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        ultraSound_left:
+        velodyne_base_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        ultraSound_right:
+        velodyne_mount:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -526,118 +496,12 @@ Visualization Manager:
       Queue Size: 100
       Value: true
     - Class: rviz/TF
-      Enabled: true
+      Enabled: false
       Filter (blacklist): ""
       Filter (whitelist): ""
       Frame Timeout: 15
       Frames:
         All Enabled: false
-        base_footprint:
-          Value: true
-        camera_chin:
-          Value: false
-        camera_face:
-          Value: false
-        camera_laserscan_link_left:
-          Value: false
-        camera_laserscan_link_right:
-          Value: false
-        camera_left:
-          Value: false
-        camera_optical_chin:
-          Value: false
-        camera_optical_face:
-          Value: false
-        camera_optical_left:
-          Value: false
-        camera_optical_rearDown:
-          Value: false
-        camera_optical_right:
-          Value: false
-        camera_rearDown:
-          Value: false
-        camera_right:
-          Value: false
-        lf_foot:
-          Value: false
-        lf_hip:
-          Value: false
-        lf_hip_shoulder:
-          Value: false
-        lf_lowerleg:
-          Value: false
-        lf_upperleg:
-          Value: false
-        lh_foot:
-          Value: false
-        lh_hip:
-          Value: false
-        lh_hip_shoulder:
-          Value: false
-        lh_lowerleg:
-          Value: false
-        lh_upperleg:
-          Value: false
-        map:
-          Value: true
-        odom:
-          Value: true
-        rf_foot:
-          Value: false
-        rf_hip:
-          Value: false
-        rf_hip_shoulder:
-          Value: false
-        rf_lowerleg:
-          Value: false
-        rf_upperleg:
-          Value: false
-        rh_foot:
-          Value: false
-        rh_hip:
-          Value: false
-        rh_hip_shoulder:
-          Value: false
-        rh_lowerleg:
-          Value: false
-        rh_upperleg:
-          Value: false
-        rslidar:
-          Value: false
-        rslidar-16:
-          Value: false
-        rslidar-16_base_link:
-          Value: false
-        t265_accel_frame:
-          Value: false
-        t265_fisheye1_frame:
-          Value: false
-        t265_fisheye1_optical_frame:
-          Value: false
-        t265_fisheye2_frame:
-          Value: false
-        t265_fisheye2_optical_frame:
-          Value: false
-        t265_gyro_frame:
-          Value: false
-        t265_link:
-          Value: false
-        t265_odom_frame:
-          Value: false
-        t265_pose_frame:
-          Value: false
-        trunk:
-          Value: false
-        trunk_imu:
-          Value: false
-        ultraSound_face:
-          Value: false
-        ultraSound_left:
-          Value: false
-        ultraSound_right:
-          Value: false
-        world:
-          Value: false
       Marker Alpha: 1
       Marker Scale: 1
       Name: TF
@@ -645,86 +509,9 @@ Visualization Manager:
       Show Axes: true
       Show Names: true
       Tree:
-        map:
-          odom:
-            base_footprint:
-              trunk:
-                camera_chin:
-                  camera_optical_chin:
-                    {}
-                camera_face:
-                  camera_optical_face:
-                    {}
-                camera_left:
-                  camera_laserscan_link_left:
-                    {}
-                  camera_optical_left:
-                    {}
-                camera_rearDown:
-                  camera_optical_rearDown:
-                    {}
-                camera_right:
-                  camera_laserscan_link_right:
-                    {}
-                  camera_optical_right:
-                    {}
-                lf_hip:
-                  lf_hip_shoulder:
-                    {}
-                  lf_upperleg:
-                    lf_lowerleg:
-                      lf_foot:
-                        {}
-                lh_hip:
-                  lh_hip_shoulder:
-                    {}
-                  lh_upperleg:
-                    lh_lowerleg:
-                      lh_foot:
-                        {}
-                rf_hip:
-                  rf_hip_shoulder:
-                    {}
-                  rf_upperleg:
-                    rf_lowerleg:
-                      rf_foot:
-                        {}
-                rh_hip:
-                  rh_hip_shoulder:
-                    {}
-                  rh_upperleg:
-                    rh_lowerleg:
-                      rh_foot:
-                        {}
-                rslidar:
-                  rslidar-16_base_link:
-                    rslidar-16:
-                      {}
-                t265_odom_frame:
-                  t265_pose_frame:
-                    t265_link:
-                      t265_accel_frame:
-                        {}
-                      t265_fisheye1_frame:
-                        t265_fisheye1_optical_frame:
-                          {}
-                      t265_fisheye2_frame:
-                        t265_fisheye2_optical_frame:
-                          {}
-                      t265_gyro_frame:
-                        {}
-                trunk_imu:
-                  {}
-                ultraSound_face:
-                  {}
-                ultraSound_left:
-                  {}
-                ultraSound_right:
-                  {}
-              world:
-                {}
+        {}
       Update Interval: 0
-      Value: true
+      Value: false
     - Alpha: 1
       Axes Length: 1
       Axes Radius: 0.10000000149011612
@@ -733,12 +520,12 @@ Visualization Manager:
       Enabled: true
       Head Length: 0.30000001192092896
       Head Radius: 0.10000000149011612
-      Name: MoveBaseGoal
+      Name: GoToGoal
       Queue Size: 10
       Shaft Length: 1
       Shaft Radius: 0.05000000074505806
       Shape: Axes
-      Topic: move_base_simple/goal
+      Topic: wolf_navigation/goto/pose
       Unreliable: false
       Value: true
     - Class: rviz/InteractiveMarkers
@@ -749,6 +536,14 @@ Visualization Manager:
       Show Descriptions: true
       Show Visual Aids: false
       Update Topic: waypoints/update
+      Value: true
+    - Class: rviz/MarkerArray
+      Enabled: true
+      Marker Topic: waypoints/connections
+      Name: WaypointConnections
+      Namespaces:
+        {}
+      Queue Size: 100
       Value: true
     - Class: rviz/InteractiveMarkers
       Enable Transparency: true
@@ -767,7 +562,7 @@ Visualization Manager:
       Map Frame: map
       Map transform type: NavSatFix Messages and Map Frame
       Name: AerialMapDisplay
-      Object URI: https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png
+      Object URI: https://tile.openstreetmap.org/{z}/{x}/{y}.png
       Topic: gps/fix
       UTM Frame: utm
       UTM Zone: -1
@@ -806,7 +601,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 5.380684852600098
+      Distance: 12.246112823486328
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -814,17 +609,17 @@ Visualization Manager:
         Value: false
       Field of View: 0.7853981852531433
       Focal Point:
-        X: -0.03170314058661461
-        Y: 0.021716181188821793
-        Z: 0.2475319504737854
+        X: 0.6505586504936218
+        Y: 0.2669743597507477
+        Z: 0.4378642737865448
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.5653972625732422
+      Pitch: 0.580397367477417
       Target Frame: <Fixed Frame>
-      Yaw: 4.123604774475098
+      Yaw: 5.1886420249938965
     Saved: ~
 Window Geometry:
   Displays:
@@ -832,7 +627,7 @@ Window Geometry:
   Height: 1016
   Hide Left Dock: false
   Hide Right Dock: false
-  QMainWindow State: 000000ff00000000fd0000000400000000000001560000035afc0200000009fb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005c00fffffffb0000001e0054006f006f006c002000500072006f007000650072007400690065007302000001ed000001df00000185000000a3fb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb000000100044006900730070006c006100790073010000003d0000018b000000c900fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261fb000000120057006f006c006600500061006e0065006c01000001ce000001c90000007d00ffffff000000010000010f0000035afc0200000003fb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000000a00560069006500770073010000003d0000035a000000a400fffffffb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000490000000a9fc0100000001fb0000000a00560069006500770073030000004e00000080000002e10000019700000003000007380000003efc0100000002fb0000000800540069006d0065010000000000000738000003bc00fffffffb0000000800540069006d00650100000000000004500000000000000000000004c70000035a00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  QMainWindow State: 000000ff00000000fd0000000400000000000001560000035afc0200000009fb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005c00fffffffb0000001e0054006f006f006c002000500072006f007000650072007400690065007302000001ed000001df00000185000000a3fb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb000000100044006900730070006c006100790073010000003d00000135000000c900fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261fb000000120057006f006c006600500061006e0065006c01000001780000021f0000009e00ffffff000000010000010f0000035afc0200000003fb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000000a00560069006500770073010000003d0000035a000000a400fffffffb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000490000000a9fc0100000001fb0000000a00560069006500770073030000004e00000080000002e10000019700000003000007380000003efc0100000002fb0000000800540069006d0065010000000000000738000003bc00fffffffb0000000800540069006d00650100000000000004500000000000000000000004c70000035a00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
   Selection:
     collapsed: false
   Time:

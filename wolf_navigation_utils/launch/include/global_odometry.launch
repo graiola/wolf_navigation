@@ -21,7 +21,7 @@
         <remap from="imu/data"          to="$(arg imu_topic)"  />
         <remap from="odometry/filtered" to="$(arg odom_topic)" /> <!-- This odometry should be the output of global odometry -->
 
-        <rosparam command="load" file="$(arg robot_params)/navsat_transform_params.yaml" />
+        <rosparam command="load" file="$(arg robot_params)/navsat_transform_params.yaml" subst_value="true"/>
     </node>
 
     <!-- Robot global localization (map -> odom) -->

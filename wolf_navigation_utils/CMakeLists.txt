@@ -9,6 +9,8 @@ find_package(catkin REQUIRED COMPONENTS
     geometry_msgs
     nav_msgs
     sensor_msgs
+    urdf
+    srdfdom
     tf2
     tf2_ros
     tf2_eigen
@@ -18,7 +20,9 @@ find_package(catkin REQUIRED COMPONENTS
     interactive_markers
     pcl_conversions
     pcl_ros
+    robot_localization
     wolf_controller_utils
+    wolf_msgs
     )
 
 catkin_package(
@@ -32,6 +36,14 @@ include_directories(
   ${catkin_INCLUDE_DIRS}
 )
 
+# costmap library
+add_library(costmap_utils src/costmap/costmap_client.cpp src/costmap/costmap_server.cpp)
+target_link_libraries(costmap_utils ${catkin_LIBRARIES})
+
+# utils library
+add_library(common_utils src/common/navpoint.cpp src/common/map_saver.cpp src/common/gps_map_converter.cpp)
+target_link_libraries(common_utils ${catkin_LIBRARIES})
+
 # point cloud filter
 add_executable(slope_filter_node src/filters/slope_filter_node.cpp)
 target_link_libraries(slope_filter_node ${catkin_LIBRARIES})
@@ -44,14 +56,7 @@ target_link_libraries(pose_publisher_node ${catkin_LIBRARIES})
 add_executable(obstacle_avoidance_node src/common/obstacle_avoidance_node.cpp)
 target_link_libraries(obstacle_avoidance_node ${catkin_LIBRARIES})
 
-# utils library
-add_library(common_utils src/common/navpoint.cpp src/common/map_saver.cpp)
-target_link_libraries(common_utils ${catkin_LIBRARIES})
-
-add_library(costmap_utils src/costmap/costmap_client.cpp src/costmap/costmap_server.cpp)
-target_link_libraries(costmap_utils ${catkin_LIBRARIES})
-
-install(TARGETS slope_filter_node pose_publisher_node obstacle_avoidance_node common_utils costmap_utils
+install(TARGETS common_utils costmap_utils slope_filter_node pose_publisher_node obstacle_avoidance_node
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

@@ -3,13 +3,22 @@
 
 #include <yaml-cpp/yaml.h>
 #include <robot_localization/navsat_conversions.h>
-#include <tf2_ros/transform_listener.h>
 #include <sensor_msgs/NavSatFix.h>
 
+#include <wolf_controller_utils/tools.h>
+
 using namespace task_interface;
+using namespace wolf_navigation_utils;
+using namespace wolf_controller_utils;
 
 namespace task_waypoints
 {
+
+TaskWaypoints::TaskWaypoints()
+{
+  tf_buffer_ = std::make_unique<tf2_ros::Buffer>();
+  tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
+}
 
 void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* task_manager, const std::string& task_name)
 {
@@ -29,29 +38,51 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   #ifdef RT_GUI
   if(spawn_interface_)
   {
-    rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),&patrol_mode_);
+    rt_gui::RtGuiClient::getIstance().addBool(getTaskName(),std::string("Patrol mode"),patrol_mode_,boost::bind(&TaskWaypoints::setPatrolMode, this, _1));
     rt_gui::RtGuiClient::getIstance().addTrigger(getTaskName(),std::string("Add waypoint"),boost::bind(&TaskWaypoints::addWaypoint ,this));
     rt_gui::RtGuiClient::getIstance().addTrigger(getTaskName(),std::string("Save waypoints"),boost::bind(&TaskWaypoints::saveWaypoints ,this));
     rt_gui::RtGuiClient::getIstance().addTrigger(getTaskName(),std::string("Load waypoints"),boost::bind(&TaskWaypoints::loadWaypoints ,this));
   }
   #endif
 
-  // Get the utm zone if we are performing outdoor navigation
-  auto gps_msg = ros::topic::waitForMessage<sensor_msgs::NavSatFix>(gps_topic,nh_,ros::Duration(3.0));
-  if(gps_msg != nullptr)
-  {
-    // Get the UTM zone from the GPS signal
-    double utm_y, utm_x;
-    RobotLocalization::NavsatConversions::LLtoUTM(gps_msg->latitude, gps_msg->longitude, utm_y, utm_x, utm_zone_);
-    gps_enabled_ = true;
-  }
-  else
-  {
-    ROS_WARN("Can not retrieve utm zone from the GPS topic, be sure that %s is being published, proceeding without it...",gps_topic.c_str());
-    gps_enabled_ = false;
-  }
+  waypoints_= std::make_shared<Waypoints>(waypoints_topic);
 
-  waypoints_.reset(new Waypoints(waypoints_topic));
+  gps_map_converter_ = std::make_shared<GpsMapConverter>(nh_);
+  gps_map_converter_->init(tf_prefix_,gps_topic,MAP_FRAME,UTM_FRAME);
+
+  // Add ROS services
+  add_waypoint_  = nh_.advertiseService("add_waypoint",  &TaskWaypoints::addWaypointCB, this);
+  add_waypoints_ = nh_.advertiseService("add_waypoints", &TaskWaypoints::addWaypointsCB, this);
+}
+
+bool TaskWaypoints::addWaypointsCB(task_waypoints::AddWaypointsRequest& req, task_waypoints::AddWaypointsResponse& res)
+{
+  const auto wps = req.waypoints;
+  for(unsigned int i=0; i<wps.size(); i++)
+  {
+    const auto  wp = wps[i];
+    addWaypoint(wp.x,wp.y,wp.yaw,wp.global_coord,wp.hold,wp.header.seq);
+  }
+  res.success = true;
+  return res.success;
+}
+
+void TaskWaypoints::setPatrolMode(bool patrol)
+{
+  patrol_mode_ = patrol;
+  if(waypoints_)
+  {
+    waypoints_->setConnectEnds(patrol_mode_);
+    waypoints_->updateConnections();
+  }
+}
+
+bool TaskWaypoints::addWaypointCB(task_waypoints::AddWaypointRequest& req, task_waypoints::AddWaypointResponse& res)
+{
+  const auto wp = req.waypoint;
+  addWaypoint(wp.x,wp.y,wp.yaw,wp.global_coord,wp.hold,wp.header.seq);
+  res.success = true;
+  return res.success;
 }
 
 TaskWaypoints::~TaskWaypoints()
@@ -84,18 +115,17 @@ void TaskWaypoints::onRunning()
           waypoints_->moveToNextWaypoint();
         else
           waypoints_->removeWaypoint(id);
-        ROS_INFO("Reached waypoint %i",id);
+        ROS_INFO("[TaskWaypoints] Reached waypoint %i",id);
       }
       else if (task_manager_->isGoalAborted())
       {
-        ROS_WARN("Can not reach waypoint %i, aborted",id);
+        ROS_WARN("[TaskWaypoints] Can not reach waypoint %i, aborted",id);
         setTrigger(Task::PAUSED);
       }
     }
   }
-  else {
+  else
     setTrigger(Task::FINISHED);
-  }
 }
 
 void TaskWaypoints::onFinished()
@@ -104,105 +134,59 @@ void TaskWaypoints::onFinished()
 
 void TaskWaypoints::entryIdle()
 {
-  ROS_INFO("Reset all waypoints");
+  ROS_INFO("[TaskWaypoints] Reset all waypoints");
   waypoints_->removeAllWaypoints();
 }
 
 void TaskWaypoints::entryPaused()
 {
-  ROS_INFO("Stop tracking the current waypoint");
+  ROS_INFO("[TaskWaypoints] Stop tracking the current waypoint");
 }
 
 void TaskWaypoints::entryRunning()
 {
-  ROS_INFO("Start tracking waypoints");
+  ROS_INFO("[TaskWaypoints] Start tracking waypoints");
 }
 
 void TaskWaypoints::entryFinished()
 {
-  ROS_INFO("Finished tracking waypoints");
-}
-
-void TaskWaypoints::mapToGps(const geometry_msgs::Pose& map_T_waypoint, double& latitude, double& longitude)
-{
-  tf2_ros::Buffer tf_buffer;
-  tf2_ros::TransformListener tf_listener(tf_buffer);
-  geometry_msgs::Pose utm_T_waypoint;
-  geometry_msgs::TransformStamped utm_T_map;
-
-  try
-  {
-    utm_T_map = tf_buffer.lookupTransform("utm", "map", ros::Time(0), ros::Duration(5.0));
-  }
-  catch (tf2::TransformException &ex)
-  {
-    ROS_ERROR("%s",ex.what());
-    return;
-  }
-
-  tf2::doTransform(map_T_waypoint,utm_T_waypoint,utm_T_map);
-
-  RobotLocalization::NavsatConversions::UTMtoLL(utm_T_waypoint.position.y,
-                                                utm_T_waypoint.position.x,
-                                                utm_zone_,
-                                                latitude,
-                                                longitude);
-}
-
-void TaskWaypoints::gpsToMap(const double& latitude, const double& longitude, geometry_msgs::Pose& map_T_waypoint)
-{
-  tf2_ros::Buffer tf_buffer;
-  tf2_ros::TransformListener tf_listener(tf_buffer);
-  geometry_msgs::Pose utm_T_waypoint;
-  geometry_msgs::TransformStamped map_T_utm;
-
-  try
-  {
-    map_T_utm = tf_buffer.lookupTransform("map", "utm", ros::Time(0), ros::Duration(5.0));
-  }
-  catch (tf2::TransformException &ex)
-  {
-    ROS_ERROR("%s",ex.what());
-    return;
-  }
-
-  double utm_x, utm_y;
-  RobotLocalization::NavsatConversions::LLtoUTM(latitude,
-                                                longitude,
-                                                utm_y,
-                                                utm_x,
-                                                utm_zone_);
-
-  utm_T_waypoint.position.x = utm_x;
-  utm_T_waypoint.position.y = utm_y;
-  utm_T_waypoint.position.z = 0.0;
-  utm_T_waypoint.orientation.w = 1.0;
-  utm_T_waypoint.orientation.x = 0.0;
-  utm_T_waypoint.orientation.y = 0.0;
-  utm_T_waypoint.orientation.z = 0.0;
-
-  tf2::doTransform(utm_T_waypoint,map_T_waypoint,map_T_utm);
+  ROS_INFO("[TaskWaypoints] Finished tracking waypoints");
 }
 
 void TaskWaypoints::addWaypoint()
 {
   // Retrive current robot position
-  tf2_ros::Buffer tf_buffer;
-  tf2_ros::TransformListener tf_listener(tf_buffer);
   geometry_msgs::Pose utm_T_waypoint;
   geometry_msgs::TransformStamped map_T_robot;
 
   try
   {
-    map_T_robot = tf_buffer.lookupTransform("map", robot_base_frame_, ros::Time(0), ros::Duration(2.0));
+    map_T_robot = tf_buffer_->lookupTransform(tf_prefix_+MAP_FRAME, tf_prefix_+robot_base_frame_, ros::Time(0), ros::Duration(2.0));
   }
   catch (tf2::TransformException &ex)
   {
-    ROS_ERROR("%s",ex.what());
+    ROS_ERROR("[TaskWaypoints] %s",ex.what());
     return;
   }
 
   waypoints_->addWaypoint(map_T_robot);
+}
+
+void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& yaw, const bool& global, const double& pause_time, const int& id)
+{
+  geometry_msgs::PoseStamped map_T_waypoint;
+  map_T_waypoint.header.frame_id = tf_prefix_ + MAP_FRAME;
+
+  if(global && gps_map_converter_->isGpsEnabled())
+    gps_map_converter_->gpsToMap(x,y,yaw,map_T_waypoint.pose);
+  else
+  {
+    map_T_waypoint.pose.position.x = x;
+    map_T_waypoint.pose.position.y = y;
+    map_T_waypoint.pose.position.z = 0.0;
+    yawToPose(yaw,map_T_waypoint.pose);
+  }
+  waypoints_->addWaypoint(map_T_waypoint,pause_time,id);
 }
 
 void TaskWaypoints::saveWaypoints()
@@ -227,22 +211,26 @@ void TaskWaypoints::saveWaypoints()
       map_coordinates[2] = getPoseYaw(map_T_waypoint);
       pause_time = waypoints_list[i]->getPauseTime();
 
-      if(gps_enabled_)
+      if(gps_map_converter_->isGpsEnabled())
       {
-        unsigned int n = 5;
+        unsigned int n = 5; // Perform an average over n cycles
         double latitude_sum = 0.0;
         double longitude_sum = 0.0;
+        double yaw_sum = 0.0;
         double latitude = 0.0;
         double longitude = 0.0;
+        double yaw = 0.0;
+
         for(unsigned int i = 0; i<n; i++)
         {
-          mapToGps(map_T_waypoint,latitude,longitude);
+          gps_map_converter_->mapToGps(map_T_waypoint,latitude,longitude,yaw);
           latitude_sum += latitude;
           longitude_sum += longitude;
+          yaw_sum += yaw;
         }
         gps_coordinates[0] = latitude_sum/n;
         gps_coordinates[1] = longitude_sum/n;
-        gps_coordinates[2] = getPoseYaw(map_T_waypoint);
+        gps_coordinates[2] = yaw_sum/n;
       }
 
       config << YAML::BeginMap;
@@ -258,16 +246,15 @@ void TaskWaypoints::saveWaypoints()
   std::ofstream fout(waypoints_file_);
   fout << config.c_str();
 
-  ROS_INFO("Waypoints saved to %s",waypoints_file_.c_str());
+  ROS_INFO("[TaskWaypoints] Waypoints saved to %s",waypoints_file_.c_str());
 }
 
 void TaskWaypoints::loadWaypoints()
 {
 
-  ROS_INFO("Load waypoints from %s",waypoints_file_.c_str());
+  ROS_INFO("[TaskWaypoints] Load waypoints from %s",waypoints_file_.c_str());
 
   move_base_msgs::MoveBaseGoal goal;
-  tf2::Quaternion q;
   geometry_msgs::Pose map_T_waypoint;
 
   waypoints_->removeAllWaypoints();
@@ -285,53 +272,47 @@ void TaskWaypoints::loadWaypoints()
       // checks
       if(map_coordinates.size()!=3)
       {
-        ROS_ERROR("Wrong map_coords dimensions");
+        ROS_ERROR("[TaskWaypoints] Wrong map_coords dimensions");
         return;
       }
 
       if(gps_coordinates.size()!=3)
       {
-        ROS_ERROR("Wrong gps_coords dimensions");
+        ROS_ERROR("[TaskWaypoints] Wrong gps_coords dimensions");
         return;
       }
 
-      if(gps_enabled_)
+      if(gps_map_converter_->isGpsEnabled())
       {
-        unsigned int n = 5;
+        unsigned int n = 5; // Perform an average over n cycles
         double x_sum = 0.0;
         double y_sum = 0.0;
+        double yaw_sum = 0.0;
         for(unsigned int i = 0; i<n; i++)
         {
-          gpsToMap(gps_coordinates[0],gps_coordinates[1],map_T_waypoint);
+          gps_map_converter_->gpsToMap(gps_coordinates[0],gps_coordinates[1],gps_coordinates[2],map_T_waypoint);
           x_sum += map_T_waypoint.position.x;
           y_sum += map_T_waypoint.position.y;
+          yaw_sum += getPoseYaw(map_T_waypoint);
         }
         map_T_waypoint.position.x = x_sum/n;
         map_T_waypoint.position.y = y_sum/n;
         map_T_waypoint.position.z = 0;
-        q.setRPY(0.0,0.0,gps_coordinates[2]); // NOTE: this is the same as map_coordinates[2]
-        map_T_waypoint.orientation.w = q.w();
-        map_T_waypoint.orientation.x = q.x();
-        map_T_waypoint.orientation.y = q.y();
-        map_T_waypoint.orientation.z = q.z();
+        yawToPose(yaw_sum/n,map_T_waypoint);
       }
       else
       {
         map_T_waypoint.position.x = map_coordinates[0];
         map_T_waypoint.position.y = map_coordinates[1];
         map_T_waypoint.position.z = 0;
-        q.setRPY(0.0,0.0,map_coordinates[2]);
-        map_T_waypoint.orientation.w = q.w();
-        map_T_waypoint.orientation.x = q.x();
-        map_T_waypoint.orientation.y = q.y();
-        map_T_waypoint.orientation.z = q.z();
+        yawToPose(map_coordinates[2],map_T_waypoint);
       }
 
-      goal.target_pose.header.frame_id = "map";
+      goal.target_pose.header.frame_id = tf_prefix_+MAP_FRAME;
       goal.target_pose.pose.position = map_T_waypoint.position;
       goal.target_pose.pose.orientation = map_T_waypoint.orientation;
 
-      waypoints_->addWaypoint(goal,id,pause_time);
+      waypoints_->addWaypoint(goal,pause_time,id);
   }
 }
 

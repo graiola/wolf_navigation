@@ -9,11 +9,13 @@
 #include <actionlib/client/simple_action_client.h>
 #include <move_base/move_base.h>
 #include <tf2/utils.h>
+#include <visualization_msgs/MarkerArray.h>
 
 #include <deque>
 #include <mutex>
 
 #include "wolf_navigation_utils/common/navpoint.h"
+#include "wolf_navigation_utils/common/common.h"
 
 class Waypoints
 {
@@ -26,15 +28,13 @@ public:
 
   ~Waypoints()  {}
 
-  void addWaypoint(const move_base_msgs::MoveBaseGoal& waypoint, const unsigned int& id, const double& pause_time = 0.0);
+  void addWaypoint(const move_base_msgs::MoveBaseGoal& waypoint, const double& pause_time = 0.0, const int& id = -1);
 
-  void addWaypoint(const move_base_msgs::MoveBaseGoal& waypoint, const double& pause_time = 0.0);
+  void addWaypoint(const geometry_msgs::PoseStamped& waypoint, const double& pause_time = 0.0, const int& id = -1);
 
-  void addWaypoint(const geometry_msgs::PoseStamped& waypoint, const double& pause_time = 0.0);
+  void addWaypoint(const geometry_msgs::PointStamped& waypoint, const double& pause_time = 0.0, const int& id = -1);
 
-  void addWaypoint(const geometry_msgs::PointStamped& waypoint, const double& pause_time = 0.0);
-
-  void addWaypoint(const geometry_msgs::TransformStamped& waypoint, const double& pause_time = 0.0);
+  void addWaypoint(const geometry_msgs::TransformStamped& waypoint, const double& pause_time = 0.0, const int& id = -1);
 
   void addWaypointCallback(const geometry_msgs::PoseStamped& waypoint);
 
@@ -56,7 +56,15 @@ public:
 
   const std::deque<Navpoint::Ptr>& getWaypointsList();
 
+  void setConnectEnds(const bool& connect);
+
+  void updateConnections();
+
 private:
+
+  unsigned int assignId();
+
+  visualization_msgs::Marker createArrow(const int& id, const std::string& frame);
 
   Navpoint *getWaypoint(const int& idx) const;
 
@@ -65,9 +73,12 @@ private:
 
   ros::NodeHandle nh_;
 
-  //std::shared_ptr<MoveBaseClient> move_base_;
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
   ros::Subscriber add_waypoint_sub_;
+  ros::Publisher connections_pub_;
+
+  bool connect_ends_;
+
 };
 
 #endif

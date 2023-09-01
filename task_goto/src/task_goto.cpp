@@ -85,7 +85,7 @@ bool TaskGoto::setAcceptanceRadius(double radius)
     return false;
 }
 
-bool TaskGoto::setAcceptanceRadiusCB(wolf_msgs::float32Request &req, wolf_msgs::float32Response &res)
+bool TaskGoto::setAcceptanceRadiusCB(wolf_msgs::Float32Request &req, wolf_msgs::Float32Response &res)
 {
   res.success = setAcceptanceRadius(req.data);
   return res.success;

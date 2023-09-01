@@ -230,14 +230,14 @@ bool TaskManager::isGoalChanged()
   return same_goal_;
 }
 
-bool TaskManager::loadTaskService(task_interface::TaskInfo::Request &req, task_interface::TaskInfo::Response &res)
+bool TaskManager::loadTaskService(wolf_msgs::TaskInfo::Request &req, wolf_msgs::TaskInfo::Response &res)
 {
   TaskInfo task(req.plugin,req.name,req.priority);
   res.success = loadTask(task);
   return res.success;
 }
 
-bool TaskManager::unloadTaskService(task_interface::TaskName::Request &req, task_interface::TaskName::Response &res)
+bool TaskManager::unloadTaskService(wolf_msgs::TaskName::Request &req, wolf_msgs::TaskName::Response &res)
 {
   res.success = unloadTask(req.name);
   return res.success;

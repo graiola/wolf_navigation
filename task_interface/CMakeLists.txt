@@ -9,21 +9,12 @@ find_package(catkin REQUIRED COMPONENTS
   nav_msgs
   actionlib
   actionlib_msgs
-  message_generation
   wolf_controller_utils
   wolf_navigation_utils
+  wolf_msgs
 )
 
 find_package(rt_gui QUIET)
-
-add_service_files(
-  FILES
-  TaskInfo.srv
-  TaskName.srv
-)
-
-generate_messages()
-
 
 if(${rt_gui_FOUND})
     message(STATUS "Found rt_gui, creating interfaces for task_interface.")
@@ -41,6 +32,8 @@ catkin_package(
     roscpp
     pluginlib
     wolf_controller_utils
+    wolf_navigation_utils
+    wolf_msgs
   INCLUDE_DIRS include
   LIBRARIES task_interface
 )
@@ -62,7 +55,6 @@ include_directories(
 add_library(task_interface
   src/task_interface.cpp
 )
-add_dependencies(task_interface ${task_interface_EXPORTED_TARGETS})
 target_link_libraries(task_interface ${catkin_LIBRARIES} ${rt_gui_LIBRARIES})
 
 add_executable(task_manager_node

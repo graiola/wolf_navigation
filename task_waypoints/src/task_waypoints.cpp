@@ -55,7 +55,7 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   add_waypoints_ = nh_.advertiseService("add_waypoints", &TaskWaypoints::addWaypointsCB, this);
 }
 
-bool TaskWaypoints::addWaypointsCB(task_waypoints::AddWaypointsRequest& req, task_waypoints::AddWaypointsResponse& res)
+bool TaskWaypoints::addWaypointsCB(wolf_msgs::AddWaypointsRequest& req, wolf_msgs::AddWaypointsResponse& res)
 {
   const auto wps = req.waypoints;
   for(unsigned int i=0; i<wps.size(); i++)
@@ -77,7 +77,7 @@ void TaskWaypoints::setPatrolMode(bool patrol)
   }
 }
 
-bool TaskWaypoints::addWaypointCB(task_waypoints::AddWaypointRequest& req, task_waypoints::AddWaypointResponse& res)
+bool TaskWaypoints::addWaypointCB(wolf_msgs::AddWaypointRequest& req, wolf_msgs::AddWaypointResponse& res)
 {
   const auto wp = req.waypoint;
   addWaypoint(wp.x,wp.y,wp.yaw,wp.global_coord,wp.hold,wp.header.seq);

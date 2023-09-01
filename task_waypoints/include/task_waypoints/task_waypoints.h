@@ -25,8 +25,8 @@
 
 #include "task_waypoints/waypoints.h"
 
-#include <task_waypoints/AddWaypoint.h>
-#include <task_waypoints/AddWaypoints.h>
+#include <wolf_msgs/AddWaypoint.h>
+#include <wolf_msgs/AddWaypoints.h>
 
 #include <wolf_navigation_utils/common/gps_map_converter.h>
 
@@ -47,8 +47,8 @@ public:
 
   virtual void init(const ros::NodeHandle& nh, unsigned int priority, task_interface::TaskManager* task_manager, const std::string& task_name = "task_waypoints") override;
 
-  bool addWaypointCB(task_waypoints::AddWaypointRequest& req, task_waypoints::AddWaypointResponse& res);
-  bool addWaypointsCB(task_waypoints::AddWaypointsRequest& req, task_waypoints::AddWaypointsResponse& res);
+  bool addWaypointCB(wolf_msgs::AddWaypointRequest& req, wolf_msgs::AddWaypointResponse& res);
+  bool addWaypointsCB(wolf_msgs::AddWaypointsRequest& req, wolf_msgs::AddWaypointsResponse& res);
 
   void setPatrolMode(bool patrol);
 

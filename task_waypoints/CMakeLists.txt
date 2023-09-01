@@ -10,9 +10,7 @@ find_package(catkin REQUIRED COMPONENTS
   task_interface
   wolf_controller_utils
   wolf_navigation_utils
-  std_msgs
-  message_generation
-  message_runtime
+  wolf_msgs
 )
 
 ## Find rt_gui quietly
@@ -29,21 +27,6 @@ endif()
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "/usr/share/cmake/geographiclib/")
 find_package(GeographicLib REQUIRED)
 
-add_message_files(FILES
-    Waypoint.msg
-)
-
-add_service_files(
-    FILES
-    AddWaypoint.srv
-    AddWaypoints.srv
-)
-
-generate_messages(
-    DEPENDENCIES
-    std_msgs
-)
-
 ###################################
 ## catkin specific configuration ##
 ###################################
@@ -53,7 +36,9 @@ catkin_package(
     pluginlib
     robot_localization
     task_interface
+    wolf_controller_utils
     wolf_navigation_utils
+    wolf_msgs
 )
 
 ###########
@@ -75,7 +60,6 @@ add_library(task_waypoints
   src/task_waypoints.cpp
 )
 target_link_libraries(task_waypoints ${catkin_LIBRARIES} ${rt_gui_LIBRARIES} yaml-cpp ${GeographicLib_LIBRARIES})
-add_dependencies(task_waypoints ${task_waypoints_EXPORTED_TARGETS})
 
 
 #############

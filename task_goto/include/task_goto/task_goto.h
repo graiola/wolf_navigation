@@ -23,7 +23,7 @@
 
 #include <task_interface/task_interface.h>
 #include <wolf_navigation_utils/common/gps_map_converter.h>
-#include <wolf_msgs/float32.h>
+#include <wolf_msgs/Float32.h>
 #include <geometry_msgs/PoseStamped.h>
 #include <sensor_msgs/NavSatFix.h>
 #include <pluginlib/class_list_macros.h>
@@ -58,7 +58,7 @@ private:
 
   bool setAcceptanceRadius(double radius);
 
-  bool setAcceptanceRadiusCB(wolf_msgs::float32Request& req, wolf_msgs::float32Response& res);
+  bool setAcceptanceRadiusCB(wolf_msgs::Float32Request& req, wolf_msgs::Float32Response& res);
 
   bool checkAcceptanceRadius(const geometry_msgs::Pose& pose);
 

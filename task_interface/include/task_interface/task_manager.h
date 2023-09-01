@@ -23,8 +23,8 @@
 
 
 #include <task_interface/task_interface.h>
-#include <task_interface/TaskInfo.h>
-#include <task_interface/TaskName.h>
+#include <wolf_msgs/TaskInfo.h>
+#include <wolf_msgs/TaskName.h>
 
 // STD
 #include <mutex>
@@ -97,11 +97,11 @@ public:
 
   bool isGoalChanged();
 
-  bool loadTaskService(task_interface::TaskInfo::Request& req,
-                       task_interface::TaskInfo::Response& res);
+  bool loadTaskService(wolf_msgs::TaskInfo::Request& req,
+                       wolf_msgs::TaskInfo::Response& res);
 
-  bool unloadTaskService(task_interface::TaskName::Request& req,
-                         task_interface::TaskName::Response& res);
+  bool unloadTaskService(wolf_msgs::TaskName::Request& req,
+                         wolf_msgs::TaskName::Response& res);
 
   void resetAllTasks();
 

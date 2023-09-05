@@ -132,6 +132,7 @@ sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan  \
                      ros-${ROS_DISTRO}-slam-toolbox             \
                      ros-${ROS_DISTRO}-slam-toolbox-msgs        \
                      ros-${ROS_DISTRO}-slam-toolbox-rviz        \
+                     ros-${ROS_DISTRO}-srdfdom                  \
                      -y
 ```
 

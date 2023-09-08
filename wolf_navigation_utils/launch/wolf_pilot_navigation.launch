@@ -17,11 +17,11 @@
     </include>
 
     <!-- Convert joint states to TF transforms for rviz, etc -->
-    <node name="$(anon state_publisher)" pkg="robot_state_publisher" type="robot_state_publisher" respawn="false" output="log">
+    <!--<node name="$(anon state_publisher)" pkg="robot_state_publisher" type="robot_state_publisher" respawn="false" output="log">
         <param name="ignore_timestamp"   value="true"/>
         <remap from="robot_description"  to="$(arg robot_name)/robot_description"/>
         <remap from="joint_states"       to="$(arg robot_name)/joint_states"/>
-    </node>
+    </node>-->
 
     <!-- Rviz -->
     <node name="pilot_rviz" pkg="rviz" type="rviz" output="screen"

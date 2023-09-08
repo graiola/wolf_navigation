@@ -1,29 +1,33 @@
 services:
- - name: /task_interface/update_trigger
+ - name: /wolf_navigation/update_trigger
    type: rt_gui/Void
- - name: /task_interface/update_text
+ - name: /wolf_navigation/update_text
    type: rt_gui/Text
- - name: /task_interface/update_list
+ - name: /wolf_navigation/update_list
    type: rt_gui/List
- - name: /task_interface/update_label
+ - name: /wolf_navigation/update_label
    type: rt_gui/Text
- - name: /task_interface/update_int
+ - name: /wolf_navigation/update_int
    type: rt_gui/Int
- - name: /task_interface/update_double
+ - name: /wolf_navigation/update_double
    type: rt_gui/Double
- - name: /task_interface/update_bool
+ - name: /wolf_navigation/update_bool
    type: rt_gui/Bool
- - name: /controller/update_trigger
+ - name: /wolf_navigation/update_check
+   type: rt_gui/Check
+ - name: /wolf_controller/update_trigger
    type: rt_gui/Void
- - name: /controller/update_text
+ - name: /wolf_controller/update_text
    type: rt_gui/Text
- - name: /controller/update_list
+ - name: /wolf_controller/update_list
    type: rt_gui/List
- - name: /controller/update_label
+ - name: /wolf_controller/update_label
    type: rt_gui/Text
- - name: /controller/update_int
+ - name: /wolf_controller/update_int
    type: rt_gui/Int
- - name: /controller/update_double
+ - name: /wolf_controller/update_double
    type: rt_gui/Double
- - name: /controller/update_bool
+ - name: /wolf_controller/update_bool
    type: rt_gui/Bool
+ - name: /wolf_controller/update_check
+   type: rt_gui/Check

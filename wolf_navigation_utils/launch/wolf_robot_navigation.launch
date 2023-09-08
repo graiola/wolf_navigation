@@ -54,13 +54,6 @@
     <!-- Remap joint_states -->
     <remap from="joint_states" to="$(arg robot_name)/joint_states"/>
 
-    <!-- Launch nimbro network -->
-    <include file="$(find wolf_navigation_utils)/launch/include/nimbro_robot.launch">
-        <arg name="target"        value="$(arg target)" />
-        <arg name="camera_topic"  value="$(arg camera_topic)" />
-        <arg name="nimbro_params" value="$(arg nimbro_params)" />
-    </include>
-
     <!-- Start navigation module -->
     <include file="$(find wolf_navigation_utils)/launch/wolf_navigation.launch">
         <arg name="robot_name"        value="$(arg robot_name)"/>
@@ -96,5 +89,21 @@
         <arg name="gazebo"            value="$(arg gazebo)" />
         <arg name="launch_controller" value="$(arg launch_controller)" />
     </include>
+
+    <!-- Launch nimbro network -->
+    <group if="$(eval robot_name != '')">
+        <include file="$(find wolf_navigation_utils)/launch/include/nimbro_robot.launch" ns="$(arg robot_name)">
+            <arg name="target"        value="$(arg target)" />
+            <arg name="camera_topic"  value="$(arg camera_topic)" />
+            <arg name="nimbro_params" value="$(arg nimbro_params)" />
+        </include>
+    </group>
+    <group if="$(eval robot_name == '')">
+        <include file="$(find wolf_navigation_utils)/launch/include/nimbro_robot.launch">
+            <arg name="target"        value="$(arg target)" />
+            <arg name="camera_topic"  value="$(arg camera_topic)" />
+            <arg name="nimbro_params" value="$(arg nimbro_params)" />
+        </include>
+    </group>
 
 </launch>

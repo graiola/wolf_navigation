@@ -1,19 +1,19 @@
 topics:
-- name: "/waypoints"
+- name: "/$(arg robot_name)/waypoints"
   compress: true
   rate: 10.0
-- name: "/home"
+- name: "/$(arg robot_name)/home"
   compress: true
   rate: 10.0
-- name: "/waypoints/feedback"
+- name: "/$(arg robot_name)/waypoints/feedback"
   compress: true
   rate: 10.0
-- name: "/home/feedback"
+- name: "/$(arg robot_name)/home/feedback"
   compress: true
   rate: 10.0
-- name: "/wolf_navigation/goto/pose"
+- name: "/$(arg robot_name)/wolf_navigation/goto/pose"
   compress: true
   rate: 10.0
-- name: "/initialpose"
+- name: "/$(arg robot_name)/initialpose"
   compress: true
   rate: 10.0

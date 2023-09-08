@@ -1,19 +1,19 @@
 services:
- - name: /wolf_navigation/update_trigger
+ - name: /$(arg robot_name)/wolf_navigation/update_trigger
    type: rt_gui/Void
- - name: /wolf_navigation/update_text
+ - name: /$(arg robot_name)/wolf_navigation/update_text
    type: rt_gui/Text
- - name: /wolf_navigation/update_list
+ - name: /$(arg robot_name)/wolf_navigation/update_list
    type: rt_gui/List
- - name: /wolf_navigation/update_label
+ - name: /$(arg robot_name)/wolf_navigation/update_label
    type: rt_gui/Text
- - name: /wolf_navigation/update_int
+ - name: /$(arg robot_name)/wolf_navigation/update_int
    type: rt_gui/Int
- - name: /wolf_navigation/update_double
+ - name: /$(arg robot_name)/wolf_navigation/update_double
    type: rt_gui/Double
- - name: /wolf_navigation/update_bool
+ - name: /$(arg robot_name)/wolf_navigation/update_bool
    type: rt_gui/Bool
- - name: /wolf_navigation/update_check
+ - name: /$(arg robot_name)/wolf_navigation/update_check
    type: rt_gui/Check
  - name: /wolf_controller/update_trigger
    type: rt_gui/Void

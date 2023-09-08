@@ -5,6 +5,9 @@
         <arg name="camera_topic"  default="" />
 	<arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />
 
+        <!-- tf_throttle -->
+        <remap from="/$(arg robot_name)/tf_throttle/tf" to="/$(arg robot_name)/tf"/>
+
 	<!-- The sender node -->
         <node name="pilot_udp_sender" pkg="nimbro_topic_transport" type="udp_sender" output="screen">
 

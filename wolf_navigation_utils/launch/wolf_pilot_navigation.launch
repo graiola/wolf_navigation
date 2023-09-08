@@ -33,6 +33,7 @@
     <!-- Launch nimbro network -->
     <group if="$(eval robot_name != '')">
         <include file="$(find wolf_navigation_utils)/launch/include/nimbro_pilot.launch" ns="$(arg robot_name)">
+            <arg name="robot_name"    value="$(arg robot_name)" />
             <arg name="target"        value="$(arg target)" />
             <arg name="camera_topic"  value="$(arg camera_topic)" />
             <arg name="nimbro_params" value="$(arg nimbro_params)" />
@@ -40,6 +41,7 @@
     </group>
     <group if="$(eval robot_name == '')">
         <include file="$(find wolf_navigation_utils)/launch/include/nimbro_pilot.launch">
+            <arg name="robot_name"    value="$(arg robot_name)" />
             <arg name="target"        value="$(arg target)" />
             <arg name="camera_topic"  value="$(arg camera_topic)" />
             <arg name="nimbro_params" value="$(arg nimbro_params)" />

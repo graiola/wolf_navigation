@@ -1,5 +1,6 @@
 <?xml version="1.0" ?>
 <launch>
+        <arg name="robot_name"    default="" />
         <arg name="target"        default="pilot" />
         <arg name="camera_topic"  default="" />
 	<arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />

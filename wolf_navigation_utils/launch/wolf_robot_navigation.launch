@@ -45,20 +45,10 @@
     <arg name="global_planner" default="navfn/NavfnROS"/>
     <arg name="cmd_vel_topic"  default="wolf_controller/twist" />
 
-    <!-- Robot specific navigation params -->
-    <arg name="robot_params" default="$(eval find(arg('robot_model') + '_description') + '/params/navigation')"/>
-
-    <!-- Map server file -->
-    <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
-
-    <!-- Remap joint_states -->
-    <remap from="joint_states" to="$(arg robot_name)/joint_states"/>
-
     <!-- Start navigation module -->
     <include file="$(find wolf_navigation_utils)/launch/wolf_navigation.launch">
         <arg name="robot_name"        value="$(arg robot_name)"/>
         <arg name="robot_model"       value="$(arg robot_model)"/>
-        <arg name="robot_params"      value="$(arg robot_params)"/>
         <arg name="world_name"        value="$(arg world_name)" />
         <arg name="local_planner"     value="$(arg local_planner)" />
         <arg name="global_planner"    value="$(arg global_planner)"/>
@@ -77,7 +67,6 @@
         <arg name="task_gui"          value="$(arg task_gui)" />
         <arg name="robot_odom"        value="$(arg robot_odom)" />
         <arg name="visual_odom"       value="$(arg visual_odom)" />
-        <arg name="map_file"          value="$(arg map_file)" />
         <arg name="cmd_vel_topic"     value="$(arg cmd_vel_topic)" />
         <arg name="rqt_gui"           value="false" />
         <arg name="rviz_gui"          value="$(arg rviz_gui)" />

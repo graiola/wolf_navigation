@@ -17,7 +17,7 @@
 	
         <node name="robot_udp_receiver" pkg="nimbro_topic_transport" type="udp_receiver" output="screen">
                 <param name="port" value="17002" />
-		<param name="drop_repeated_msgs" value="true" />	
+                <param name="drop_repeated_msgs" value="false" />
 	</node>
 
         <node name="robot_udp_server" pkg="nimbro_service_transport" type="udp_server" output="screen">

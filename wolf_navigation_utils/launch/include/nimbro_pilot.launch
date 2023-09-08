@@ -4,9 +4,10 @@
         <arg name="target"        default="pilot" />
         <arg name="camera_topic"  default="" />
 	<arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />
+	<arg name="rviz_gui"      default="true" />
 
         <!-- tf_throttle -->
-        <remap from="/$(arg robot_name)/tf_throttle/tf" to="/$(arg robot_name)/tf"/>
+        <remap from="/$(arg robot_name)/tf_throttle/tf" to="/tf"/>
 
 	<!-- The sender node -->
         <node name="pilot_udp_sender" pkg="nimbro_topic_transport" type="udp_sender" output="screen">
@@ -42,5 +43,12 @@
                     <remap from="~image"   to="$(arg camera_topic)" />
             </node>
         </group>
+        
+    <!-- Rviz -->
+    <node name="pilot_rviz" pkg="rviz" type="rviz" output="screen"
+          args="$(eval '-d '+find('wolf_navigation_utils')+'/rviz/nimbro.rviz' + ' -f '+arg('robot_name')+'/map')" if="$(arg rviz_gui)">
+          <remap from="/move_base_simple/goal" to="/$(arg robot_name)/wolf_navigation/goto/pose"/>
+          <remap from="/initialpose" to="/$(arg robot_name)/initialpose"/>
+    </node>
 
 </launch>

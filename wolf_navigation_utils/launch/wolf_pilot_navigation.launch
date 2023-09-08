@@ -16,20 +16,6 @@
         <arg name="robot_model" value="$(arg robot_model)" />
     </include>
 
-    <!-- Convert joint states to TF transforms for rviz, etc -->
-    <!--<node name="$(anon state_publisher)" pkg="robot_state_publisher" type="robot_state_publisher" respawn="false" output="log">
-        <param name="ignore_timestamp"   value="true"/>
-        <remap from="robot_description"  to="$(arg robot_name)/robot_description"/>
-        <remap from="joint_states"       to="$(arg robot_name)/joint_states"/>
-    </node>-->
-
-    <!-- Rviz -->
-    <node name="pilot_rviz" pkg="rviz" type="rviz" output="screen"
-          args="$(eval '-d '+find('wolf_navigation_utils')+'/rviz/nimbro.rviz' + ' -f '+arg('robot_name')+'/map')" if="$(arg rviz_gui)">
-          <remap from="/move_base_simple/goal" to="/$(arg robot_name)/wolf_navigation/goto/pose"/>
-          <remap from="/initialpose" to="/$(arg robot_name)/initialpose"/>
-    </node>
-
     <!-- Launch nimbro network -->
     <group if="$(eval robot_name != '')">
         <include file="$(find wolf_navigation_utils)/launch/include/nimbro_pilot.launch" ns="$(arg robot_name)">
@@ -37,6 +23,7 @@
             <arg name="target"        value="$(arg target)" />
             <arg name="camera_topic"  value="$(arg camera_topic)" />
             <arg name="nimbro_params" value="$(arg nimbro_params)" />
+            <arg name="rviz_gui"      value="$(arg rviz_gui)" />
         </include>
     </group>
     <group if="$(eval robot_name == '')">
@@ -45,6 +32,7 @@
             <arg name="target"        value="$(arg target)" />
             <arg name="camera_topic"  value="$(arg camera_topic)" />
             <arg name="nimbro_params" value="$(arg nimbro_params)" />
+            <arg name="rviz_gui"      value="$(arg rviz_gui)" />
         </include>
     </group>
 

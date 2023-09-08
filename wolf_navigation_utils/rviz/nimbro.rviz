@@ -22,7 +22,6 @@ Panels:
     Name: Views
     Splitter Ratio: 0.5
   - Class: rviz/Time
-    Experimental: false
     Name: Time
     SyncMode: 0
     SyncSource: ""
@@ -164,6 +163,7 @@ Visualization Manager:
           Value: false
         world:
           Value: false
+      Marker Alpha: 1
       Marker Scale: 4
       Name: TF
       Show Arrows: false
@@ -173,6 +173,65 @@ Visualization Manager:
         map:
           odom:
             base_footprint:
+              base_link:
+                front_rail:
+                  d435_bottom_screw_frame:
+                    d435_link:
+                      d435_depth_frame:
+                        d435_color_frame:
+                          d435_color_optical_frame:
+                            {}
+                        d435_depth_optical_frame:
+                          {}
+                        d435_left_ir_frame:
+                          d435_left_ir_optical_frame:
+                            {}
+                        d435_right_ir_frame:
+                          d435_right_ir_optical_frame:
+                            {}
+                  t265_odom_frame:
+                    t265_pose_frame:
+                      t265_link:
+                        t265_accel_frame:
+                          {}
+                        t265_fisheye1_frame:
+                          t265_fisheye1_optical_frame:
+                            {}
+                        t265_fisheye2_frame:
+                          t265_fisheye2_optical_frame:
+                            {}
+                        t265_gyro_frame:
+                          {}
+                lf_hip:
+                  lf_upperleg:
+                    lf_lowerleg:
+                      lf_foot:
+                        {}
+                lh_hip:
+                  lh_upperleg:
+                    lh_lowerleg:
+                      lh_foot:
+                        {}
+                pack_mount:
+                  lidar_mount:
+                    velodyne_mount:
+                      velodyne_base_link:
+                        velodyne:
+                          {}
+                rear_rail:
+                  {}
+                rf_hip:
+                  rf_upperleg:
+                    rf_lowerleg:
+                      rf_foot:
+                        {}
+                rh_hip:
+                  rh_upperleg:
+                    rh_lowerleg:
+                      rh_foot:
+                        {}
+                trunk_imu:
+                  {}
               world:
                 {}
       Update Interval: 0
@@ -195,6 +254,14 @@ Visualization Manager:
       Show Visual Aids: false
       Update Topic: /waypoints/update
       Value: true
+    - Class: rviz/MarkerArray
+      Enabled: true
+      Marker Topic: /waypoints/connections
+      Name: WaypointConnections
+      Namespaces:
+        "": true
+      Queue Size: 100
+      Value: true
     - Alpha: 1
       Axes Length: 1
       Axes Radius: 0.10000000149011612
@@ -204,6 +271,7 @@ Visualization Manager:
       Head Length: 0.5
       Head Radius: 0.30000001192092896
       Name: Goal
+      Queue Size: 10
       Shaft Length: 1
       Shaft Radius: 0.10000000149011612
       Shape: Arrow
@@ -227,6 +295,7 @@ Visualization Manager:
         Z: 0
       Pose Color: 255; 85; 255
       Pose Style: None
+      Queue Size: 10
       Radius: 0.029999999329447746
       Shaft Diameter: 0.10000000149011612
       Shaft Length: 0.10000000149011612
@@ -250,6 +319,7 @@ Visualization Manager:
         Z: 0
       Pose Color: 255; 85; 255
       Pose Style: None
+      Queue Size: 10
       Radius: 0.029999999329447746
       Shaft Diameter: 0.10000000149011612
       Shaft Length: 0.10000000149011612
@@ -261,10 +331,17 @@ Visualization Manager:
       Class: rviz_plugins/AerialMapDisplay
       Draw Behind: false
       Enabled: true
+      Map Frame: map
+      Map transform type: NavSatFix Messages and Map Frame
       Name: AerialMapDisplay
-      Object URI: https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png
+      Object URI: https://tile.openstreetmap.org/{z}/{x}/{y}.png
       Topic: /gps/filtered
+      UTM Frame: utm
+      UTM Zone: -1
       Value: true
+      XY Reference: <NavSatFix Message>
+      Z Offset: 0
+      Z Reference: <NavSatFix Message>
       Zoom: 16
     - Alpha: 1
       Class: rviz/RobotModel
@@ -516,25 +593,25 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 30.480411529541016
+      Distance: 16.75543212890625
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
         Swap Stereo Eyes: false
         Value: false
+      Field of View: 0.7853981852531433
       Focal Point:
-        X: 1.6746963262557983
-        Y: 0.28308701515197754
-        Z: -1.1031967401504517
+        X: 0.5412489771842957
+        Y: 1.6882091760635376
+        Z: -1.0866999626159668
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.815398097038269
+      Pitch: 0.7853981256484985
       Target Frame: <Fixed Frame>
-      Value: Orbit (rviz)
-      Yaw: 4.183567047119141
+      Yaw: 4.028566360473633
     Saved: ~
 Window Geometry:
   Displays:
@@ -542,7 +619,7 @@ Window Geometry:
   Height: 969
   Hide Left Dock: false
   Hide Right Dock: true
-  QMainWindow State: 000000ff00000000fd0000000400000000000001560000032bfc0200000009fb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005c00fffffffb0000001e0054006f006f006c002000500072006f007000650072007400690065007302000001ed000001df00000185000000a3fb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb000000100044006900730070006c006100790073010000003d00000185000000c900fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261fb000000120057006f006c006600500061006e0065006c01000001c8000001a00000001600ffffff000000010000010f0000032bfc0200000003fb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000000a00560069006500770073000000003d0000032b000000a400fffffffb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000490000000a9fc0100000001fb0000000a00560069006500770073030000004e00000080000002e10000019700000003000004bd0000003efc0100000002fb0000000800540069006d00650100000000000004bd000002eb00fffffffb0000000800540069006d00650100000000000004500000000000000000000003610000032b00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  QMainWindow State: 000000ff00000000fd0000000400000000000001560000032bfc0200000009fb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005c00fffffffb0000001e0054006f006f006c002000500072006f007000650072007400690065007302000001ed000001df00000185000000a3fb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb000000100044006900730070006c006100790073010000003d00000185000000c900fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261fb000000120057006f006c006600500061006e0065006c01000001c8000001a00000009e00ffffff000000010000010f0000032bfc0200000003fb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000000a00560069006500770073000000003d0000032b000000a400fffffffb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000490000000a9fc0100000001fb0000000a00560069006500770073030000004e00000080000002e10000019700000003000004bd0000003efc0100000002fb0000000800540069006d00650100000000000004bd000003bc00fffffffb0000000800540069006d00650100000000000004500000000000000000000003610000032b00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
   Selection:
     collapsed: false
   Time:
@@ -554,5 +631,5 @@ Window Geometry:
   Width: 1213
   WolfPanel:
     collapsed: false
-  X: 67
+  X: 72
   Y: 27

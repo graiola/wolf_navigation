@@ -5,6 +5,7 @@
     <arg name="robot_name" default=""/>
     <arg name="prefix"     default="$(arg robot_name)" />
     <arg name="world_name" default="empty" />
+    <arg name="map_file"   default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
 
     <!-- Nimbro args -->
     <arg name="target"        default="10.8.0.1" />
@@ -50,6 +51,7 @@
         <arg name="robot_name"        value="$(arg robot_name)"/>
         <arg name="robot_model"       value="$(arg robot_model)"/>
         <arg name="world_name"        value="$(arg world_name)" />
+        <arg name="map_file"          value="$(arg map_file)" />
         <arg name="local_planner"     value="$(arg local_planner)" />
         <arg name="global_planner"    value="$(arg global_planner)"/>
         <arg name="global_frame"      value="$(arg global_frame)"/>

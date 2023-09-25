@@ -27,6 +27,7 @@
     <!-- Navigation options -->
     <arg name="mapping"         default="true" />
     <arg name="type"            default="indoor" />
+    <arg name="slope_filter"    default="true"/>
     <arg name="launch_odometry" default="true" />
     <arg name="task_gui"        default="true" />
     <arg name="rviz_gui"        default="false" />
@@ -65,6 +66,7 @@
         <arg name="map_topic"         value="$(arg map_topic)"/>
         <arg name="mapping"           value="$(arg mapping)" />
         <arg name="type"              value="$(arg type)" />
+        <arg name="slope_filter"      value="$(arg slope_filter)" />
         <arg name="launch_odometry"   value="$(arg launch_odometry)" />
         <arg name="task_gui"          value="$(arg task_gui)" />
         <arg name="robot_odom"        value="$(arg robot_odom)" />

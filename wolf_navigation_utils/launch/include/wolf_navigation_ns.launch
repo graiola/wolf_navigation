@@ -164,26 +164,14 @@
 
     <!-- Loading default navigation plugins params -->
     <!-- Spawn the WoLF navigation task manager -->
-    <group if="$(eval task_params != '')">
-        <node pkg="task_interface" type="task_manager_node" respawn="false" name="wolf_navigation" output="screen">
-            <param name="frequency" value="10.0"/>
-            <rosparam file="$(arg task_params)/plugins.yaml"        command="load"/>
-            <rosparam file="$(arg task_params)/goto.yaml"           command="load" subst_value="true"/>
-            <rosparam file="$(arg task_params)/exploration.yaml"    command="load" subst_value="true"/>
-            <rosparam file="$(arg task_params)/homing.yaml"         command="load" subst_value="true"/>
-            <rosparam file="$(arg task_params)/waypoints.yaml"      command="load" subst_value="true"/>
-        </node>
-    </group>
-    <group if="$(eval task_params == '')">
-        <node pkg="task_interface" type="task_manager_node" respawn="false" name="wolf_navigation" output="screen">
-            <param name="frequency" value="10.0"/>
-            <rosparam file="$(find task_interface)/params/plugins.yaml"  command="load"/>
-            <rosparam file="$(find task_goto)/params/params.yaml"        command="load" subst_value="true"/>
-            <rosparam file="$(find task_exploration)/params/params.yaml" command="load" subst_value="true"/>
-            <rosparam file="$(find task_homing)/params/params.yaml"      command="load" subst_value="true"/>
-            <rosparam file="$(find task_waypoints)/params/params.yaml"   command="load" subst_value="true"/>
-        </node>
-    </group>
+    <node pkg="task_interface" type="task_manager_node" respawn="false" name="wolf_navigation" output="screen">
+        <param name="frequency" value="10.0"/>
+        <rosparam file="$(arg task_params)/plugins.yaml"        command="load"/>
+        <rosparam file="$(arg task_params)/goto.yaml"           command="load" subst_value="true"/>
+        <rosparam file="$(arg task_params)/exploration.yaml"    command="load" subst_value="true"/>
+        <rosparam file="$(arg task_params)/homing.yaml"         command="load" subst_value="true"/>
+        <rosparam file="$(arg task_params)/waypoints.yaml"      command="load" subst_value="true"/>
+    </node>
 
     <!-- Rviz -->
     <node name="wolf_rviz" pkg="rviz" type="rviz" output="screen"

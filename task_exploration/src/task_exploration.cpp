@@ -80,7 +80,7 @@ void TaskExploration::onRunning()
   auto frontiers = search_.searchFrom(robot_pose.position);
   if (frontiers.empty())
   {
-    ROS_INFO("No more frontiers left to explore");
+    ROS_INFO("[TaskExploration] No more frontiers left to explore");
     setTrigger(state_t::FINISHED);
     return;
   }
@@ -96,7 +96,7 @@ void TaskExploration::onRunning()
   });
   if (frontier == frontiers.end())
   {
-    ROS_INFO("No more reachable frontiers left to explore");
+    ROS_INFO("[TaskExploration] No more reachable frontiers left to explore");
     setTrigger(state_t::FINISHED);
     return;
   }
@@ -122,7 +122,7 @@ void TaskExploration::onRunning()
   if (current_time - last_progress_  > progress_timeout_)
   {
     goals_blacklist_.push_back(goal);
-    ROS_INFO("Adding current goal to black list");
+    ROS_INFO("[TaskExploration] Adding current goal to black list");
     return;
   }
 
@@ -267,7 +267,7 @@ void TaskExploration::saveExploredMap(std::string mapname)
   while(!map_saver.mapSaved() && ros::ok())
     ros::spinOnce();
 
-  ROS_INFO("Explored map saved to %s",std::string(save_path_+mapname).c_str());
+  ROS_INFO("[TaskExploration] Explored map saved to %s",std::string(save_path_+"/"+mapname).c_str());
 }
 
 

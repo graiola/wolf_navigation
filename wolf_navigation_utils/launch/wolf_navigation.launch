@@ -21,6 +21,7 @@
     <!-- Navigation options -->
     <arg name="mapping"         default="true"   doc="[true: navigate in an unexplored map / false: navigate in a saved map]"/>
     <arg name="type"            default="indoor" doc="[indoor/outdoor/hybrid]"/>
+    <arg name="slope_filter"    default="true"   doc="[true: activate a pointcloud filter to eliminate slopes]"/>
     <arg name="launch_odometry" default="true" />
     <arg name="task_gui"        default="true" />
     <arg name="rviz_gui"        default="true" />
@@ -54,6 +55,9 @@
     <!-- Robot specific navigation params -->
     <arg name="robot_params" default="$(eval find(arg('robot_model') + '_description') + '/params/navigation')"/>
 
+    <!-- Task params -->
+    <arg name="task_params"  default="$(eval find(arg('robot_model') + '_description') + '/params/navigation/tasks')"/>
+
     <!-- Map server file -->
     <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />	
 
@@ -69,6 +73,7 @@
              <arg name="map_topic"       value="$(arg map_topic)" />
              <arg name="mapping"         value="$(arg mapping)" />
              <arg name="type"            value="$(arg type)"/>
+             <arg name="slope_filter"    value="$(arg slope_filter)"/>
              <arg name="launch_odometry" value="$(arg launch_odometry)" />
              <arg name="task_gui"        value="$(arg task_gui)" />
              <arg name="rviz_gui"        value="$(arg rviz_gui)" />
@@ -81,6 +86,7 @@
              <arg name="odom_frame"      value="$(arg odom_frame)"/>
              <arg name="base_frame"      value="$(arg base_frame)"/>
              <arg name="robot_params"    value="$(arg robot_params)"/>
+             <arg name="task_params"     value="$(arg task_params)"/>
              <arg name="map_file"        value="$(arg map_file)"/>
              <arg name="max_vel_x"       value="$(arg max_vel_x)"  />
              <arg name="max_vel_y"       value="$(arg max_vel_y)"  />
@@ -100,6 +106,7 @@
              <arg name="map_topic"       value="$(arg map_topic)" />
              <arg name="mapping"         value="$(arg mapping)" />
              <arg name="type"            value="$(arg type)"/>
+             <arg name="slope_filter"    value="$(arg slope_filter)"/>
              <arg name="launch_odometry" value="$(arg launch_odometry)" />
              <arg name="task_gui"        value="$(arg task_gui)" />
              <arg name="rviz_gui"        value="$(arg rviz_gui)" />
@@ -112,6 +119,7 @@
              <arg name="odom_frame"      value="$(arg odom_frame)"/>
              <arg name="base_frame"      value="$(arg base_frame)"/>
              <arg name="robot_params"    value="$(arg robot_params)"/>
+             <arg name="task_params"     value="$(arg task_params)"/>
              <arg name="map_file"        value="$(arg map_file)"/>
              <arg name="max_vel_x"       value="$(arg max_vel_x)"  />
              <arg name="max_vel_y"       value="$(arg max_vel_y)"  />

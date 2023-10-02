@@ -53,7 +53,11 @@ roslaunch wolf_navigation_utils wolf_navigation.launch
 
 The various tasks are loaded into the `task_manager` which manages their execution based on their priority.
 Therefore, a higher priority task can preempt a lower priority task without user intervention.
-The default tasks loaded by the manager are defined in `./task_interface/params/plugins.yaml`. We provide the following default tasks: `homing, exploration and waypoints`.
+The default tasks loaded by the manager are defined in `./task_interface/params/plugins.yaml`. We provide the following default tasks: `goto, homing, exploration and waypoints`.
+
+#### GoTo:
+
+A straightforward task that directly interfaces with `move_base` to send goals in both map and GPS coordinate frames.
 
 #### Homing:
 

@@ -7,28 +7,28 @@ MapSaver::MapSaver(const std::string& mapname, const std::string& path, int thre
   : mapname_(mapname), path_(path), saved_map_(false), threshold_occupied_(threshold_occupied), threshold_free_(threshold_free)
 {
   ros::NodeHandle n;
-  ROS_INFO("Waiting for the map");
+  ROS_INFO("[MapSaver] Waiting for the map");
   map_sub_ = n.subscribe("map", 1, &MapSaver::mapCallback, this);
 }
 
 void MapSaver::mapCallback(const nav_msgs::OccupancyGridConstPtr& map)
 {
-  ROS_INFO("Received a %d X %d map @ %.3f m/pix",
+  ROS_INFO("[MapSaver] Received a %d X %d map @ %.3f m/pix",
            map->info.width,
            map->info.height,
            map->info.resolution);
 
 
-  std::string mapdatafile = path_ + mapname_ + ".pgm";
-  ROS_INFO("Writing map occupancy data to %s", mapdatafile.c_str());
+  std::string mapdatafile = path_ + "/" + mapname_ + ".pgm";
+  ROS_INFO("[MapSaver] Writing map occupancy data to %s", mapdatafile.c_str());
   FILE* out = fopen(mapdatafile.c_str(), "w");
   if (!out)
   {
-    ROS_ERROR("Couldn't save map file to %s", mapdatafile.c_str());
+    ROS_ERROR("[MapSaver] Couldn't save map file to %s", mapdatafile.c_str());
     return;
   }
 
-  fprintf(out, "P5\n# CREATOR: explore_node.cpp %.3f m/pix\n%d %d\n255\n",
+  fprintf(out, "P5\n# CREATOR: map_saver.cpp %.3f m/pix\n%d %d\n255\n",
           map->info.resolution, map->info.width, map->info.height);
   for(unsigned int y = 0; y < map->info.height; y++) {
     for(unsigned int x = 0; x < map->info.width; x++) {
@@ -46,8 +46,8 @@ void MapSaver::mapCallback(const nav_msgs::OccupancyGridConstPtr& map)
   fclose(out);
 
 
-  std::string mapmetadatafile = path_ + mapname_ + ".yaml";
-  ROS_INFO("Writing map occupancy data to %s", mapmetadatafile.c_str());
+  std::string mapmetadatafile = path_ + "/" + mapname_ + ".yaml";
+  ROS_INFO("[MapSaver] Writing map occupancy data to %s", mapmetadatafile.c_str());
   FILE* yaml = fopen(mapmetadatafile.c_str(), "w");
 
 
@@ -75,7 +75,7 @@ free_thresh: 0.196
 
   fclose(yaml);
 
-  ROS_INFO("Done\n");
+  ROS_INFO("[MapSaver] Done\n");
   saved_map_ = true;
 }
 

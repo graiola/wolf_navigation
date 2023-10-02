@@ -5,6 +5,7 @@
     <arg name="robot_name" default=""/>
     <arg name="prefix"     default="$(arg robot_name)" />
     <arg name="world_name" default="empty" />
+    <arg name="map_file"   default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
 
     <!-- Nimbro args -->
     <arg name="target"        default="10.8.0.1" />
@@ -26,6 +27,7 @@
     <!-- Navigation options -->
     <arg name="mapping"         default="true" />
     <arg name="type"            default="indoor" />
+    <arg name="slope_filter"    default="true"/>
     <arg name="launch_odometry" default="true" />
     <arg name="task_gui"        default="true" />
     <arg name="rviz_gui"        default="false" />
@@ -45,11 +47,18 @@
     <arg name="global_planner" default="navfn/NavfnROS"/>
     <arg name="cmd_vel_topic"  default="wolf_controller/twist" />
 
+    <!-- Params -->
+    <arg name="robot_params" default="$(eval find(arg('robot_model') + '_description') + '/params/navigation')"/>
+    <arg name="task_params"  default="$(eval find(arg('robot_model') + '_description') + '/params/navigation/tasks')"/>
+
     <!-- Start navigation module -->
     <include file="$(find wolf_navigation_utils)/launch/wolf_navigation.launch">
+        <arg name="robot_params"      value="$(arg robot_name)"/>
+        <arg name="task_params"       value="$(arg task_params)"/>
         <arg name="robot_name"        value="$(arg robot_name)"/>
         <arg name="robot_model"       value="$(arg robot_model)"/>
         <arg name="world_name"        value="$(arg world_name)" />
+        <arg name="map_file"          value="$(arg map_file)" />
         <arg name="local_planner"     value="$(arg local_planner)" />
         <arg name="global_planner"    value="$(arg global_planner)"/>
         <arg name="global_frame"      value="$(arg global_frame)"/>
@@ -63,6 +72,7 @@
         <arg name="map_topic"         value="$(arg map_topic)"/>
         <arg name="mapping"           value="$(arg mapping)" />
         <arg name="type"              value="$(arg type)" />
+        <arg name="slope_filter"      value="$(arg slope_filter)" />
         <arg name="launch_odometry"   value="$(arg launch_odometry)" />
         <arg name="task_gui"          value="$(arg task_gui)" />
         <arg name="robot_odom"        value="$(arg robot_odom)" />

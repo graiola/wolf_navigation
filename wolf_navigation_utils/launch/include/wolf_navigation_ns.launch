@@ -24,41 +24,42 @@
     <arg name="odom_frame"      default=""/>
     <arg name="base_frame"      default=""/>
     <arg name="robot_params"    default=""/>
+    <arg name="task_params"     default=""/>
     <arg name="map_file"        default=""/>
     <arg name="max_vel_x"       default=""/>
     <arg name="max_vel_y"       default=""/>
     <arg name="max_vel_z"       default=""/>
     <arg name="max_vel_yaw"     default=""/>
+    <arg name="slope_filter"    default=""/>
 
     <!-- Filter the lidar pointcloud -->
-    <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
-         <param name="tf_prefix"    value="$(arg robot_name)"/>
-         <param name="slope"        value="1.0"/>
-         <param name="flat_frame"   value="$(arg base_frame)"/>
-         <param name="pc_topic_in"  value="$(arg lidar_topic)" />
-         <param name="pc_topic_out" value="$(arg lidar_topic)_filtered" />
-    </node>
-
-    <!-- TODO Filter the depth camera pointcloud -->
-    <!--
-    <node pkg="wolf_navigation_utils" type="slope_filter_node" name="depth_filter" output="screen">
-        <param name="tf_prefix"    value="$(arg robot_name)"/>
-        <param name="slope"        value="1.0"/>
-        <param name="flat_frame"   value="$(arg base_frame)"/>
-        <param name="pc_topic_in"  value="$(arg depth_topic)" />
-        <param name="pc_topic_out" value="$(arg depth_topic)_filtered" />
-    </node>
-    -->
-
-    <!-- Convert from PointCould2 to Laserscan -->
-    <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
-        <remap from="cloud_in"   to="$(arg lidar_topic)_filtered"/>
-        <remap from="scan"       to="$(arg scan_topic)" />
-        <param name="use_inf"    value="false"/>
-        <param name="range_max"  value="200"/>
-        <param name="max_height" value="2.0"/>
-        <param name="min_height" value="0.3"/>
-    </node>
+    <group if="$(arg slope_filter)">
+        <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
+             <param name="tf_prefix"    value="$(arg robot_name)"/>
+             <param name="slope"        value="1.0"/>
+             <param name="flat_frame"   value="$(arg base_frame)"/>
+             <param name="pc_topic_in"  value="$(arg lidar_topic)" />
+             <param name="pc_topic_out" value="$(arg lidar_topic)_filtered" />
+        </node>
+        <!-- Convert from PointCould2 to Laserscan -->
+        <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
+            <remap from="cloud_in"   to="$(arg lidar_topic)_filtered"/>
+            <remap from="scan"       to="$(arg scan_topic)" />
+            <param name="use_inf"    value="false"/>
+            <param name="range_max"  value="200"/>
+            <param name="max_height" value="0.7"/>
+        </node>
+    </group>
+    <group unless="$(arg slope_filter)">
+        <!-- Convert from PointCould2 to Laserscan -->
+        <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
+            <remap from="cloud_in"   to="$(arg lidar_topic)"/>
+            <remap from="scan"       to="$(arg scan_topic)" />
+            <param name="use_inf"    value="false"/>
+            <param name="range_max"  value="200"/>
+            <param name="max_height" value="0.7"/>
+        </node>
+    </group>
 
     <!-- Launch outdoor navigation -->
     <group if="$(eval type == 'outdoor')">
@@ -163,12 +164,12 @@
     <!-- Loading default navigation plugins params -->
     <!-- Spawn the WoLF navigation task manager -->
     <node pkg="task_interface" type="task_manager_node" respawn="false" name="wolf_navigation" output="screen">
-          <param name="frequency" value="10.0"/>
-          <rosparam file="$(find task_interface)/params/plugins.yaml"  command="load"/>
-          <rosparam file="$(find task_goto)/params/params.yaml"        command="load" subst_value="true"/>
-          <rosparam file="$(find task_exploration)/params/params.yaml" command="load" subst_value="true"/>
-          <rosparam file="$(find task_homing)/params/params.yaml"      command="load" subst_value="true"/>
-          <rosparam file="$(find task_waypoints)/params/params.yaml"   command="load" subst_value="true"/>
+        <param name="frequency" value="10.0"/>
+        <rosparam file="$(arg task_params)/plugins.yaml"        command="load"/>
+        <rosparam file="$(arg task_params)/goto.yaml"           command="load" subst_value="true"/>
+        <rosparam file="$(arg task_params)/exploration.yaml"    command="load" subst_value="true"/>
+        <rosparam file="$(arg task_params)/homing.yaml"         command="load" subst_value="true"/>
+        <rosparam file="$(arg task_params)/waypoints.yaml"      command="load" subst_value="true"/>
     </node>
 
     <!-- Rviz -->

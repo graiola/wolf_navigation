@@ -55,6 +55,9 @@
     <!-- Robot specific navigation params -->
     <arg name="robot_params" default="$(eval find(arg('robot_model') + '_description') + '/params/navigation')"/>
 
+    <!-- Task params -->
+    <arg name="task_params"  default="$(eval find(arg('robot_model') + '_description') + '/params/navigation/tasks')"/>
+
     <!-- Map server file -->
     <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />	
 
@@ -83,6 +86,7 @@
              <arg name="odom_frame"      value="$(arg odom_frame)"/>
              <arg name="base_frame"      value="$(arg base_frame)"/>
              <arg name="robot_params"    value="$(arg robot_params)"/>
+             <arg name="task_params"     value="$(arg task_params)"/>
              <arg name="map_file"        value="$(arg map_file)"/>
              <arg name="max_vel_x"       value="$(arg max_vel_x)"  />
              <arg name="max_vel_y"       value="$(arg max_vel_y)"  />
@@ -115,6 +119,7 @@
              <arg name="odom_frame"      value="$(arg odom_frame)"/>
              <arg name="base_frame"      value="$(arg base_frame)"/>
              <arg name="robot_params"    value="$(arg robot_params)"/>
+             <arg name="task_params"     value="$(arg task_params)"/>
              <arg name="map_file"        value="$(arg map_file)"/>
              <arg name="max_vel_x"       value="$(arg max_vel_x)"  />
              <arg name="max_vel_y"       value="$(arg max_vel_y)"  />

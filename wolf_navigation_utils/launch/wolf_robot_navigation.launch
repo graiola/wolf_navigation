@@ -47,8 +47,14 @@
     <arg name="global_planner" default="navfn/NavfnROS"/>
     <arg name="cmd_vel_topic"  default="wolf_controller/twist" />
 
+    <!-- Params -->
+    <arg name="robot_params" default="$(eval find(arg('robot_model') + '_description') + '/params/navigation')"/>
+    <arg name="task_params"  default="$(eval find(arg('robot_model') + '_description') + '/params/navigation/tasks')"/>
+
     <!-- Start navigation module -->
     <include file="$(find wolf_navigation_utils)/launch/wolf_navigation.launch">
+        <arg name="robot_params"      value="$(arg robot_name)"/>
+        <arg name="task_params"       value="$(arg task_params)"/>
         <arg name="robot_name"        value="$(arg robot_name)"/>
         <arg name="robot_model"       value="$(arg robot_model)"/>
         <arg name="world_name"        value="$(arg world_name)" />

@@ -18,6 +18,7 @@ void TaskExploration::init(const ros::NodeHandle& nh, unsigned int priority, Tas
   last_markers_count_ = 0;
   prev_distance_ = 0.0;
   map_name_ = "map";
+  save_path_ = "/tmp";
 
   // Colors definition
   blue_.r = 0;
@@ -40,6 +41,7 @@ void TaskExploration::init(const ros::NodeHandle& nh, unsigned int priority, Tas
   nh_.param("min_frontier_size", min_frontier_size, 0.5);
   nh_.param("visualize", visualize_, false);
   nh_.param("save_map_to", map_name_);
+  nh_.param("save_path", save_path_, save_path_);
 
   costmap_client_ = std::make_shared<Costmap2DClient>(nh_, tf_listener_.get());
 
@@ -258,15 +260,14 @@ void TaskExploration::visualizeFrontiers(const std::vector<Frontier>& frontiers)
 
 void TaskExploration::saveExploredMap(std::string mapname)
 {
-  std::string path = "/tmp/";
   int threshold_occupied = 65;
   int threshold_free = 25;
-  MapSaver map_saver(mapname, path, threshold_occupied, threshold_free);
+  MapSaver map_saver(mapname, save_path_, threshold_occupied, threshold_free);
 
   while(!map_saver.mapSaved() && ros::ok())
     ros::spinOnce();
 
-  ROS_INFO("Explored map saved to %s",std::string(path+mapname).c_str());
+  ROS_INFO("Explored map saved to %s",std::string(save_path_+mapname).c_str());
 }
 
 

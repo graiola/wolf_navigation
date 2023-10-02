@@ -87,6 +87,7 @@ private:
   ros::Time last_progress_;
   ros::Duration progress_timeout_;
   std::string map_name_;
+  std::string save_path_;
 
   wolf_navigation_utils::Costmap2DClient::Ptr costmap_client_;
 

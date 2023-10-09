@@ -53,7 +53,7 @@
 
     <!-- Start navigation module -->
     <include file="$(find wolf_navigation_utils)/launch/wolf_navigation.launch">
-        <arg name="robot_params"      value="$(arg robot_name)"/>
+        <arg name="robot_params"      value="$(arg robot_params)"/>
         <arg name="task_params"       value="$(arg task_params)"/>
         <arg name="robot_name"        value="$(arg robot_name)"/>
         <arg name="robot_model"       value="$(arg robot_model)"/>

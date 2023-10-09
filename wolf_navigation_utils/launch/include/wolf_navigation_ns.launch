@@ -159,6 +159,7 @@
         <remap from="cmd_vel" to="$(arg cmd_vel_topic)"/>
         <remap from="$(arg prefix)map"  to="/$(arg prefix)map" />
         <remap from="$(arg prefix)scan" to="/$(arg prefix)scan" />
+        <remap from="$(arg prefix)odom" to="/$(arg prefix)odom" />
     </node>
 
     <!-- Loading default navigation plugins params -->

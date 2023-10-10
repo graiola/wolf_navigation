@@ -158,6 +158,7 @@
         <param name="base_global_planner" value="$(arg global_planner)"/>
         <remap from="cmd_vel" to="$(arg cmd_vel_topic)"/>
         <remap from="$(arg prefix)map"  to="/$(arg prefix)map" />
+        <remap from="$(arg prefix)map_updates"  to="/$(arg prefix)map_updates" />
         <remap from="$(arg prefix)scan" to="/$(arg prefix)scan" />
         <remap from="$(arg prefix)odom" to="/$(arg prefix)odom" />
     </node>

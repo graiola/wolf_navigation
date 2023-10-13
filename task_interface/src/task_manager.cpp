@@ -25,6 +25,7 @@ TaskManager::TaskManager(const ros::NodeHandle& nh, const double &freq)
   move_base_.reset(new MoveBaseClient("move_base", true));
   load_task_   = nh_.advertiseService("load_task",   &TaskManager::loadTaskService,   this);
   unload_task_ = nh_.advertiseService("unload_task", &TaskManager::unloadTaskService, this);
+  pause_running_task_  = nh_.advertiseService("pause_running_task",  &TaskManager::pauseRunningTaskService,  this);
 }
 
 TaskManager::TaskManager(const ros::NodeHandle& nh, const std::vector<TaskInfo>& tasks, const double &freq)
@@ -241,6 +242,17 @@ bool TaskManager::unloadTaskService(wolf_msgs::TaskName::Request &req, wolf_msgs
 {
   res.success = unloadTask(req.name);
   return res.success;
+}
+
+bool TaskManager::pauseRunningTaskService(std_srvs::Empty::Request &req, std_srvs::Empty::Response &res)
+{
+  if(running_task_.get()!=nullptr)
+  {
+    running_task_.get()->changeState(Task::PAUSED);
+    return true;
+  }
+  else
+    return false;
 }
 
 void TaskManager::resetAllTasks()

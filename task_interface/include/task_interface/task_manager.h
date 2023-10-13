@@ -37,6 +37,7 @@
 #include <move_base_msgs/MoveBaseAction.h>
 #include <actionlib/client/simple_action_client.h>
 #include <move_base/move_base.h>
+#include <std_srvs/Empty.h>
 
 // WoLF
 #include <wolf_controller_utils/tools.h>
@@ -103,6 +104,9 @@ public:
   bool unloadTaskService(wolf_msgs::TaskName::Request& req,
                          wolf_msgs::TaskName::Response& res);
 
+  bool pauseRunningTaskService(std_srvs::Empty::Request& req,
+                               std_srvs::Empty::Response& res);
+
   void resetAllTasks();
 
   void resetLowerPriorityTasks(const unsigned int& priority);
@@ -139,6 +143,8 @@ private:
 
   ros::ServiceServer load_task_;
   ros::ServiceServer unload_task_;
+  ros::ServiceServer resume_running_task_;
+  ros::ServiceServer pause_running_task_;
 
   std::mutex mtx_;
 

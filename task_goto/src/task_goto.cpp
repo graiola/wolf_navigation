@@ -109,7 +109,14 @@ void TaskGoto::gpsCallback(const sensor_msgs::NavSatFix& gps)
     target_pose.header = gps.header;
     // Note: overwrite the frame_id with map
     target_pose.header.frame_id = tf_prefix_+MAP_FRAME;
-    gps_map_converter_->gpsToMap(gps.latitude,gps.longitude,0.0,target_pose.pose); // FIXME yaw
+    gps_map_converter_->gpsToMap(gps.latitude,gps.longitude,0.0,target_pose.pose);
+    double yaw = std::atan2(target_pose.pose.position.y,target_pose.pose.position.x);
+    tf2::Quaternion q;
+    q.setRPY( 0., 0., yaw );
+    target_pose.pose.orientation.x = q.x();
+    target_pose.pose.orientation.y = q.y();
+    target_pose.pose.orientation.z = q.z();
+    target_pose.pose.orientation.w = q.w();
     if(checkAcceptanceRadius(target_pose.pose))
     {
       goal_.target_pose = target_pose;

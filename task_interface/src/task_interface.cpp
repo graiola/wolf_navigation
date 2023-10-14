@@ -180,8 +180,10 @@ void Task::update(double dt)
   {
     entry_executed_ = false;
     // cleanup the trigger when state changed
-    trigger_ = NONE;
+    //trigger_ = NONE;
   }
+
+  trigger_ = NONE;
 
   prev_state_ = state_;
 

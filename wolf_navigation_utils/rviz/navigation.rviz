@@ -525,7 +525,7 @@ Visualization Manager:
       Shaft Length: 1
       Shaft Radius: 0.05000000074505806
       Shape: Axes
-      Topic: wolf_navigation/goto/pose
+      Topic: move_base/current_goal
       Unreliable: false
       Value: true
     - Class: rviz/InteractiveMarkers

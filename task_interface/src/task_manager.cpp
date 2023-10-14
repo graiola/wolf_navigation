@@ -17,6 +17,7 @@ TaskManager::TaskManager(const ros::NodeHandle& nh, const double &freq)
   ,same_goal_(false)
   ,freq_(freq)
   ,nh_(nh)
+  ,paused_running_task_(nullptr)
 {
 #ifdef RT_GUI
   rt_gui::RtGuiClient::getIstance().init("/wolf_panel",nh_.getNamespace());
@@ -25,7 +26,8 @@ TaskManager::TaskManager(const ros::NodeHandle& nh, const double &freq)
   move_base_.reset(new MoveBaseClient("move_base", true));
   load_task_   = nh_.advertiseService("load_task",   &TaskManager::loadTaskService,   this);
   unload_task_ = nh_.advertiseService("unload_task", &TaskManager::unloadTaskService, this);
-  pause_running_task_  = nh_.advertiseService("pause_running_task",  &TaskManager::pauseRunningTaskService,  this);
+  pause_running_task_   = nh_.advertiseService("pause_running_task",   &TaskManager::pauseRunningTaskService,  this);
+  resume_running_task_  = nh_.advertiseService("resume_running_task",  &TaskManager::resumeRunningTaskService, this);
 }
 
 TaskManager::TaskManager(const ros::NodeHandle& nh, const std::vector<TaskInfo>& tasks, const double &freq)
@@ -189,23 +191,26 @@ void TaskManager::loop()
 
 void TaskManager::requestToRun(Task* task)
 {
-  if(running_task_.get()!=nullptr)
+  if(task!=nullptr)
   {
-    if(compare_priorities(task,running_task_.get()))
+    if(running_task_.get()!=nullptr)
     {
-      // running task becomes paused
-      running_task_.get()->changeState(Task::PAUSED);
-      // new task becomes running
-      task->changeState(Task::RUNNING);
-      running_task_.set(task);
-      // clean current goals and timers
-      reset();
+      if(compare_priorities(task,running_task_.get()))
+      {
+        // running task becomes paused
+        running_task_.get()->changeState(Task::PAUSED);
+        // new task becomes running
+        task->changeState(Task::RUNNING);
+        running_task_.set(task);
+        // clean current goals and timers
+        reset();
+      }
     }
-  }
-  else // no running task
-  {
-    running_task_.set(task);
-    running_task_.get()->changeState(Task::RUNNING);
+    else // no running task
+    {
+      running_task_.set(task);
+      running_task_.get()->changeState(Task::RUNNING);
+    }
   }
 }
 
@@ -248,7 +253,20 @@ bool TaskManager::pauseRunningTaskService(std_srvs::Empty::Request &req, std_srv
 {
   if(running_task_.get()!=nullptr)
   {
+    paused_running_task_ = running_task_.get();
     running_task_.get()->changeState(Task::PAUSED);
+    return true;
+  }
+  else
+    return false;
+}
+
+bool TaskManager::resumeRunningTaskService(std_srvs::Empty::Request &req, std_srvs::Empty::Response &res)
+{
+  if(paused_running_task_!=nullptr)
+  {
+    requestToRun(paused_running_task_);
+    paused_running_task_ = nullptr;
     return true;
   }
   else

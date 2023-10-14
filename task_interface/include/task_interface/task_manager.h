@@ -107,6 +107,9 @@ public:
   bool pauseRunningTaskService(std_srvs::Empty::Request& req,
                                std_srvs::Empty::Response& res);
 
+  bool resumeRunningTaskService(std_srvs::Empty::Request& req,
+                               std_srvs::Empty::Response& res);
+
   void resetAllTasks();
 
   void resetLowerPriorityTasks(const unsigned int& priority);
@@ -123,6 +126,7 @@ private:
 
   std::vector<Task::Ptr> tasks_;
   RunningTask running_task_;
+  Task* paused_running_task_;
   std::shared_ptr<MoveBaseClient> move_base_;
   move_base_msgs::MoveBaseGoal prev_goal_;
   double prev_distance_;

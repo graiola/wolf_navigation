@@ -55,7 +55,7 @@ bool TaskWaypoints::addWaypointsCB(wolf_msgs::AddWaypointsRequest& req, wolf_msg
   for(unsigned int i=0; i<wps.size(); i++)
   {
     const auto  wp = wps[i];
-    addWaypoint(wp.x,wp.y,wp.yaw,wp.global_coord,wp.hold,wp.header.seq);
+    addWaypoint(wp.x,wp.y,wp.yaw,wp.use_yaw,wp.global_coord,wp.hold,wp.header.seq);
   }
   res.success = true;
   return res.success;

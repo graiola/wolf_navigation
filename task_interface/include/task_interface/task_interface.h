@@ -31,6 +31,7 @@
 #include <ros/ros.h>
 #include <move_base_msgs/MoveBaseGoal.h>
 #include <std_srvs/Empty.h>
+#include <tf2_ros/transform_listener.h>
 
 // WoLF
 #include <wolf_navigation_utils/common/common.h>
@@ -79,6 +80,8 @@ public:
 
   const double& getPauseTime();
 
+  geometry_msgs::TransformStamped getRobotPose();
+
   virtual void onIdle() = 0;
   virtual void onPaused() = 0;
   virtual void onRunning() = 0;
@@ -111,6 +114,7 @@ protected:
   std::string tf_prefix_;
 
   bool spawn_interface_;
+  std::string robot_base_frame_;
 
 private:
 
@@ -128,6 +132,10 @@ private:
   ros::ServiceServer pause_;
   ros::ServiceServer reset_;
   ros::ServiceServer stop_;
+
+  std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
+  std::unique_ptr<tf2_ros::TransformListener> tf_listener_;
+
 
 };
 

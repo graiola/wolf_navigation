@@ -4,6 +4,8 @@
 namespace task_interface
 {
 
+#define MAP_FRAME "map"
+
 std::string enumToString(const Task::state_t& state)
 {
   std::string ret = "Idle";
@@ -46,10 +48,16 @@ void Task::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* t
 
   nh_.param("task_gui", spawn_interface_, false);
 
+  robot_base_frame_ = "base_link";
+  nh_.getParam("robot_base_frame", robot_base_frame_);
+
   std::string tf_prefix = "";
   nh_.getParam("tf_prefix", tf_prefix);
   wolf_controller_utils::fixTFprefix(tf_prefix);
   tf_prefix_ = tf_prefix;
+
+  tf_buffer_   = std::make_unique<tf2_ros::Buffer>();
+  tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
 
   // create interface
   #ifdef RT_GUI
@@ -188,7 +196,6 @@ void Task::update(double dt)
   prev_state_ = state_;
 
   status_ = enumToString(state_);
-
 }
 
 void Task::changeState(state_t state)
@@ -224,6 +231,20 @@ const move_base_msgs::MoveBaseGoal &Task::getGoal()
 const double &Task::getPauseTime()
 {
   return pause_time_;
+}
+
+geometry_msgs::TransformStamped Task::getRobotPose()
+{
+  geometry_msgs::TransformStamped map_T_robot = geometry_msgs::TransformStamped();
+  try
+  {
+    map_T_robot = tf_buffer_->lookupTransform(tf_prefix_+MAP_FRAME, tf_prefix_+robot_base_frame_, ros::Time(0), ros::Duration(2.0));
+  }
+  catch (tf2::TransformException &ex)
+  {
+    ROS_ERROR("[TaskInterface] %s",ex.what());
+  }
+  return map_T_robot;
 }
 
 void Task::requestToRun()

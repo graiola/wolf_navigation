@@ -14,12 +14,6 @@ using namespace wolf_controller_utils;
 namespace task_waypoints
 {
 
-TaskWaypoints::TaskWaypoints()
-{
-  tf_buffer_ = std::make_unique<tf2_ros::Buffer>();
-  tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
-}
-
 void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* task_manager, const std::string& task_name)
 {
 
@@ -157,18 +151,7 @@ void TaskWaypoints::addWaypoint()
 {
   // Retrive current robot position
   geometry_msgs::Pose utm_T_waypoint;
-  geometry_msgs::TransformStamped map_T_robot;
-
-  try
-  {
-    map_T_robot = tf_buffer_->lookupTransform(tf_prefix_+MAP_FRAME, tf_prefix_+robot_base_frame_, ros::Time(0), ros::Duration(2.0));
-  }
-  catch (tf2::TransformException &ex)
-  {
-    ROS_ERROR("[TaskWaypoints] %s",ex.what());
-    return;
-  }
-
+  geometry_msgs::TransformStamped map_T_robot = getRobotPose();
   waypoints_->addWaypoint(map_T_robot);
 }
 

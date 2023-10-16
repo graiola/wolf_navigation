@@ -109,8 +109,16 @@ void TaskGoto::gpsCallback(const sensor_msgs::NavSatFix& gps)
     target_pose.header = gps.header;
     // Note: overwrite the frame_id with map
     target_pose.header.frame_id = tf_prefix_+MAP_FRAME;
+
+    // Get current robot pose wrt map
+    auto map_T_robot = getRobotPose();
+
+    // Get target pose wrt map
     gps_map_converter_->gpsToMap(gps.latitude,gps.longitude,0.0,target_pose.pose);
-    double yaw = std::atan2(target_pose.pose.position.y,target_pose.pose.position.x);
+
+    // Compute the heading angle
+    double yaw = std::atan2(target_pose.pose.position.y-map_T_robot.transform.translation.y,
+                            target_pose.pose.position.x-map_T_robot.transform.translation.x);
     tf2::Quaternion q;
     q.setRPY( 0., 0., yaw );
     target_pose.pose.orientation.x = q.x();

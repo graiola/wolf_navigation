@@ -16,7 +16,6 @@
   <depend>roscpp</depend>
   <depend>pluginlib</depend>
   <depend>robot_localization</depend>
-  <depend>tf2_ros</depend>
   <depend>task_interface</depend>
   <depend>wolf_controller_utils</depend>
   <depend>wolf_navigation_utils</depend>

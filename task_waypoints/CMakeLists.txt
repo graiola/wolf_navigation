@@ -5,7 +5,6 @@ project(task_waypoints)
 find_package(catkin REQUIRED COMPONENTS
   roscpp
   pluginlib
-  tf2_ros
   robot_localization
   task_interface
   wolf_controller_utils

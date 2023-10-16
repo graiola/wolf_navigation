@@ -4,6 +4,7 @@ project(task_interface)
 ## Find catkin macros and libraries
 find_package(catkin REQUIRED COMPONENTS
   roscpp
+  tf2_ros
   pluginlib
   std_msgs
   nav_msgs
@@ -30,6 +31,7 @@ endif()
 catkin_package(
   CATKIN_DEPENDS
     roscpp
+    tf2_ros
     pluginlib
     wolf_controller_utils
     wolf_navigation_utils

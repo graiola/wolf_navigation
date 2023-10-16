@@ -42,7 +42,7 @@ public:
 
   typedef std::shared_ptr<TaskWaypoints> Ptr;
 
-  TaskWaypoints();
+  TaskWaypoints() {};
   virtual ~TaskWaypoints() override;
 
   virtual void init(const ros::NodeHandle& nh, unsigned int priority, task_interface::TaskManager* task_manager, const std::string& task_name = "task_waypoints") override;

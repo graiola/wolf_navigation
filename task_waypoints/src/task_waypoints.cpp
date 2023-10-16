@@ -74,7 +74,7 @@ void TaskWaypoints::setPatrolMode(bool patrol)
 bool TaskWaypoints::addWaypointCB(wolf_msgs::AddWaypointRequest& req, wolf_msgs::AddWaypointResponse& res)
 {
   const auto wp = req.waypoint;
-  addWaypoint(wp.x,wp.y,wp.yaw,wp.global_coord,wp.hold,wp.header.seq);
+  addWaypoint(wp.x,wp.y,wp.yaw,wp.use_yaw,wp.global_coord,wp.hold,wp.header.seq);
   res.success = true;
   return res.success;
 }
@@ -155,7 +155,7 @@ void TaskWaypoints::addWaypoint()
   waypoints_->addWaypoint(map_T_robot);
 }
 
-void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& yaw, const bool& global, const double& pause_time, const int& id)
+void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& yaw, const bool& use_yaw, const bool& global, const double& pause_time, const int& id)
 {
   geometry_msgs::PoseStamped map_T_waypoint;
   map_T_waypoint.header.frame_id = tf_prefix_ + MAP_FRAME;
@@ -167,7 +167,30 @@ void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& 
     map_T_waypoint.pose.position.x = x;
     map_T_waypoint.pose.position.y = y;
     map_T_waypoint.pose.position.z = 0.0;
-    yawToPose(yaw,map_T_waypoint.pose);
+    if(use_yaw) // Use yaw value in the msg
+      yawToPose(yaw,map_T_waypoint.pose);
+    else
+    {
+      if(!waypoints_->getWaypointsList().empty() && waypoints_->getWaypointsList().back()->getId() != id)
+      {
+        auto prev_wp = waypoints_->getWaypointsList().back();
+        double current_wp_x = prev_wp->getGoal().target_pose.pose.position.x;
+        double current_wp_y = prev_wp->getGoal().target_pose.pose.position.y;
+        yawToPose(std::atan2(y-current_wp_y,x-current_wp_x),map_T_waypoint.pose);
+      }
+      else if(waypoints_->getWaypointsList().size()>1 && waypoints_->getWaypointsList().back()->getId() == id)
+      {
+        auto prev_wp = waypoints_->getWaypointsList().at(waypoints_->getWaypointsList().size()-2);
+        double current_wp_x = prev_wp->getGoal().target_pose.pose.position.x;
+        double current_wp_y = prev_wp->getGoal().target_pose.pose.position.y;
+        yawToPose(std::atan2(y-current_wp_y,x-current_wp_x),map_T_waypoint.pose);
+      }
+      else  // Use robot heading instead
+      {
+        auto map_T_robot = getRobotPose();
+        yawToPose(std::atan2(y-map_T_robot.transform.translation.y,x-map_T_robot.transform.translation.x),map_T_waypoint.pose);
+      }
+    }
   }
   waypoints_->addWaypoint(map_T_waypoint,pause_time,id);
 }

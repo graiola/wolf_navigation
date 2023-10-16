@@ -66,7 +66,7 @@ protected:
 
 private:
 
-  void addWaypoint(const double& x, const double& y, const double& yaw = 0.0, const bool& global = false, const double& pause_time = 0.0, const int &id = -1);
+  void addWaypoint(const double& x, const double& y, const double& yaw = 0.0, const bool& use_yaw = false, const bool& global = false, const double& pause_time = 0.0, const int &id = -1);
   void addWaypoint();
   void saveWaypoints();
   void loadWaypoints();

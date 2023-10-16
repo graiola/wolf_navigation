@@ -62,11 +62,13 @@ public:
 
 private:
 
+  Navpoint *getWaypointById(const int& idx) const;
+
+  Navpoint *getWaypoint(const int& list_id) const;
+
   unsigned int assignId();
 
   visualization_msgs::Marker createArrow(const int& id, const std::string& frame);
-
-  Navpoint *getWaypoint(const int& idx) const;
 
   std::deque<Navpoint::Ptr> list_;
   std::mutex mtx_;

@@ -256,10 +256,22 @@ unsigned int Waypoints::getNumberOfWaypoints()
   return static_cast<unsigned int>(list_.size());
 }
 
-Navpoint* Waypoints::getWaypoint(const int &idx) const
+Navpoint* Waypoints::getWaypointById(const int& idx) const
 {
-  if(list_[idx])
-    return list_[idx].get();
+  Navpoint* wp = nullptr;
+  for(int i=0; i<list_.size(); i++)
+    if(list_[i]->getId() == idx)
+    {
+      wp = list_[i].get();
+      break;
+    }
+  return wp;
+}
+
+Navpoint* Waypoints::getWaypoint(const int &list_id) const
+{
+  if(list_[list_id])
+    return list_[list_id].get();
   else
     return nullptr;
 }

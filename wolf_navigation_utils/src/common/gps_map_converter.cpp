@@ -37,7 +37,7 @@ bool GpsMapConverter::init(const std::string& tf_prefix, const std::string& gps_
   return gps_enabled_;
 }
 
-void GpsMapConverter::mapToGps(const geometry_msgs::Pose& map_T_pose, double& latitude, double& longitude, double& yaw)
+bool GpsMapConverter::mapToGps(const geometry_msgs::Pose& map_T_pose, double& latitude, double& longitude, double& yaw)
 {
   geometry_msgs::Pose utm_T_pose;
   geometry_msgs::TransformStamped utm_T_map;
@@ -49,7 +49,7 @@ void GpsMapConverter::mapToGps(const geometry_msgs::Pose& map_T_pose, double& la
   catch (tf2::TransformException &ex)
   {
     ROS_ERROR("[GpsMapConverter] %s",ex.what());
-    return;
+    return false;
   }
 
   tf2::doTransform(map_T_pose,utm_T_pose,utm_T_map);
@@ -61,9 +61,11 @@ void GpsMapConverter::mapToGps(const geometry_msgs::Pose& map_T_pose, double& la
                                                 longitude);
 
   yaw = getPoseYaw(map_T_pose);
+
+  return true;
 }
 
-void GpsMapConverter::gpsToMap(const double& latitude, const double& longitude, const double& yaw, geometry_msgs::Pose& map_T_pose)
+bool GpsMapConverter::gpsToMap(const double& latitude, const double& longitude, const double& yaw, geometry_msgs::Pose& map_T_pose)
 {
   geometry_msgs::Pose utm_T_pose;
   geometry_msgs::TransformStamped map_T_utm;
@@ -75,7 +77,7 @@ void GpsMapConverter::gpsToMap(const double& latitude, const double& longitude, 
   catch (tf2::TransformException &ex)
   {
     ROS_ERROR("[GpsMapConverter] %s",ex.what());
-    return;
+    return false;
   }
 
   double utm_x, utm_y;
@@ -91,6 +93,8 @@ void GpsMapConverter::gpsToMap(const double& latitude, const double& longitude, 
   yawToPose(yaw,utm_T_pose);
 
   tf2::doTransform(utm_T_pose,map_T_pose,map_T_utm);
+
+  return true;
 }
 
 bool GpsMapConverter::isGpsEnabled()

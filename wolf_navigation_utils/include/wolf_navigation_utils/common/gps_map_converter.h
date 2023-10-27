@@ -28,9 +28,9 @@ public:
   bool init(const std::string& tf_prefix = "", const std::string& gps_topic = "gps/fix",
             const std::string& map_frame = MAP_FRAME, const std::string& utm_frame = UTM_FRAME);
 
-  void mapToGps(const geometry_msgs::Pose& map_T_pose, double& latitude, double& longitude, double& yaw);
+  bool mapToGps(const geometry_msgs::Pose& map_T_pose, double& latitude, double& longitude, double& yaw);
 
-  void gpsToMap(const double& latitude, const double& longitude, const double& yaw, geometry_msgs::Pose& map_T_pose);
+  bool gpsToMap(const double& latitude, const double& longitude, const double& yaw, geometry_msgs::Pose& map_T_pose);
 
   bool isGpsEnabled();
 

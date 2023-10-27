@@ -24,6 +24,7 @@ find_package(catkin REQUIRED COMPONENTS
     wolf_controller_utils
     wolf_msgs
     )
+find_package(ai_utils_msgs QUIET)
 
 catkin_package(
     INCLUDE_DIRS include
@@ -34,6 +35,7 @@ include_directories(
   include
   ${EIGEN_INCLUDE_DIRS}
   ${catkin_INCLUDE_DIRS}
+  ${ai_utils_msgs_INCLUDE_DIRS}
 )
 
 # costmap library
@@ -44,7 +46,21 @@ target_link_libraries(costmap_utils ${catkin_LIBRARIES})
 add_library(common_utils src/common/navpoint.cpp src/common/map_saver.cpp src/common/gps_map_converter.cpp)
 target_link_libraries(common_utils ${catkin_LIBRARIES})
 
-# point cloud filter
+# map annotator node
+if(${ai_utils_msgs_FOUND})
+    message(STATUS "Found ai_utils_msgs, creating map_annotator_node for ${PROJECT_NAME}")
+    add_executable(map_annotator_node src/common/map_annotator_node.cpp)
+    target_link_libraries(map_annotator_node common_utils ${catkin_LIBRARIES})
+    install(TARGETS map_annotator_node
+      ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+      LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+      RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+    )
+else()
+    message(STATUS "ai_utils_msgs not found.")
+endif()
+
+# slope filter node
 add_executable(slope_filter_node src/filters/slope_filter_node.cpp)
 target_link_libraries(slope_filter_node ${catkin_LIBRARIES})
 
@@ -56,7 +72,10 @@ target_link_libraries(pose_publisher_node ${catkin_LIBRARIES})
 add_executable(obstacle_avoidance_node src/common/obstacle_avoidance_node.cpp)
 target_link_libraries(obstacle_avoidance_node ${catkin_LIBRARIES})
 
-install(TARGETS common_utils costmap_utils slope_filter_node pose_publisher_node obstacle_avoidance_node
+install(TARGETS common_utils costmap_utils 
+                slope_filter_node 
+                pose_publisher_node 
+                obstacle_avoidance_node 
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

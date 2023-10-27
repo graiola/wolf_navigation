@@ -61,15 +61,14 @@ int main(int argc, char *argv[])
   ros::NodeHandle nh;
   ros::NodeHandle private_nh("~");
 
-  // FIXME export values
   private_nh.param("tf_prefix",     tf_prefix,       std::string(""));
   wolf_controller_utils::fixTFprefix(tf_prefix);
-  private_nh.param("camera_frame",  camera_frame,    tf_prefix + "d435_depth_optical_frame");
+  private_nh.param("camera_frame",  camera_frame,    tf_prefix + std::string("d435_depth_optical_frame"));
   private_nh.param("map_frame",     map_frame,       tf_prefix + std::string("world"));
-  private_nh.param("rgbd_pc_topic", rgbd_pc_topic,   tf_prefix + "/d435/depth/points");
-  private_nh.param("bb_topic",      bb_topic,        tf_prefix + "/ai_utils_ros/objects");
-  private_nh.param("gps_topic",     gps_topic,       tf_prefix + "/gps/fix");
   private_nh.param("utm_frame",     utm_frame,       tf_prefix + std::string("utm"));
+  private_nh.param("rgbd_pc_topic", rgbd_pc_topic,   std::string("d435/depth/points"));
+  private_nh.param("bb_topic",      bb_topic,        std::string("ai_utils_ros/objects"));
+  private_nh.param("gps_topic",     gps_topic,       std::string("gps/fix"));
   private_nh.param("score_th",      score_th,        0.5);
   private_nh.param("max_range",     max_range,       5.0);
   private_nh.param("min_range",     min_range,       0.5);
@@ -81,10 +80,10 @@ int main(int argc, char *argv[])
     "- tf_prefix: "     << tf_prefix     << std::endl <<
     "- camera_frame: "  << camera_frame  << std::endl <<
     "- map_frame: "     << map_frame     << std::endl <<
+    "- utm_frame: "     << utm_frame     << std::endl <<
     "- rgbd_pc_topic: " << rgbd_pc_topic << std::endl <<
     "- bb_topic: "      << bb_topic      << std::endl << 
     "- gps_topic: "     << gps_topic     << std::endl << 
-    "- utm_frame: "     << utm_frame     << std::endl <<
     "- score_th:  "     << score_th      << std::endl <<
     "- white_list: "                     << std::endl ;
 
@@ -104,7 +103,7 @@ int main(int argc, char *argv[])
 #endif
 
   gps_map_converter = std::make_shared<wolf_navigation_utils::GpsMapConverter>(nh);
-  if(gps_map_converter->init(tf_prefix,gps_topic,map_frame,utm_frame))
+  if(gps_map_converter->init(std::string(""),gps_topic,map_frame,utm_frame))
   {
     ROS_WARN("[map_annotator_node] GPS topic is available");
     gps_active = true;

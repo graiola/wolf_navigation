@@ -19,9 +19,10 @@
     <arg name="imu_topic"    default="trunk_imu/data" />
     <arg name="map_topic"    default="map" />
     <!-- Navigation options -->
-    <arg name="mapping"         default="true"   doc="[true: navigate in an unexplored map / false: navigate in a saved map]"/>
-    <arg name="type"            default="indoor" doc="[indoor/outdoor/hybrid]"/>
-    <arg name="slope_filter"    default="true"   doc="[true: activate a pointcloud filter to eliminate slopes]"/>
+    <arg name="mapping"         default="true"     doc="[true: navigate in an unexplored map / false: navigate in a saved map]"/>
+    <arg name="type"            default="indoor"   doc="[indoor/outdoor/hybrid]"/>
+    <arg name="slam"            default="gmapping" doc="[gmapping/slam_toolbox/hector_mapping]"/>
+    <arg name="slope_filter"    default="true"     doc="[true: activate a pointcloud filter to eliminate slopes]"/>
     <arg name="launch_odometry" default="true" />
     <arg name="task_gui"        default="true" />
     <arg name="rviz_gui"        default="true" />
@@ -73,6 +74,7 @@
              <arg name="map_topic"       value="$(arg map_topic)" />
              <arg name="mapping"         value="$(arg mapping)" />
              <arg name="type"            value="$(arg type)"/>
+             <arg name="slam"            value="$(arg slam)"/>
              <arg name="slope_filter"    value="$(arg slope_filter)"/>
              <arg name="launch_odometry" value="$(arg launch_odometry)" />
              <arg name="task_gui"        value="$(arg task_gui)" />
@@ -106,6 +108,7 @@
              <arg name="map_topic"       value="$(arg map_topic)" />
              <arg name="mapping"         value="$(arg mapping)" />
              <arg name="type"            value="$(arg type)"/>
+             <arg name="slam"            value="$(arg slam)"/>
              <arg name="slope_filter"    value="$(arg slope_filter)"/>
              <arg name="launch_odometry" value="$(arg launch_odometry)" />
              <arg name="task_gui"        value="$(arg task_gui)" />

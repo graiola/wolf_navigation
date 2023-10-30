@@ -12,6 +12,7 @@
     <arg name="map_topic"       default=""/>
     <arg name="mapping"         default=""/>
     <arg name="type"            default=""/>
+    <arg name="slam"            default=""/>
     <arg name="launch_odometry" default=""/>
     <arg name="task_gui"        default=""/>
     <arg name="rviz_gui"        default=""/>
@@ -130,6 +131,7 @@
             <arg name="launch_odometry"          value="$(arg launch_odometry)" />
             <arg name="robot_odom"               value="$(arg robot_odom)" />
             <arg name="visual_odom"              value="$(arg visual_odom)" />
+            <arg name="slam"                     value="$(arg slam)" />
         </include>
         <!-- Map server launch file -->
         <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">

@@ -1,15 +1,15 @@
 <?xml version="1.0"?>
 <launch>
 
-  <arg name="odom_frame" default="odom"/>
-  <arg name="base_frame" default="base_link"/>
-  <arg name="map_frame"  default="map"/>
-
+  <!-- Generic SLAM arguments -->
+  <arg name="odom_frame"               default="odom"/>
+  <arg name="base_frame"               default="base_link"/>
+  <arg name="map_frame"                default="map"/>
   <arg name="scan_topic"               default="scan" />
   <arg name="map_topic"                default="map" />
   <arg name="transform_publish_period" default="0.05" />
-
-  <arg name="tf_prefix"  default=""/>
+  <arg name="localization_topic"       default=""/> <!-- not provided from gmapping --> 
+  <arg name="tf_prefix"                default=""/>
 
   <node pkg="gmapping" type="slam_gmapping" name="gmapping" output="log" >
 

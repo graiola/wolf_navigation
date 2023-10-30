@@ -1,18 +1,17 @@
 <?xml version="1.0"?>
 <launch>
-
-  <arg name="odom_frame" default="odom"/>
-  <arg name="base_frame" default="base_link"/>
-  <arg name="map_frame"  default="map"/>
-
-  <arg name="scan_topic"               default="/scan" />
-  <arg name="map_topic"                default="/map" />
+  
+  <!-- Generic SLAM arguments -->
+  <arg name="odom_frame"               default="odom"/>
+  <arg name="base_frame"               default="base_link"/>
+  <arg name="map_frame"                default="map"/>
+  <arg name="scan_topic"               default="scan" />
+  <arg name="map_topic"                default="map" />
   <arg name="transform_publish_period" default="0.05" />
-
   <arg name="localization_topic"       default="/localization"/>
   <arg name="tf_prefix"                default=""/>
 
-  <node pkg="slam_toolbox" type="sync_slam_toolbox_node" name="slam_toolbox" output="screen">
+  <node pkg="slam_toolbox" type="sync_slam_toolbox_node" name="slam_toolbox" output="log">
 
     <remap from="slam_toolbox/pose" to="$(arg localization_topic)"/>
 
@@ -28,7 +27,7 @@
     <!-- Setting topics -->
     <param name="scan_topic" value="/$(arg scan_topic)" if="$(eval tf_prefix == '')"/>
     <param name="scan_topic" value="/$(arg tf_prefix)/$(arg scan_topic)" if="$(eval tf_prefix != '')"/>
-    <remap from="/map"        to="$(arg map_topic)"/>
+    <remap from="/map"       to="$(arg map_topic)"/>
 
     <!-- How long (in seconds) between transform publications. To disable broadcasting transforms, set to 0. -->
     <param name="transform_publish_period" value="$(arg transform_publish_period)"/>

@@ -27,6 +27,7 @@
     <!-- Navigation options -->
     <arg name="mapping"         default="true" />
     <arg name="type"            default="indoor" />
+    <arg name="slam"            default="gmapping" />
     <arg name="slope_filter"    default="true"/>
     <arg name="launch_odometry" default="true" />
     <arg name="task_gui"        default="true" />

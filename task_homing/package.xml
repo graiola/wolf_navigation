@@ -15,6 +15,7 @@
 
   <depend>roscpp</depend>
   <depend>pluginlib</depend>
+  <depend>std_msgs</depend>
   <depend>sensor_msgs</depend>
   <depend>wolf_navigation_utils</depend>
   <depend>task_interface</depend>

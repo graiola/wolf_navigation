@@ -26,6 +26,7 @@
 #include <wolf_navigation_utils/costmap/costmap_client.h>
 
 #include <sensor_msgs/BatteryState.h>
+#include <std_msgs/Float32.h>
 #include <pluginlib/class_list_macros.h>
 
 namespace task_homing {
@@ -57,15 +58,17 @@ protected:
 private:
 
   void batteryStateCallback(const sensor_msgs::BatteryState::ConstPtr& msg);
+  void batteryLevelCallback(const std_msgs::Float32::ConstPtr& msg);
 
   void addHomeCallback(const geometry_msgs::PoseStamped& home);
 
   std::string battery_level_visual_;
   double battery_level_trigger_;
-  double battery_level_;
+  std::atomic<double> battery_level_;
   bool battery_control_;
 
-  ros::Subscriber battery_sub_;
+  ros::Subscriber battery_state_sub_;
+  ros::Subscriber battery_level_sub_;
   ros::Subscriber add_home_sub_;
 
   bool initial_home_set_;

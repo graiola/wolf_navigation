@@ -23,8 +23,10 @@ void TaskHoming::init(const ros::NodeHandle& nh, unsigned int priority, TaskMana
   nh_.getParam("battery_control", battery_control_);
   battery_level_trigger_ = 10.0;
   nh_.getParam("battery_level_trigger", battery_level_trigger_);
-  std::string battery_topic = "/battery_state";
-  nh_.getParam("battery_topic", battery_topic);
+  std::string battery_state_topic = "/battery_state";
+  nh_.getParam("battery_state_topic", battery_state_topic);
+  std::string battery_level_topic = "/battery_level";
+  nh_.getParam("battery_level_topic", battery_level_topic);
   std::string home_topic = "/home";
   nh_.getParam("home_topic", home_topic);
 
@@ -40,7 +42,8 @@ void TaskHoming::init(const ros::NodeHandle& nh, unsigned int priority, TaskMana
   #endif
 
   interactive_marker_server_ = std::make_shared<interactive_markers::InteractiveMarkerServer>("home");
-  battery_sub_ = nh_.subscribe(battery_topic, 10, &TaskHoming::batteryStateCallback, this);
+  battery_state_sub_ = nh_.subscribe(battery_state_topic, 10, &TaskHoming::batteryStateCallback, this);
+  battery_level_sub_ = nh_.subscribe(battery_level_topic, 10, &TaskHoming::batteryLevelCallback, this);
   add_home_sub_ = nh_.subscribe(home_topic, 10, &TaskHoming::addHomeCallback, this);
 }
 
@@ -109,6 +112,14 @@ void TaskHoming::batteryStateCallback(const sensor_msgs::BatteryState::ConstPtr 
 {
   // http://docs.ros.org/en/noetic/api/sensor_msgs/html/msg/BatteryState.html
   battery_level_ = static_cast<double>(msg->percentage); // we assume it is between 0 and 100
+  battery_level_visual_ = std::to_string(battery_level_) + "%";
+  if(battery_level_ <= battery_level_trigger_ && state_ != Task::RUNNING)
+    setTrigger(Task::RUNNING);
+}
+
+void TaskHoming::batteryLevelCallback(const std_msgs::Float32::ConstPtr &msg)
+{
+  battery_level_ = static_cast<double>(msg->data); // we assume it is between 0 and 100
   battery_level_visual_ = std::to_string(battery_level_) + "%";
   if(battery_level_ <= battery_level_trigger_ && state_ != Task::RUNNING)
     setTrigger(Task::RUNNING);

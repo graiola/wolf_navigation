@@ -19,7 +19,7 @@ The package provides the following features:
 
 1. **Navigation and localization** in known and unknown enviroments.
 2. **Tasks scheduling and execution**:
-3.      * **GoTo** command to send the robot to a specific location, can be expressed either as a local reference and/or GPS coordinates.
+        * **GoTo** command to send the robot to a specific location, can be expressed either as a local reference and/or GPS coordinates.
 	* **Homing** procedure to get the robot back to a default position in the map.
 	* **Exploration** and mapping of unknown enviroments.
 	* **Waypoints** navigation and patrolling.

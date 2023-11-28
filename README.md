@@ -17,32 +17,45 @@ Gennaro Raiola, Federico Rollo, Andrea Zunino.
 
 The package provides the following features:
 
-1. **Navigation and localization** in known and unknown enviroments.
+1. **Indoor and outdoor navigation** based on SLAM and GPS localization respectively.
 2. **Tasks scheduling and execution**:
-        * **GoTo** command to send the robot to a specific location, can be expressed either as a local reference and/or GPS coordinates.
+	* **GoTo** command to send the robot to a specific location, can be expressed either as a local reference and/or GPS coordinates.
 	* **Homing** procedure to get the robot back to a default position in the map.
 	* **Exploration** and mapping of unknown enviroments.
 	* **Waypoints** navigation and patrolling.
 
-### 1. Navigation and localization:
+### 1. Indoor and outdoor navigation:
 
 <div align="center">
 <img src="docs/imgs/spot_nav.png" width="500" height="300" />
 </div>
 
-To perform navigation in a known enviroment you need a map already created and saved in the map folder located in `./wolf_navigation_utils/maps`.
-
-To launch the navigation in the saved map type in the terminal:
+You can select to perform indoor our outdoor navigation with the following command:
 
 ```
-roslaunch wolf_navigation_utils wolf_navigation.launch mapping:=false world_name:=MAP_FILE
+roslaunch wolf_navigation_utils wolf_navigation.launch type:=[indoor/outdoor]
 ```
 
-otherwise, to perform navigation in an unknown enviroment: 
+For the indoor navigation, the robot relies on the localization provided by the SLAM algorithm. By default it uses `gmapping` but it is possible to select other SLAM algorithms such as `slam_toolbox` and `hector_mapping` with the following command:
 
 ```
-roslaunch wolf_navigation_utils wolf_navigation.launch
+roslaunch wolf_navigation_utils wolf_navigation.launch type:=indoor slam:=[gmapping/slam_toolbox/hector_mapping]
 ```
+The outdoor navigation relies instead on the GPS signal for localization. 
+
+To activate or deactivate the mapping of the enviroment use the following command (valid both for the indoor and outdoor navigation):
+
+```
+roslaunch wolf_navigation_utils wolf_navigation.launch mapping:=[true/false]
+```
+
+In case you want to perform only localization in a known map, you can disable mapping and load a specific map for navigation with:
+
+```
+roslaunch wolf_navigation_utils wolf_navigation.launch mapping:=false map_file:=MAP_FILE
+```
+
+For a better understanding of the various launch arguments please refer to the main launch file [wolf_navigation.launch](https://github.com/graiola/wolf_navigation/blob/master/wolf_navigation_utils/launch/wolf_navigation.launch).
 
 ### 2. Tasks:
 

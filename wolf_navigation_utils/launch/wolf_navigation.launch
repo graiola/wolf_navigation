@@ -39,6 +39,7 @@
     <arg name="gazebo"            default="true" />
     <arg name="engine"            default="ode"  />
     <arg name="launch_controller" default="true" />
+    <arg name="launch_planner"    default="false" />
     <arg name="robot_model"       default="spot" />
     <arg name="initial_xyz"       default="[0,0,0]" />
     <arg name="initial_rpy"       default="[0,0,0]" />
@@ -133,6 +134,7 @@
 
     <!-- Launch the WoLF controller -->
     <include file="$(find wolf_controller)/launch/wolf_controller_bringup.launch" if="$(arg launch_controller)" >
+        <arg name="launch_planner"           value="$(arg launch_planner)" />
         <arg name="sensors"                  value="true" />
         <arg name="robot_name"               value="$(arg robot_name)" />
         <arg name="robot_model"              value="$(arg robot_model)" />

@@ -41,6 +41,7 @@
     <arg name="input_device"      default="keyboard" />
     <arg name="gazebo"            default="true" />
     <arg name="launch_controller" default="true" />
+    <arg name="launch_planner"    default="false" />
     <arg name="robot_model"       default="spot"/>
 
     <!-- Move base args -->
@@ -88,6 +89,7 @@
         <arg name="engine"            value="ode" />
         <arg name="gazebo"            value="$(arg gazebo)" />
         <arg name="launch_controller" value="$(arg launch_controller)" />
+        <arg name="launch_planner"    value="$(arg launch_planner)" />
     </include>
 
     <!-- Launch nimbro network -->

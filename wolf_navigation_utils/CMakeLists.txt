@@ -72,10 +72,15 @@ target_link_libraries(pose_publisher_node ${catkin_LIBRARIES})
 add_executable(obstacle_avoidance_node src/common/obstacle_avoidance_node.cpp)
 target_link_libraries(obstacle_avoidance_node ${catkin_LIBRARIES})
 
+# odom to pose node
+add_executable(odom_to_pose_node src/common/odom_to_pose_node.cpp)
+target_link_libraries(odom_to_pose_node ${catkin_LIBRARIES})
+
 install(TARGETS common_utils costmap_utils 
                 slope_filter_node 
                 pose_publisher_node 
                 obstacle_avoidance_node 
+                odom_to_pose_node
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

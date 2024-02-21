@@ -352,7 +352,7 @@ Visualization Manager:
       Size (Pixels): 3
       Size (m): 0.009999999776482582
       Style: Points
-      Topic: ras_1/velodyne_points
+      Topic: ras_1/lidar_points
       Unreliable: false
       Use Fixed Frame: true
       Use rainbow: true

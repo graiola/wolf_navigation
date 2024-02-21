@@ -13,7 +13,7 @@
     <!-- WoLF navigation args -->
     <!-- Topics -->
     <arg name="scan_topic"   default="scan"/>
-    <arg name="lidar_topic"  default="velodyne_points"/>
+    <arg name="lidar_topic"  default="lidar_points"/>
     <arg name="depth_topic"  default="d435/depth/points"/>
     <arg name="gps_topic"    default="gps/fix" />
     <arg name="imu_topic"    default="trunk_imu/data" />

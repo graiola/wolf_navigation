@@ -66,7 +66,7 @@
     <!-- Launch outdoor navigation -->
     <group if="$(eval type == 'outdoor')">
         <!-- Outdoor launch file -->
-        <include file="$(find wolf_navigation_utils)/launch/include/outdoor_navigation.launch" >
+        <include file="$(find wolf_navigation_utils)/launch/include/outdoor_navigation.xml" >
             <arg name="robot_params"        value="$(arg robot_params)"/>
             <arg name="robot_name"          value="$(arg robot_name)"/>
             <arg name="global_frame"        value="$(arg global_frame)"/>
@@ -82,7 +82,7 @@
             <arg name="visual_odom"         value="$(arg visual_odom)" />
         </include>
         <!-- Map server launch file (NOTE: if mapping=false load an empty map) -->
-        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
+        <include file="$(find wolf_navigation_utils)/launch/include/map_server.xml" unless="$(arg mapping)">
             <arg name="tf_prefix"  value="$(arg robot_name)"/>
             <arg name="frame_id"   value="$(arg global_frame)"/>
             <arg name="map_file"   value="$(find wolf_navigation_utils)/maps/empty.yaml"/>
@@ -92,7 +92,7 @@
     <!-- Launch hybrid navigation -->
     <group if="$(eval type == 'hybrid')">
         <!-- Hybrid launch file -->
-        <include file="$(find wolf_navigation_utils)/launch/include/hybrid_navigation.launch" >
+        <include file="$(find wolf_navigation_utils)/launch/include/hybrid_navigation.xml" >
             <arg name="robot_params"        value="$(arg robot_params)"/>
             <arg name="robot_name"          value="$(arg robot_name)"/>
             <arg name="global_frame"        value="$(arg global_frame)"/>
@@ -108,7 +108,7 @@
             <arg name="visual_odom"         value="$(arg visual_odom)" />
         </include>
         <!-- Map server launch file -->
-        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
+        <include file="$(find wolf_navigation_utils)/launch/include/map_server.xml" unless="$(arg mapping)">
             <arg name="tf_prefix"  value="$(arg robot_name)"/>
             <arg name="frame_id"   value="$(arg global_frame)"/>
             <arg name="map_file"   value="$(arg map_file)"/>
@@ -118,7 +118,7 @@
     <!-- Launch indoor navigation -->
     <group if="$(eval type == 'indoor')">
         <!-- Indoor launch file -->
-        <include file="$(find wolf_navigation_utils)/launch/include/indoor_navigation.launch" >
+        <include file="$(find wolf_navigation_utils)/launch/include/indoor_navigation.xml" >
             <arg name="robot_params"             value="$(arg robot_params)"/>
             <arg name="robot_name"               value="$(arg robot_name)"/>
             <arg name="global_frame"             value="$(arg global_frame)"/>
@@ -134,7 +134,7 @@
             <arg name="slam"                     value="$(arg slam)" />
         </include>
         <!-- Map server launch file -->
-        <include file="$(find wolf_navigation_utils)/launch/include/map_server.launch" unless="$(arg mapping)">
+        <include file="$(find wolf_navigation_utils)/launch/include/map_server.xml" unless="$(arg mapping)">
             <arg name="tf_prefix"  value="$(arg robot_name)"/>
             <arg name="frame_id"   value="$(arg global_frame)"/>
             <arg name="map_file"   value="$(arg map_file)"/>

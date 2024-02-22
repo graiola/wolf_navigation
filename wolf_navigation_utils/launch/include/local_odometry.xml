@@ -23,7 +23,7 @@
     <arg name="odom_topic"  default="/$(arg robot_name)/odom" />
 
     <!-- Start robot odometry -->
-    <!--<include file="$(find wolf_estimation)/launch/wolf_estimation.launch" if="$(arg robot_odom)">
+    <!--<include file="$(find wolf_estimation)/launch/wolf_estimation.xml" if="$(arg robot_odom)">
         <arg name="basefoot_frame_id"             value="$(arg base_frame)" />
         <arg name="odom_frame_id"                 value="$(arg odom_frame)" />
         <arg name="joint_states_topic"            value="$(arg joint_states_topic)"   />

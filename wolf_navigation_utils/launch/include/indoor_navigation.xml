@@ -21,7 +21,7 @@
     <arg name="slam"                default=""/>
 
     <!-- Run slam -->
-    <include file="$(find wolf_navigation_utils)/launch/include/$(arg slam).launch" if="$(arg mapping)">
+    <include file="$(find wolf_navigation_utils)/launch/include/$(arg slam).xml" if="$(arg mapping)">
         <arg name="map_frame"    value="$(arg global_frame)" />
         <arg name="base_frame"   value="$(arg base_frame)"   />
         <arg name="odom_frame"   value="$(arg odom_frame)"   />
@@ -31,7 +31,7 @@
     </include>
 
     <!-- Run cartographer slam -->
-    <!--<include file="$(find wolf_navigation_utils)/launch/include/cartographer.launch" if="$(arg mapping)">
+    <!--<include file="$(find wolf_navigation_utils)/launch/include/cartographer.xml" if="$(arg mapping)">
         <arg name="scan_topic"   value="$(arg scan_topic)"/>
         <arg name="imu_topic"    value="$(arg imu_topic)" />
         <arg name="odom_topic"   value="/odom" />
@@ -39,7 +39,7 @@
     </include>-->
 
    <!-- Run local odometry (odom -> base) -->
-   <include file="$(find wolf_navigation_utils)/launch/include/local_odometry.launch" if="$(arg launch_odometry)">
+   <include file="$(find wolf_navigation_utils)/launch/include/local_odometry.xml" if="$(arg launch_odometry)">
         <arg name="robot_params"             value="$(arg robot_params)" />
         <arg name="robot_name"               value="$(arg robot_name)" />
         <arg name="robot_odom"               value="$(arg robot_odom)" />
@@ -52,7 +52,7 @@
    </include>
 
     <!-- Run AMCL for localization -->
-    <include file="$(find wolf_navigation_utils)/launch/include/amcl.launch" unless="$(arg mapping)">
+    <include file="$(find wolf_navigation_utils)/launch/include/amcl.xml" unless="$(arg mapping)">
         <arg name="global_frame" value="$(arg global_frame)"/>
         <arg name="base_frame"   value="$(arg base_frame)"/>
         <arg name="odom_frame"   value="$(arg odom_frame)"/>

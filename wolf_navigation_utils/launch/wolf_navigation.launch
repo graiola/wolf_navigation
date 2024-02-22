@@ -65,7 +65,7 @@
     <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />	
 
     <group if="$(eval robot_name != '')">
-         <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.launch" ns="$(arg robot_name)">
+         <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.xml" ns="$(arg robot_name)">
              <arg name="robot_name"      value="$(arg robot_name)" />
              <arg name="prefix"          value="$(arg prefix)/" />
              <arg name="scan_topic"      value="$(arg scan_topic)"/>
@@ -99,7 +99,7 @@
          </include>
     </group>
     <group if="$(eval robot_name == '')">
-         <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.launch" >
+         <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.xml" >
              <arg name="robot_name"      value="$(arg robot_name)" />
              <arg name="prefix"          value="" />
              <arg name="scan_topic"      value="$(arg scan_topic)"/>

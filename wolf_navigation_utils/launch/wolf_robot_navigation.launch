@@ -96,7 +96,7 @@
 
     <!-- Launch nimbro network -->
     <group if="$(eval robot_name != '')">
-        <include file="$(find wolf_navigation_utils)/launch/include/nimbro_robot.launch" ns="$(arg robot_name)">
+        <include file="$(find wolf_navigation_utils)/launch/include/nimbro_robot.xml" ns="$(arg robot_name)">
             <arg name="robot_name"    value="$(arg robot_name)" />
             <arg name="target"        value="$(arg target)" />
             <arg name="camera_topic"  value="$(arg camera_topic)" />
@@ -104,7 +104,7 @@
         </include>
     </group>
     <group if="$(eval robot_name == '')">
-        <include file="$(find wolf_navigation_utils)/launch/include/nimbro_robot.launch">
+        <include file="$(find wolf_navigation_utils)/launch/include/nimbro_robot.xml">
             <arg name="robot_name"    value="$(arg robot_name)" />
             <arg name="target"        value="$(arg target)" />
             <arg name="camera_topic"  value="$(arg camera_topic)" />

@@ -155,11 +155,14 @@
         <rosparam file="$(arg robot_params)/local_costmap_params.yaml"  command="load" subst_value="true"/>
         <rosparam file="$(arg robot_params)/global_costmap_params.yaml" command="load" subst_value="true"/>
         <rosparam file="$(arg robot_params)/planners_params.yaml"       command="load" subst_value="true"/>
-        <remap from="cmd_vel" to="$(arg cmd_vel_topic)"/>
-        <remap from="$(arg prefix)map"  to="/$(arg prefix)map" />
+        <remap from="cmd_vel"                   to="$(arg cmd_vel_topic)"/>
+        <remap from="$(arg prefix)map"          to="/$(arg prefix)map" />
         <remap from="$(arg prefix)map_updates"  to="/$(arg prefix)map_updates" />
-        <remap from="$(arg prefix)scan" to="/$(arg prefix)scan" />
-        <remap from="$(arg prefix)odom" to="/$(arg prefix)odom" />
+        <remap from="$(arg prefix)scan"         to="/$(arg prefix)scan" />
+        <remap from="$(arg prefix)odom"         to="/$(arg prefix)odom" />
+        <param name="global_frame"    value="$(arg prefix)$(arg global_frame)"/>
+        <param name="map_frame"       value="$(arg prefix)$(arg global_frame)"/>
+        <param name="robot_frame"     value="$(arg prefix)$(arg base_frame)"/>
     </node>
 
     <!-- Loading default navigation plugins params -->

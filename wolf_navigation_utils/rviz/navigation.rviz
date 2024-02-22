@@ -61,62 +61,70 @@ Visualization Manager:
         Expand Link Details: false
         Expand Tree: false
         Link Tree Style: Links in Alphabetic Order
-        base_link:
+        camera_chin:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        d435_bottom_screw_frame:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        d435_color_frame:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        d435_color_optical_frame:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        d435_depth_frame:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        d435_depth_optical_frame:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        d435_left_ir_frame:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        d435_left_ir_optical_frame:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        d435_link:
+        camera_face:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        d435_right_ir_frame:
+        camera_laserscan_link_left:
           Alpha: 1
           Show Axes: false
           Show Trail: false
-        d435_right_ir_optical_frame:
+        camera_laserscan_link_right:
           Alpha: 1
           Show Axes: false
           Show Trail: false
-        front_rail:
+        camera_left:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+          Value: true
+        camera_optical_chin:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        camera_optical_face:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        camera_optical_left:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        camera_optical_rearDown:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        camera_optical_right:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        camera_rearDown:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        camera_right:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
         lf_foot:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
         lf_hip:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        lf_hip_shoulder:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -141,6 +149,11 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
+        lh_hip_shoulder:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
         lh_lowerleg:
           Alpha: 1
           Show Axes: false
@@ -151,26 +164,17 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        lidar_mount:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        pack_mount:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        rear_rail:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
         rf_foot:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
         rf_hip:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        rf_hip_shoulder:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -195,12 +199,31 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
+        rh_hip_shoulder:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
         rh_lowerleg:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
         rh_upperleg:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        rslidar:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        rslidar-16:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        rslidar-16_base_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -242,21 +265,27 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
+        trunk:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
         trunk_imu:
           Alpha: 1
           Show Axes: false
           Show Trail: false
-        velodyne:
+          Value: true
+        ultraSound_face:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        velodyne_base_link:
+        ultraSound_left:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        velodyne_mount:
+        ultraSound_right:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -267,7 +296,7 @@ Visualization Manager:
           Show Trail: false
       Name: RobotModel
       Robot Description: robot_description
-      TF Prefix: ""
+      TF Prefix: ras_1
       Update Interval: 0
       Value: true
       Visual Enabled: true
@@ -277,7 +306,7 @@ Visualization Manager:
       Draw Behind: false
       Enabled: true
       Name: GlobalMap
-      Topic: /move_base_flex/global_costmap/costmap
+      Topic: move_base_flex/global_costmap/costmap
       Unreliable: false
       Use Timestamp: false
       Value: true
@@ -287,7 +316,7 @@ Visualization Manager:
       Draw Behind: false
       Enabled: true
       Name: LocalMap
-      Topic: /move_base_flex/local_costmap/costmap
+      Topic: move_base_flex/local_costmap/costmap
       Unreliable: false
       Use Timestamp: false
       Value: true
@@ -434,7 +463,7 @@ Visualization Manager:
       Radius: 0.029999999329447746
       Shaft Diameter: 0.10000000149011612
       Shaft Length: 0.10000000149011612
-      Topic: /move_base_flex/TebLocalPlannerROS/global_plan
+      Topic: move_base_flex/TebLocalPlannerROS/global_plan
       Unreliable: false
       Value: true
     - Alpha: 1
@@ -458,7 +487,7 @@ Visualization Manager:
       Radius: 0.029999999329447746
       Shaft Diameter: 0.10000000149011612
       Shaft Length: 0.10000000149011612
-      Topic: /move_base_flex/TebLocalPlannerROS/local_plan
+      Topic: move_base_flex/TebLocalPlannerROS/local_plan
       Unreliable: false
       Value: true
     - Alpha: 1
@@ -525,7 +554,7 @@ Visualization Manager:
       Shaft Length: 1
       Shaft Radius: 0.05000000074505806
       Shape: Axes
-      Topic: /move_base_flex/current_goal
+      Topic: move_base_flex/current_goal
       Unreliable: false
       Value: true
     - Class: rviz/InteractiveMarkers
@@ -575,7 +604,7 @@ Visualization Manager:
   Global Options:
     Background Color: 0; 0; 0
     Default Light: true
-    Fixed Frame: map
+    Fixed Frame: ras_1/map
     Frame Rate: 30
   Name: root
   Tools:
@@ -601,7 +630,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 12.246112823486328
+      Distance: 16.380725860595703
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -609,17 +638,17 @@ Visualization Manager:
         Value: false
       Field of View: 0.7853981852531433
       Focal Point:
-        X: -1.382777452468872
-        Y: 1.0523571968078613
-        Z: 0.6585221886634827
+        X: -0.12048766762018204
+        Y: -0.2125396430492401
+        Z: 0.5977314114570618
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.8253971338272095
+      Pitch: 0.6253973245620728
       Target Frame: <Fixed Frame>
-      Yaw: 5.238639831542969
+      Yaw: 4.123616695404053
     Saved: ~
 Window Geometry:
   Displays:

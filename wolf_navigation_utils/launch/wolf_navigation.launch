@@ -45,8 +45,6 @@
     <arg name="initial_rpy"       default="[0,0,0]" />
 
     <!-- Move base args -->
-    <arg name="local_planner"  default="teb_local_planner/TebLocalPlannerROS" doc="[dwa_local_planner/DWAPlannerROS, teb_local_planner/TebLocalPlannerROS]"/>
-    <arg name="global_planner" default="navfn/NavfnROS" doc="[navfn/NavfnROS, global_planner/GlobalPlanner]"/>
     <arg name="cmd_vel_topic"  default="wolf_controller/twist" />
 
     <!-- Frames -->
@@ -82,8 +80,6 @@
              <arg name="rviz_gui"        value="$(arg rviz_gui)" />
              <arg name="robot_odom"      value="$(arg robot_odom)" />
              <arg name="visual_odom"     value="$(arg visual_odom)" />
-             <arg name="local_planner"   value="$(arg local_planner)" />
-             <arg name="global_planner"  value="$(arg global_planner)"/>
              <arg name="cmd_vel_topic"   value="$(arg cmd_vel_topic)" />
              <arg name="global_frame"    value="$(arg global_frame)"/>
              <arg name="odom_frame"      value="$(arg odom_frame)"/>
@@ -116,8 +112,6 @@
              <arg name="rviz_gui"        value="$(arg rviz_gui)" />
              <arg name="robot_odom"      value="$(arg robot_odom)" />
              <arg name="visual_odom"     value="$(arg visual_odom)" />
-             <arg name="local_planner"   value="$(arg local_planner)" />
-             <arg name="global_planner"  value="$(arg global_planner)"/>
              <arg name="cmd_vel_topic"   value="$(arg cmd_vel_topic)" />
              <arg name="global_frame"    value="$(arg global_frame)"/>
              <arg name="odom_frame"      value="$(arg odom_frame)"/>

@@ -23,7 +23,7 @@ TaskManager::TaskManager(const ros::NodeHandle& nh, const double &freq)
   rt_gui::RtGuiClient::getIstance().init("/wolf_panel",nh_.getNamespace());
 #endif
   task_loader_.reset(new pluginlib::ClassLoader<Task>("task_interface", "task_interface::Task"));
-  move_base_.reset(new MoveBaseClient("move_base", true));
+  move_base_.reset(new MoveBaseClient("move_base_flex/move_base", true));
   load_task_   = nh_.advertiseService("load_task",   &TaskManager::loadTaskService,   this);
   unload_task_ = nh_.advertiseService("unload_task", &TaskManager::unloadTaskService, this);
   pause_running_task_   = nh_.advertiseService("pause_running_task",   &TaskManager::pauseRunningTaskService,  this);
@@ -147,7 +147,7 @@ void TaskManager::loop()
 
     mtx_.unlock();
 
-    move_base_msgs::MoveBaseGoal goal = move_base_msgs::MoveBaseGoal();
+    mbf_msgs::MoveBaseGoal goal = mbf_msgs::MoveBaseGoal();
     double pause_time = 0.0;
 
     if(running_task_.get()!=nullptr)
@@ -218,7 +218,7 @@ void TaskManager::reset()
 {
   move_base_->cancelAllGoals();
   timer_ = 0.0;
-  prev_goal_ = move_base_msgs::MoveBaseGoal();
+  prev_goal_ = MoveBaseGoal();
 }
 
 bool TaskManager::isGoalReached()

@@ -10,7 +10,7 @@ Waypoints::Waypoints(const std::string& waypoints_topic)
   connections_pub_  = nh_.advertise<visualization_msgs::MarkerArray>("waypoints/connections", 10);
 }
 
-void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const double& pause_time, const int& id)
+void Waypoints::addWaypoint(const MoveBaseGoal& goal, const double& pause_time, const int& id)
 {
   std::lock_guard<std::mutex> lk(mtx_);
 
@@ -74,7 +74,7 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const doub
 
 void Waypoints::addWaypoint(const geometry_msgs::TransformStamped& transform, const double& pause_time, const int& id)
 {
-  move_base_msgs::MoveBaseGoal goal;
+  MoveBaseGoal goal;
   // fill in the navigation goal message
   goal.target_pose.header.frame_id    = transform.header.frame_id;
   goal.target_pose.header.stamp       = transform.header.stamp;
@@ -90,7 +90,7 @@ void Waypoints::addWaypoint(const geometry_msgs::TransformStamped& transform, co
 
 void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose, const double& pause_time, const int& id)
 {
-  move_base_msgs::MoveBaseGoal goal;
+  MoveBaseGoal goal;
   // fill in the navigation goal message
   goal.target_pose.header.frame_id    = pose.header.frame_id;
   goal.target_pose.header.stamp       = pose.header.stamp;
@@ -113,7 +113,7 @@ void Waypoints::addWaypoint(const geometry_msgs::PointStamped& point, const doub
   if(id_waypoint == -1)
     id_waypoint = static_cast<int>(assignId());
 
-  move_base_msgs::MoveBaseGoal goal;
+  MoveBaseGoal goal;
   // fill in the navigation goal message
   goal.target_pose.header.frame_id = point.header.frame_id;
   goal.target_pose.header.stamp    = point.header.stamp;
@@ -149,13 +149,13 @@ void Waypoints::addWaypointCallback(const geometry_msgs::PoseStamped &waypoint)
   addWaypoint(waypoint);
 }
 
-move_base_msgs::MoveBaseGoal Waypoints::getCurrentWaypointGoal()
+MoveBaseGoal Waypoints::getCurrentWaypointGoal()
 {
   std::lock_guard<std::mutex> lk(mtx_);
   if(getWaypoint(0))
     return getWaypoint(0)->getGoal();
   else
-    return move_base_msgs::MoveBaseGoal();
+    return MoveBaseGoal();
 }
 
 int Waypoints::getCurrentWaypointId()

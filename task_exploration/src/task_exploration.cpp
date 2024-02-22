@@ -74,7 +74,7 @@ void TaskExploration::onRunning()
 
   auto robot_pose = costmap_client_->getRobotPose();
 
-  move_base_msgs::MoveBaseGoal goal;
+  MoveBaseGoal goal;
   double goal_distance;
 
   auto frontiers = search_.searchFrom(robot_pose.position);
@@ -152,7 +152,7 @@ void TaskExploration::entryFinished()
   saveExploredMap(map_name_);
 }
 
-bool TaskExploration::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, const double& radius)
+bool TaskExploration::goalOnBlacklist(const MoveBaseGoal& goal, const double& radius)
 {
   // check if a goal is on the blacklist for goals that we're pursuing
   for (auto& current_goal : goals_blacklist_)
@@ -180,7 +180,7 @@ bool TaskExploration::goalOnBlacklist(const geometry_msgs::Point& goal)
   return false;
 }
 
-bool TaskExploration::goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal)
+bool TaskExploration::goalOnBlacklist(const MoveBaseGoal& goal)
 {
   return goalOnBlacklist(goal.target_pose.pose.position);
 }

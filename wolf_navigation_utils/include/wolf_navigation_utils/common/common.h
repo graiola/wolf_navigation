@@ -7,6 +7,7 @@
 #define DEG(x) (180.0/M_PI * x)
 
 #include <move_base_msgs/MoveBaseGoal.h>
+#include <mbf_msgs/MoveBaseGoal.h>
 #include <geometry_msgs/Quaternion.h>
 #include <tf2/utils.h>
 
@@ -36,6 +37,12 @@ inline static double dist(const move_base_msgs::MoveBaseGoal& one,
   return dist(one.target_pose.pose.position,two.target_pose.pose.position);
 }
 
+inline static double dist(const mbf_msgs::MoveBaseGoal& one,
+                          const mbf_msgs::MoveBaseGoal& two)
+{
+  return dist(one.target_pose.pose.position,two.target_pose.pose.position);
+}
+
 inline static bool operator==(const geometry_msgs::Point& one,
                               const geometry_msgs::Point& two)
 {
@@ -52,6 +59,16 @@ inline static bool operator==(const move_base_msgs::MoveBaseGoal& one,
 }
 
 inline double getGoalYaw(const move_base_msgs::MoveBaseGoal& goal)
+{
+  tf2::Quaternion q;
+  tf2::fromMsg(goal.target_pose.pose.orientation,q);
+  tf2::Matrix3x3 mat(q);
+  tf2Scalar roll, pitch, yaw;
+  mat.getEulerYPR(yaw,pitch,roll);
+  return yaw;
+}
+
+inline double getGoalYaw(const mbf_msgs::MoveBaseGoal& goal)
 {
   tf2::Quaternion q;
   tf2::fromMsg(goal.target_pose.pose.orientation,q);

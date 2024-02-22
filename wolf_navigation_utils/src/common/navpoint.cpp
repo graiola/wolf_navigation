@@ -3,7 +3,7 @@
 #include <tf/transform_datatypes.h>
 
 
-Navpoint::Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal, std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server,
+Navpoint::Navpoint(const unsigned int& id, const MoveBaseGoal& goal, std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server,
                    const std::string& name, const double &color_r, const double &color_g, const double &color_b, const bool& movable, const bool& menu)
 {
   name_ = name+"_"+std::to_string(id);
@@ -44,7 +44,7 @@ const double& Navpoint::getPauseTime()
   return pause_time_;
 }
 
-const move_base_msgs::MoveBaseGoal& Navpoint::getGoal()
+const MoveBaseGoal& Navpoint::getGoal()
 {
   return goal_;
 }
@@ -56,7 +56,7 @@ void Navpoint::updateGoalFeedback( const visualization_msgs::InteractiveMarkerFe
   update_connections_fun_();
 }
 
-void Navpoint::updateGoal(const move_base_msgs::MoveBaseGoal &goal)
+void Navpoint::updateGoal(const MoveBaseGoal &goal)
 {
   goal_ = goal;
 
@@ -111,7 +111,7 @@ void Navpoint::createTimerMenuEntry()
   menu_handler_.apply(*interactive_marker_server_,interactive_marker_.name);
 }
 
-void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal, const std_msgs::ColorRGBA &color)
+void Navpoint::createInteractiveMarker(const MoveBaseGoal& goal, const std_msgs::ColorRGBA &color)
 {
 
   visualization_msgs::Marker marker;

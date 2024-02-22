@@ -18,8 +18,6 @@
     <arg name="rviz_gui"        default=""/>
     <arg name="robot_odom"      default=""/>
     <arg name="visual_odom"     default=""/>
-    <arg name="local_planner"   default=""/>
-    <arg name="global_planner"  default=""/>
     <arg name="cmd_vel_topic"   default=""/>
     <arg name="global_frame"    default=""/>
     <arg name="odom_frame"      default=""/>
@@ -149,16 +147,14 @@
         <param name="topic_out"    value="wolf_navigation/pose"/>
     </node>
 
-    <!-- Run move base -->
-    <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen" clear_params="true">
+   <!-- Run move base flex -->
+   <node name="move_base_flex" pkg="mbf_costmap_nav" type="mbf_costmap_nav" required="true" output="screen" clear_params="true">
         <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="global_costmap" subst_value="true"/>
         <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="local_costmap"  subst_value="true"/>
         <rosparam file="$(arg robot_params)/move_base_params.yaml"      command="load" subst_value="true"/>
         <rosparam file="$(arg robot_params)/local_costmap_params.yaml"  command="load" subst_value="true"/>
         <rosparam file="$(arg robot_params)/global_costmap_params.yaml" command="load" subst_value="true"/>
         <rosparam file="$(arg robot_params)/planners_params.yaml"       command="load" subst_value="true"/>
-        <param name="base_local_planner"  value="$(arg local_planner)"/>
-        <param name="base_global_planner" value="$(arg global_planner)"/>
         <remap from="cmd_vel" to="$(arg cmd_vel_topic)"/>
         <remap from="$(arg prefix)map"  to="/$(arg prefix)map" />
         <remap from="$(arg prefix)map_updates"  to="/$(arg prefix)map_updates" />

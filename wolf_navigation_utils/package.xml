@@ -35,6 +35,8 @@
   <build_depend>robot_localization</build_depend>
   <build_depend>wolf_controller_utils</build_depend>
   <build_depend>wolf_msgs</build_depend>
+  <build_depend>mbf_msgs</build_depend>
+  <build_depend>pluginlib</build_depend>
   <build_depend condition="$ai_utils_msgs_FOUND == True">ai_utils_msgs</build_depend>
 
 </package>

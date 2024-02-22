@@ -127,7 +127,7 @@ void TaskHoming::batteryLevelCallback(const std_msgs::Float32::ConstPtr &msg)
 
 void TaskHoming::addHomeCallback(const geometry_msgs::PoseStamped &home)
 {
-  move_base_msgs::MoveBaseGoal goal;
+  MoveBaseGoal goal;
   // fill in the navigation goal message
   goal.target_pose.header.frame_id    = home.header.frame_id;
   goal.target_pose.header.stamp       = home.header.stamp;

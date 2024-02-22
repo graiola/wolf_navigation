@@ -260,7 +260,7 @@ void TaskWaypoints::loadWaypoints()
 
   ROS_INFO("[TaskWaypoints] Load waypoints from %s",waypoints_file_.c_str());
 
-  move_base_msgs::MoveBaseGoal goal;
+  MoveBaseGoal goal;
   geometry_msgs::Pose map_T_waypoint;
 
   waypoints_->removeAllWaypoints();

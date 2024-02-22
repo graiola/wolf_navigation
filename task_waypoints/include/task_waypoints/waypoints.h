@@ -5,9 +5,8 @@
 #include <ros/time.h>
 #include <geometry_msgs/PointStamped.h>
 #include <geometry_msgs/PoseStamped.h>
-#include <move_base_msgs/MoveBaseAction.h>
 #include <actionlib/client/simple_action_client.h>
-#include <move_base/move_base.h>
+#include <mbf_msgs/MoveBaseGoal.h>
 #include <tf2/utils.h>
 #include <visualization_msgs/MarkerArray.h>
 
@@ -16,6 +15,8 @@
 
 #include "wolf_navigation_utils/common/navpoint.h"
 #include "wolf_navigation_utils/common/common.h"
+
+typedef mbf_msgs::MoveBaseGoal MoveBaseGoal;
 
 class Waypoints
 {
@@ -28,7 +29,7 @@ public:
 
   ~Waypoints()  {}
 
-  void addWaypoint(const move_base_msgs::MoveBaseGoal& waypoint, const double& pause_time = 0.0, const int& id = -1);
+  void addWaypoint(const MoveBaseGoal& waypoint, const double& pause_time = 0.0, const int& id = -1);
 
   void addWaypoint(const geometry_msgs::PoseStamped& waypoint, const double& pause_time = 0.0, const int& id = -1);
 
@@ -38,7 +39,7 @@ public:
 
   void addWaypointCallback(const geometry_msgs::PoseStamped& waypoint);
 
-  move_base_msgs::MoveBaseGoal getCurrentWaypointGoal();
+  MoveBaseGoal getCurrentWaypointGoal();
 
   int getCurrentWaypointId();
 

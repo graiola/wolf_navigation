@@ -45,8 +45,6 @@
     <arg name="robot_model"       default="spot"/>
 
     <!-- Move base args -->
-    <arg name="local_planner"  default="teb_local_planner/TebLocalPlannerROS" />
-    <arg name="global_planner" default="navfn/NavfnROS"/>
     <arg name="cmd_vel_topic"  default="wolf_controller/twist" />
 
     <!-- Params -->
@@ -61,8 +59,6 @@
         <arg name="robot_model"       value="$(arg robot_model)"/>
         <arg name="world_name"        value="$(arg world_name)" />
         <arg name="map_file"          value="$(arg map_file)" />
-        <arg name="local_planner"     value="$(arg local_planner)" />
-        <arg name="global_planner"    value="$(arg global_planner)"/>
         <arg name="global_frame"      value="$(arg global_frame)"/>
         <arg name="odom_frame"        value="$(arg odom_frame)"/>
         <arg name="base_frame"        value="$(arg base_frame)"/>

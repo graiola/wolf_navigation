@@ -29,7 +29,7 @@
 
 // ROS
 #include <ros/ros.h>
-#include <move_base_msgs/MoveBaseGoal.h>
+#include <mbf_msgs/MoveBaseGoal.h>
 #include <std_srvs/Empty.h>
 #include <tf2_ros/transform_listener.h>
 
@@ -39,6 +39,8 @@
 #ifdef RT_GUI
 #include <rt_gui/rt_gui_client.h>
 #endif
+
+typedef mbf_msgs::MoveBaseGoal MoveBaseGoal;
 
 namespace task_interface {
 
@@ -76,7 +78,7 @@ public:
 
   const std::string& getTaskName();
 
-  const move_base_msgs::MoveBaseGoal& getGoal();
+  const MoveBaseGoal& getGoal();
 
   const double& getPauseTime();
 
@@ -108,7 +110,7 @@ protected:
   state_t prev_state_;
   TaskManager* task_manager_;
 
-  move_base_msgs::MoveBaseGoal goal_;
+  MoveBaseGoal goal_;
   double pause_time_;
   std::string status_;
   std::string tf_prefix_;

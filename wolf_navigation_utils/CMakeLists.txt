@@ -23,6 +23,8 @@ find_package(catkin REQUIRED COMPONENTS
     robot_localization
     wolf_controller_utils
     wolf_msgs
+    mbf_msgs
+    pluginlib
     )
 find_package(ai_utils_msgs QUIET)
 

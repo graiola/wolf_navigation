@@ -59,9 +59,9 @@ protected:
 
 private:
 
-  bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, const double &radius);
+  bool goalOnBlacklist(const MoveBaseGoal& goal, const double &radius);
 
-  bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal);
+  bool goalOnBlacklist(const MoveBaseGoal& goal);
 
   bool goalOnBlacklist(const geometry_msgs::Point& point);
 
@@ -81,7 +81,7 @@ private:
   std_msgs::ColorRGBA red_;
   std_msgs::ColorRGBA green_;
 
-  std::vector<move_base_msgs::MoveBaseGoal> goals_blacklist_;
+  std::vector<MoveBaseGoal> goals_blacklist_;
 
   double prev_distance_;
   ros::Time last_progress_;

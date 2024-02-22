@@ -7,14 +7,15 @@
 #include <visualization_msgs/Marker.h>
 #include <geometry_msgs/PointStamped.h>
 #include <geometry_msgs/PoseStamped.h>
-#include <move_base_msgs/MoveBaseGoal.h>
-#include <move_base_msgs/MoveBaseAction.h>
+#include <mbf_msgs/MoveBaseGoal.h>
 
 #include <interactive_markers/interactive_marker_server.h>
 #include <interactive_markers/menu_handler.h>
 
 #include <string>
 #include <memory>
+
+typedef mbf_msgs::MoveBaseGoal MoveBaseGoal;
 
 class Navpoint
 {
@@ -23,7 +24,7 @@ public:
 
   typedef std::shared_ptr<Navpoint> Ptr;
 
-  Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal, std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server,
+  Navpoint(const unsigned int& id, const MoveBaseGoal& goal, std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server,
            const std::string& name = "navpoint", const double& color_r = 0.0, const double& color_g = 0.0, const double& color_b = 1.0, const bool& movable = true, const bool& menu = true);
 
   visualization_msgs::InteractiveMarker getInteractiveMarker();
@@ -34,7 +35,7 @@ public:
 
   const double &getPauseTime();
 
-  const move_base_msgs::MoveBaseGoal& getGoal();
+  const MoveBaseGoal& getGoal();
 
   void setPauseTime(const double& time);
 
@@ -44,19 +45,19 @@ public:
 
   void updateGoalFeedback(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback);
 
-  void updateGoal(const move_base_msgs::MoveBaseGoal &goal);
+  void updateGoal(const MoveBaseGoal &goal);
 
   void setUpdateConnectionsCallback(boost::function<void()> f);
 
 private:
 
-  void createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal, const std_msgs::ColorRGBA &color);
+  void createInteractiveMarker(const MoveBaseGoal& goal, const std_msgs::ColorRGBA &color);
 
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
 
   std::string name_;
   int id_;
-  move_base_msgs::MoveBaseGoal goal_;
+  MoveBaseGoal goal_;
   interactive_markers::MenuHandler menu_handler_;
   visualization_msgs::InteractiveMarker interactive_marker_;
   std::vector<interactive_markers::MenuHandler::EntryHandle> T_entries_;

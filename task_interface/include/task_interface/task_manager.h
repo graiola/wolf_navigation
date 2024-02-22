@@ -34,15 +34,15 @@
 
 // ROS
 #include <ros/ros.h>
-#include <move_base_msgs/MoveBaseAction.h>
+#include <mbf_msgs/MoveBaseAction.h>
 #include <actionlib/client/simple_action_client.h>
-#include <move_base/move_base.h>
+#include <pluginlib/class_loader.h>
 #include <std_srvs/Empty.h>
 
 // WoLF
 #include <wolf_controller_utils/tools.h>
 
-typedef actionlib::SimpleActionClient<move_base_msgs::MoveBaseAction> MoveBaseClient;
+typedef actionlib::SimpleActionClient<mbf_msgs::MoveBaseAction> MoveBaseClient;
 
 namespace task_interface {
 
@@ -128,7 +128,7 @@ private:
   RunningTask running_task_;
   Task* paused_running_task_;
   std::shared_ptr<MoveBaseClient> move_base_;
-  move_base_msgs::MoveBaseGoal prev_goal_;
+  mbf_msgs::MoveBaseGoal prev_goal_;
   double prev_distance_;
 
   double timer_;

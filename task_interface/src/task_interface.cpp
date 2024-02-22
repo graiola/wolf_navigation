@@ -223,7 +223,7 @@ const std::string &Task::getTaskName()
   return task_name_;
 }
 
-const move_base_msgs::MoveBaseGoal &Task::getGoal()
+const mbf_msgs::MoveBaseGoal &Task::getGoal()
 {
   return goal_;
 }

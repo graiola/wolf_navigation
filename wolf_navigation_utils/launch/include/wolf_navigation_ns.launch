@@ -47,7 +47,7 @@
             <remap from="cloud_in"   to="$(arg lidar_topic)_filtered"/>
             <remap from="scan"       to="$(arg scan_topic)" />
             <param name="use_inf"    value="false"/>
-            <param name="range_max"  value="200"/>
+            <param name="range_max"  value="10"/>
             <param name="max_height" value="0.7"/>
         </node>
     </group>
@@ -57,7 +57,7 @@
             <remap from="cloud_in"   to="$(arg lidar_topic)"/>
             <remap from="scan"       to="$(arg scan_topic)" />
             <param name="use_inf"    value="false"/>
-            <param name="range_max"  value="200"/>
+            <param name="range_max"  value="10"/>
             <param name="max_height" value="0.7"/>
         </node>
     </group>

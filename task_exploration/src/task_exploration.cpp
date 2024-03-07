@@ -71,7 +71,6 @@ void TaskExploration::onPaused()
 
 void TaskExploration::onRunning()
 {
-
   auto robot_pose = costmap_client_->getRobotPose();
 
   move_base_msgs::MoveBaseGoal goal;
@@ -89,7 +88,7 @@ void TaskExploration::onRunning()
   if (visualize_)
     visualizeFrontiers(frontiers);
 
-  // find FIRST non blacklisted frontier
+  // find the FIRST non-blacklisted frontier
   auto frontier = std::find_if_not(frontiers.begin(), frontiers.end(), [this](const Frontier& f)
   {
     return goalOnBlacklist(f.centroid);
@@ -114,21 +113,16 @@ void TaskExploration::onRunning()
   // time out if we are not making any progress
   if (task_manager_->isGoalChanged() || goal_distance < prev_distance_)
   {
-    // we have different goal or we made some progress
+    // we have a different goal or we made some progress
     last_progress_ = current_time;
     prev_distance_ = goal_distance;
   }
-  // black list if we've made no progress for a long time
-  if (current_time - last_progress_  > progress_timeout_)
-  {
-    goals_blacklist_.push_back(goal);
-    ROS_INFO("[TaskExploration] Adding current goal to black list");
-    return;
-  }
 
+  // set the current goal without blacklisting
   goal_ = goal;
   pause_time_ = 0.0;
 }
+
 
 void TaskExploration::onFinished()
 {

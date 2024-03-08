@@ -75,6 +75,8 @@ void Task::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* t
   pause_ = nh_.advertiseService("pause", &Task::pause ,this);
   reset_ = nh_.advertiseService("reset", &Task::reset ,this);
   stop_  = nh_.advertiseService("stop",  &Task::stop  ,this);
+
+  status_pub_  = nh_.advertise<std_msgs::String>("status", 10);
 }
 
 Task::~Task()
@@ -196,6 +198,9 @@ void Task::update(double dt)
   prev_state_ = state_;
 
   status_ = enumToString(state_);
+
+  status_msg_.data = status_;
+  status_pub_.publish(status_msg_);
 }
 
 void Task::changeState(state_t state)

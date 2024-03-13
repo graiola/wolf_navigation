@@ -22,7 +22,7 @@
     <arg name="mapping"         default="true"     doc="[true: navigate in an unexplored map / false: navigate in a saved map]"/>
     <arg name="type"            default="indoor"   doc="[indoor/outdoor/hybrid]"/>
     <arg name="slam"            default="gmapping" doc="[gmapping/slam_toolbox/hector_mapping]"/>
-    <arg name="slope_filter"    default="true"     doc="[true: activate a pointcloud filter to eliminate slopes]"/>
+    <arg name="slope_filter"    default="false"    doc="[true: activate a pointcloud filter to eliminate slopes]"/>
     <arg name="launch_odometry" default="true" />
     <arg name="task_gui"        default="true" />
     <arg name="rviz_gui"        default="true" />
@@ -50,9 +50,10 @@
     <arg name="cmd_vel_topic"  default="wolf_controller/twist" />
 
     <!-- Frames -->
-    <arg name="global_frame" default="map"/>
-    <arg name="odom_frame"   default="odom"/>
-    <arg name="base_frame"   default="base_footprint"/>
+    <arg name="global_frame"      default="map"/>
+    <arg name="odom_frame"        default="odom"/>
+    <arg name="base_frame"        default="base_footprint"/>
+    <arg name="stabilized_frame"  default="base_stabilized"/>
 
     <!-- Robot specific navigation params -->
     <arg name="robot_params" default="$(eval find(arg('robot_model') + '_description') + '/params/navigation')"/>
@@ -64,7 +65,7 @@
     <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />	
 
     <group if="$(eval robot_name != '')">
-         <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.launch" ns="$(arg robot_name)">
+         <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.xml" ns="$(arg robot_name)">
              <arg name="robot_name"      value="$(arg robot_name)" />
              <arg name="prefix"          value="$(arg prefix)/" />
              <arg name="scan_topic"      value="$(arg scan_topic)"/>
@@ -98,7 +99,7 @@
          </include>
     </group>
     <group if="$(eval robot_name == '')">
-         <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.launch" >
+         <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.xml" >
              <arg name="robot_name"      value="$(arg robot_name)" />
              <arg name="prefix"          value="" />
              <arg name="scan_topic"      value="$(arg scan_topic)"/>

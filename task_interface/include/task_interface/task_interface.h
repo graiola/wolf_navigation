@@ -31,6 +31,7 @@
 #include <ros/ros.h>
 #include <move_base_msgs/MoveBaseGoal.h>
 #include <std_srvs/Empty.h>
+#include <std_msgs/String.h>
 #include <tf2_ros/transform_listener.h>
 
 // WoLF
@@ -115,6 +116,9 @@ protected:
 
   bool spawn_interface_;
   std::string robot_base_frame_;
+
+  std_msgs::String status_msg_;
+  ros::Publisher status_pub_;
 
 private:
 

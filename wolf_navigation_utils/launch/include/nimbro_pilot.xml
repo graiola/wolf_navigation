@@ -1,10 +1,10 @@
 <?xml version="1.0" ?>
 <launch>
         <arg name="robot_name"    default="" />
-        <arg name="target"        default="pilot" />
+        <arg name="target"        default="" />
         <arg name="camera_topic"  default="" />
-	<arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />
-	<arg name="rviz_gui"      default="true" />
+        <arg name="nimbro_params" default="" />
+        <arg name="rviz_gui"      default="" />
 
         <!-- tf_throttle -->
         <remap from="/$(arg robot_name)/tf_throttle/tf" to="/tf"/>

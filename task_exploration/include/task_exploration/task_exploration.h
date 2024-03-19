@@ -16,7 +16,7 @@
  * You should have received a copy of the GNU Lesser General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>
  *
-*/
+ */
 
 #ifndef TASK_EXPLORATION_H
 #define TASK_EXPLORATION_H
@@ -31,77 +31,74 @@
 
 #include <pluginlib/class_list_macros.h>
 
-namespace task_exploration {
-
-class TaskExploration : public task_interface::Task
+namespace task_exploration
 {
 
-public:
+  class TaskExploration : public task_interface::Task
+  {
 
-  typedef std::shared_ptr<TaskExploration> Ptr;
+  public:
+    typedef std::shared_ptr<TaskExploration> Ptr;
 
-  TaskExploration() {}
-  virtual ~TaskExploration() override;
+    TaskExploration() {}
+    virtual ~TaskExploration() override;
 
-  virtual void init(const ros::NodeHandle& nh, unsigned int priority, task_interface::TaskManager* task_manager, const std::string& task_name = "task_exploration") override;
+    virtual void init(const ros::NodeHandle &nh, unsigned int priority, task_interface::TaskManager *task_manager, const std::string &task_name = "task_exploration") override;
 
-protected:
+  protected:
+    virtual void onIdle() override;
+    virtual void onPaused() override;
+    virtual void onRunning() override;
+    virtual void onFinished() override;
 
-  virtual void onIdle() override;
-  virtual void onPaused() override;
-  virtual void onRunning() override;
-  virtual void onFinished() override;
+    virtual void entryIdle() override;
+    virtual void entryPaused() override;
+    virtual void entryRunning() override;
+    virtual void entryFinished() override;
 
-  virtual void entryIdle() override;
-  virtual void entryPaused() override;
-  virtual void entryRunning() override;
-  virtual void entryFinished() override;
+  private:
+    bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal &goal, const double &radius);
 
-private:
+    bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal &goal);
 
-  bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal, const double &radius);
+    bool goalOnBlacklist(const geometry_msgs::Point &point);
 
-  bool goalOnBlacklist(const move_base_msgs::MoveBaseGoal& goal);
+    void visualizeFrontiers(const std::vector<Frontier> &frontiers);
 
-  bool goalOnBlacklist(const geometry_msgs::Point& point);
+    void saveExploredMap(std::string mapname);
 
-  void visualizeFrontiers(const std::vector<Frontier>& frontiers);
+    std::shared_ptr<tf::TransformListener> tf_listener_;
 
-  void saveExploredMap(std::string mapname);
+    ros::Publisher marker_array_publisher_;
 
-  std::shared_ptr<tf::TransformListener> tf_listener_;
+    FrontierSearch search_;
 
-  ros::Publisher marker_array_publisher_;
+    size_t last_markers_count_;
 
-  FrontierSearch search_;
+    std_msgs::ColorRGBA blue_;
+    std_msgs::ColorRGBA red_;
+    std_msgs::ColorRGBA green_;
 
-  size_t last_markers_count_;
+    std::vector<move_base_msgs::MoveBaseGoal> goals_blacklist_;
 
-  std_msgs::ColorRGBA blue_;
-  std_msgs::ColorRGBA red_;
-  std_msgs::ColorRGBA green_;
+    double prev_distance_;
+    ros::Time last_progress_;
+    ros::Duration progress_timeout_;
+    std::string map_name_;
+    std::string save_path_;
 
-  std::vector<move_base_msgs::MoveBaseGoal> goals_blacklist_;
+    wolf_navigation_utils::Costmap2DClient::Ptr costmap_client_;
 
-  double prev_distance_;
-  ros::Time last_progress_;
-  ros::Duration progress_timeout_;
-  std::string map_name_;
-  std::string save_path_;
-
-  wolf_navigation_utils::Costmap2DClient::Ptr costmap_client_;
-
-  // parameters
-  double potential_scale_;
-  double orientation_scale_;
-  double gain_scale_;
-  bool visualize_;
-
-};
+    // parameters
+    std::string search_type_;
+    double potential_scale_;
+    double orientation_scale_;
+    double gain_scale_;
+    bool visualize_;
+  };
 
 } // namespace
 
 PLUGINLIB_EXPORT_CLASS(task_exploration::TaskExploration, task_interface::Task)
 
 #endif
-

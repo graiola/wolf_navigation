@@ -113,7 +113,7 @@ namespace wolf_navigation_utils
   }
 
   /**
-   * @brief Find nearest cell of a specified value using depth-first search
+   * @brief Find nearest cell of a specified value using bfs or dfs
    * @param result Index of located cell
    * @param start Index initial cell to search from
    * @param val Specified value to search for
@@ -121,7 +121,7 @@ namespace wolf_navigation_utils
    * @return True if a cell with the requested value was found
    */
   bool nearestCell(unsigned int &result, unsigned int start, unsigned char val,
-                   const costmap_2d::Costmap2D &costmap)
+                   const costmap_2d::Costmap2D &costmap, bool use_bfs)
   {
     const unsigned char *map = costmap.getCharMap();
     const unsigned int size_x = costmap.getSizeInCellsX(),
@@ -133,18 +133,21 @@ namespace wolf_navigation_utils
     }
 
     // initialize depth-first search
+    std::queue<unsigned int> bfs;
     std::stack<unsigned int> dfs;
+
     std::vector<bool> visited_flag(size_x * size_y, false);
 
     // push initial cell
-    dfs.push(start);
+    (use_bfs) ? bfs.push(start) : dfs.push(start);
+
     visited_flag[start] = true;
 
     // search for neighbouring cell matching value
-    while (!dfs.empty())
+    while (!((use_bfs) ? bfs.empty() : dfs.empty()))
     {
-      unsigned int idx = dfs.top();
-      dfs.pop();
+      unsigned int idx = (use_bfs) ? bfs.front() : dfs.top();
+      (use_bfs) ? bfs.pop() : dfs.pop();
 
       // return if cell of correct value is found
       if (map[idx] == val)
@@ -158,7 +161,7 @@ namespace wolf_navigation_utils
       {
         if (!visited_flag[nbr])
         {
-          dfs.push(nbr);
+          (use_bfs) ? bfs.push(nbr) : dfs.push(nbr);
           visited_flag[nbr] = true;
         }
       }

@@ -1,65 +1,67 @@
 <?xml version="1.0" ?>
 <launch>
 
-    <arg name="robot_name"      default=""/>
-    <arg name="prefix"          default=""/>
-    <arg name="world_name"      default=""/>
-    <arg name="scan_topic"      default=""/>
-    <arg name="lidar_topic"     default=""/>
-    <arg name="depth_topic"     default=""/>
-    <arg name="gps_topic"       default=""/>
-    <arg name="imu_topic"       default=""/>
-    <arg name="map_topic"       default=""/>
-    <arg name="mapping"         default=""/>
-    <arg name="type"            default=""/>
-    <arg name="slam"            default=""/>
-    <arg name="launch_odometry" default=""/>
-    <arg name="task_gui"        default=""/>
-    <arg name="rviz_gui"        default=""/>
-    <arg name="robot_odom"      default=""/>
-    <arg name="visual_odom"     default=""/>
-    <arg name="cmd_vel_topic"   default=""/>
-    <arg name="global_frame"    default=""/>
-    <arg name="odom_frame"      default=""/>
-    <arg name="base_frame"      default=""/>
-    <arg name="robot_params"    default=""/>
-    <arg name="task_params"     default=""/>
-    <arg name="map_file"        default=""/>
-    <arg name="max_vel_x"       default=""/>
-    <arg name="max_vel_y"       default=""/>
-    <arg name="max_vel_z"       default=""/>
-    <arg name="max_vel_yaw"     default=""/>
-    <arg name="slope_filter"    default=""/>
+    <arg name="robot_name"       default=""/>
+    <arg name="prefix"           default=""/>
+    <arg name="world_name"       default=""/>
+    <arg name="scan_topic"       default=""/>
+    <arg name="lidar_topic"      default=""/>
+    <arg name="depth_topic"      default=""/>
+    <arg name="gps_topic"        default=""/>
+    <arg name="imu_topic"        default=""/>
+    <arg name="map_topic"        default=""/>
+    <arg name="mapping"          default=""/>
+    <arg name="type"             default=""/>
+    <arg name="slam"             default=""/>
+    <arg name="launch_odometry"  default=""/>
+    <arg name="task_gui"         default=""/>
+    <arg name="rviz_gui"         default=""/>
+    <arg name="robot_odom"       default=""/>
+    <arg name="visual_odom"      default=""/>
+    <arg name="cmd_vel_topic"    default=""/>
+    <arg name="global_frame"     default=""/>
+    <arg name="odom_frame"       default=""/>
+    <arg name="base_frame"       default=""/>
+    <arg name="stabilized_frame" default=""/>
+    <arg name="robot_params"     default=""/>
+    <arg name="task_params"      default=""/>
+    <arg name="map_file"         default=""/>
+    <arg name="max_vel_x"        default=""/>
+    <arg name="max_vel_y"        default=""/>
+    <arg name="max_vel_z"        default=""/>
+    <arg name="max_vel_yaw"      default=""/>
+    <arg name="slope_filter"     default=""/>
 
     <!-- Filter the lidar pointcloud -->
     <group if="$(arg slope_filter)">
         <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
              <param name="tf_prefix"    value="$(arg robot_name)"/>
              <param name="slope"        value="1.0"/>
-             <param name="flat_frame"   value="$(arg base_frame)"/>
+             <param name="flat_frame"   value="$(arg stabilized_frame)"/>
              <param name="pc_topic_in"  value="$(arg lidar_topic)" />
              <param name="pc_topic_out" value="$(arg lidar_topic)_filtered" />
         </node>
         <!-- Convert from PointCould2 to Laserscan -->
         <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
-            <remap from="cloud_in"   to="$(arg lidar_topic)_filtered"/>
-            <remap from="scan"       to="$(arg scan_topic)" />
-            <param name="use_inf"    value="false"/>
-            <param name="range_max"  value="200"/>
-            <param name="max_height" value="0.7"/>
+            <remap from="cloud_in"     to="$(arg lidar_topic)_filtered"/>
+            <remap from="scan"         to="$(arg scan_topic)" />
+            <param name="use_inf"      value="false"/>
+            <param name="range_max"    value="200"/>
+            <param name="max_height"   value="0.7"/>
+            <param name="target_frame" value="$(arg stabilized_frame)"/>
         </node>
     </group>
     <group unless="$(arg slope_filter)">
         <!-- Convert from PointCould2 to Laserscan -->
         <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
-            <remap from="cloud_in"   to="$(arg lidar_topic)"/>
-            <remap from="scan"       to="$(arg scan_topic)" />
-            <param name="use_inf"    value="false"/>
-            <param name="range_max"  value="200"/>
-            <param name="max_height" value="0.7"/>
+            <remap from="cloud_in"     to="$(arg lidar_topic)"/>
+            <remap from="scan"         to="$(arg scan_topic)" />
+            <param name="use_inf"      value="false"/>
+            <param name="range_max"    value="200"/>
+            <param name="max_height"   value="0.7"/>
+            <param name="target_frame" value="$(arg stabilized_frame)"/>
         </node>
     </group>
-
 
     <!-- Launch outdoor navigation -->
     <group if="$(eval type == 'outdoor')">

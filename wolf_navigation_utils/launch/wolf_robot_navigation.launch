@@ -14,9 +14,10 @@
 
     <!-- WoLF navigation args -->
     <!-- Frames -->
-    <arg name="global_frame" default="map"/>
-    <arg name="odom_frame"   default="odom"/>
-    <arg name="base_frame"   default="base_footprint"/>
+    <arg name="global_frame"       default="map"/>
+    <arg name="odom_frame"         default="odom"/>
+    <arg name="base_frame"         default="base_footprint"/>
+    <arg name="stabilized_frame"   default="base_stabilized"/>
     <!-- Topics -->
     <arg name="scan_topic"   default="scan"/>
     <arg name="lidar_topic"  default="lidar_points"/>
@@ -28,7 +29,7 @@
     <arg name="mapping"         default="true" />
     <arg name="type"            default="indoor" />
     <arg name="slam"            default="gmapping" />
-    <arg name="slope_filter"    default="true"/>
+    <arg name="slope_filter"    default="false"/>
     <arg name="launch_odometry" default="true" />
     <arg name="task_gui"        default="true" />
     <arg name="rviz_gui"        default="false" />
@@ -62,6 +63,7 @@
         <arg name="global_frame"      value="$(arg global_frame)"/>
         <arg name="odom_frame"        value="$(arg odom_frame)"/>
         <arg name="base_frame"        value="$(arg base_frame)"/>
+        <arg name="stabilized_frame"  value="$(arg stabilized_frame)"/>
         <arg name="scan_topic"        value="$(arg scan_topic)"/>
         <arg name="lidar_topic"       value="$(arg lidar_topic)"/>
         <arg name="depth_topic"       value="$(arg depth_topic)"/>

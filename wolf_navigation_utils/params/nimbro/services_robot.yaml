@@ -31,3 +31,39 @@ services:
    type: rt_gui/Bool
  - name: /wolf_controller/update_check
    type: rt_gui/Check
+ - name: /$(arg robot_name)/move_base/clear_costmap
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/slam_toolbox/reset
+   type: slam_toolbox_msgs/Reset
+ - name: /$(arg robot_name)/wolf_navigation/exploration/reset
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/exploration/start
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/exploration/stop
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/exploration/pause
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/homing/reset
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/homing/start
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/homing/stop
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/homing/pause
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/goto/reset
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/goto/start
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/goto/stop
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/goto/pause
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/waypoints/reset
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/waypoints/start
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/waypoints/stop
+   type: std_srvs/Empty
+ - name: /$(arg robot_name)/wolf_navigation/waypoints/pause
+   type: std_srvs/Empty

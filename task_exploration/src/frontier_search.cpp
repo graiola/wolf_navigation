@@ -16,9 +16,9 @@ namespace task_exploration
   using costmap_2d::LETHAL_OBSTACLE;
   using costmap_2d::NO_INFORMATION;
 
-  FrontierSearch::FrontierSearch(costmap_2d::Costmap2D *costmap, std::string search_type, double potential_scale, double gain_scale,
-                                 double min_frontier_size)
-      : costmap_(costmap), use_bfs(use_bfs), potential_scale_(potential_scale), gain_scale_(gain_scale), min_frontier_size_(min_frontier_size)
+  FrontierSearch::FrontierSearch(costmap_2d::Costmap2D *costmap, double potential_scale, double gain_scale,
+                                 double min_frontier_size, bool use_bfs)
+      : costmap_(costmap), use_bfs_(use_bfs), potential_scale_(potential_scale), gain_scale_(gain_scale), min_frontier_size_(min_frontier_size)
   {
   }
 
@@ -51,23 +51,23 @@ namespace task_exploration
 
     // find closest clear cell to start search
     unsigned int clear, pos = costmap_->getIndex(mx, my);
-    if (nearestCell(clear, pos, FREE_SPACE, *costmap_, use_bfs))
+    if (nearestCell(clear, pos, FREE_SPACE, *costmap_, use_bfs_))
     {
-      (use_bfs) ? bfs.push(clear) : dfs.push(clear);
+      (use_bfs_) ? bfs.push(clear) : dfs.push(clear);
     }
     else
     {
-      (use_bfs) ? bfs.push(pos) : dfs.push(pos);
+      (use_bfs_) ? bfs.push(pos) : dfs.push(pos);
 
       ROS_WARN("Could not find nearby clear cell to start search");
     }
 
-    visited_flag[(use_bfs) ? bfs.front() : dfs.top()] = true;
+    visited_flag[(use_bfs_) ? bfs.front() : dfs.top()] = true;
 
-    while (!((use_bfs) ? bfs.empty() : dfs.empty()))
+    while (!((use_bfs_) ? bfs.empty() : dfs.empty()))
     {
-      unsigned int idx = (use_bfs) ? bfs.front() : dfs.top();
-      (use_bfs) ? bfs.pop() : dfs.pop();
+      unsigned int idx = (use_bfs_) ? bfs.front() : dfs.top();
+      (use_bfs_) ? bfs.pop() : dfs.pop();
 
       // iterate over 4-connected neighbourhood
       for (unsigned nbr : nhood4(idx, *costmap_))
@@ -77,7 +77,7 @@ namespace task_exploration
         if (map_[nbr] <= map_[idx] && !visited_flag[nbr])
         {
           visited_flag[nbr] = true;
-          (use_bfs) ? bfs.push(nbr) : dfs.push(nbr);
+          (use_bfs_) ? bfs.push(nbr) : dfs.push(nbr);
 
           // check if cell is new frontier cell (unvisited, NO_INFORMATION, free
           // neighbour)
@@ -128,7 +128,7 @@ namespace task_exploration
     std::queue<unsigned int> bfs;
     std::stack<unsigned int> dfs;
 
-    (use_bfs) ? bfs.push(initial_cell) : dfs.push(initial_cell);
+    (use_bfs_) ? bfs.push(initial_cell) : dfs.push(initial_cell);
 
     // cache reference position in world coords
     unsigned int rx, ry;
@@ -136,10 +136,10 @@ namespace task_exploration
     costmap_->indexToCells(reference, rx, ry);
     costmap_->mapToWorld(rx, ry, reference_x, reference_y);
 
-    while (!((use_bfs) ? bfs.empty() : dfs.empty()))
+    while (!((use_bfs_) ? bfs.empty() : dfs.empty()))
     {
-      unsigned int idx = (use_bfs) ? bfs.front() : dfs.top();
-      (use_bfs) ? bfs.pop() : dfs.pop();
+      unsigned int idx = (use_bfs_) ? bfs.front() : dfs.top();
+      (use_bfs_) ? bfs.pop() : dfs.pop();
 
       // try adding cells in 8-connected neighborhood to frontier
       for (unsigned int nbr : nhood8(idx, *costmap_))
@@ -178,7 +178,7 @@ namespace task_exploration
           }
 
           // add to queue for breadth first search
-          (use_bfs) ? bfs.push(nbr) : dfs.push(nbr);
+          (use_bfs_) ? bfs.push(nbr) : dfs.push(nbr);
         }
       }
     }

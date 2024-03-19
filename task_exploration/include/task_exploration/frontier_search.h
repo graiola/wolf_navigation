@@ -56,8 +56,8 @@ namespace task_exploration
      * @brief Constructor for search task
      * @param costmap Reference to costmap data to search.
      */
-    FrontierSearch(costmap_2d::Costmap2D *costmap, std::string search_type, double potential_scale,
-                   double gain_scale, double min_frontier_size);
+    FrontierSearch(costmap_2d::Costmap2D *costmap, double potential_scale,
+                   double gain_scale, double min_frontier_size, bool use_bfs = false);
 
     /**
      * @brief Runs search implementation, outward from the start position
@@ -101,7 +101,7 @@ namespace task_exploration
 
   private:
     costmap_2d::Costmap2D *costmap_;
-    bool use_bfs;
+    bool use_bfs_;
     unsigned char *map_;
     unsigned int size_x_, size_y_;
     double potential_scale_, gain_scale_;

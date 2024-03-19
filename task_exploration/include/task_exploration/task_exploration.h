@@ -90,7 +90,7 @@ namespace task_exploration
     wolf_navigation_utils::Costmap2DClient::Ptr costmap_client_;
 
     // parameters
-    std::string search_type_;
+    bool use_bfs_;
     double potential_scale_;
     double orientation_scale_;
     double gain_scale_;

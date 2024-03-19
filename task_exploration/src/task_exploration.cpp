@@ -16,18 +16,18 @@ namespace task_exploration
 
     tf_listener_.reset(new tf::TransformListener(ros::Duration(10.0)));
     last_markers_count_ = 0;
-    prev_distance_ = 0.0;
-    search_type_ = "dfs";
-    map_name_ = "map";
-    save_path_ = "/tmp";
+    prev_distance_      = 0.0;
+    use_bfs_            = false;
+    map_name_           = "map";
+    save_path_          = "/tmp";
 
     // Colors definition
-    blue_.r = 0;
-    blue_.g = 0;
-    blue_.b = 1.0;
-    red_.r = 1.0;
-    red_.g = 0;
-    red_.b = 0;
+    blue_.r  = 0;
+    blue_.g  = 0;
+    blue_.b  = 1.0;
+    red_.r   = 1.0;
+    red_.g   = 0;
+    red_.b   = 0;
     green_.r = 0;
     green_.g = 1.0;
     green_.b = 0;
@@ -36,7 +36,7 @@ namespace task_exploration
     double timeout;
     nh_.param("progress_timeout", timeout, 30.0);
     progress_timeout_ = ros::Duration(timeout);
-    nh_.param("search_type", search_type_, search_type_);
+    nh_.param("use_bfs", use_bfs_, false);
     double min_frontier_size;
     nh_.param("potential_scale", potential_scale_, 1e-3);
     nh_.param("gain_scale", gain_scale_, 1.0);
@@ -47,11 +47,14 @@ namespace task_exploration
 
     costmap_client_ = std::make_shared<Costmap2DClient>(nh_, tf_listener_.get());
 
-    search_ = FrontierSearch(costmap_client_->getCostmap(), search_type_,
-                             potential_scale_, gain_scale_,
-                             min_frontier_size);
+    if(use_bfs_)
+      ROS_INFO("[TaskExploration] Use BFS algorithm");
+    else
+      ROS_INFO("[TaskExploration] Use DFS algorithm");
 
-    ROS_INFO("[TaskExploration] Exploration strategy: %s", search_type_.c_str());
+    search_ = FrontierSearch(costmap_client_->getCostmap(),
+                             potential_scale_, gain_scale_,
+                             min_frontier_size, use_bfs_);
 
     marker_array_publisher_ = nh_.advertise<visualization_msgs::MarkerArray>("frontiers", 10);
 

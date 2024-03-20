@@ -9,24 +9,25 @@ using namespace task_interface;
 namespace task_exploration
 {
 
-void TaskExploration::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* task_manager, const std::string& task_name)
+void TaskExploration::init(const ros::NodeHandle &nh, unsigned int priority, TaskManager *task_manager, const std::string &task_name)
 {
 
-  Task::init(nh,priority,task_manager,task_name);
+  Task::init(nh, priority, task_manager, task_name);
 
   tf_listener_.reset(new tf::TransformListener(ros::Duration(10.0)));
   last_markers_count_ = 0;
-  prev_distance_ = 0.0;
-  map_name_ = "map";
-  save_path_ = "/tmp";
+  prev_distance_      = 0.0;
+  use_bfs_            = false;
+  map_name_           = "map";
+  save_path_          = "/tmp";
 
   // Colors definition
-  blue_.r = 0;
-  blue_.g = 0;
-  blue_.b = 1.0;
-  red_.r = 1.0;
-  red_.g = 0;
-  red_.b = 0;
+  blue_.r  = 0;
+  blue_.g  = 0;
+  blue_.b  = 1.0;
+  red_.r   = 1.0;
+  red_.g   = 0;
+  red_.b   = 0;
   green_.r = 0;
   green_.g = 1.0;
   green_.b = 0;
@@ -35,6 +36,7 @@ void TaskExploration::init(const ros::NodeHandle& nh, unsigned int priority, Tas
   double timeout;
   nh_.param("progress_timeout", timeout, 30.0);
   progress_timeout_ = ros::Duration(timeout);
+  nh_.param("use_bfs", use_bfs_, false);
   double min_frontier_size;
   nh_.param("potential_scale", potential_scale_, 1e-3);
   nh_.param("gain_scale", gain_scale_, 1.0);
@@ -45,16 +47,21 @@ void TaskExploration::init(const ros::NodeHandle& nh, unsigned int priority, Tas
 
   costmap_client_ = std::make_shared<Costmap2DClient>(nh_, tf_listener_.get());
 
+  if(use_bfs_)
+    ROS_INFO("[TaskExploration] Use BFS algorithm");
+  else
+    ROS_INFO("[TaskExploration] Use DFS algorithm");
+
   search_ = FrontierSearch(costmap_client_->getCostmap(),
-                                                 potential_scale_, gain_scale_,
-                                                 min_frontier_size);
+                           potential_scale_, gain_scale_,
+                           min_frontier_size, use_bfs_);
 
   marker_array_publisher_ = nh_.advertise<visualization_msgs::MarkerArray>("frontiers", 10);
 
-  #ifdef RT_GUI
-  if(spawn_interface_)
-    rt_gui::RtGuiClient::getIstance().addText(getTaskName(),std::string("save_map_to"),map_name_,boost::bind(&TaskExploration::saveExploredMap,this,_1),false);
-  #endif
+#ifdef RT_GUI
+  if (spawn_interface_)
+    rt_gui::RtGuiClient::getIstance().addText(getTaskName(), std::string("save_map_to"), map_name_, boost::bind(&TaskExploration::saveExploredMap, this, _1), false);
+#endif
 }
 
 TaskExploration::~TaskExploration()
@@ -71,7 +78,6 @@ void TaskExploration::onPaused()
 
 void TaskExploration::onRunning()
 {
-
   auto robot_pose = costmap_client_->getRobotPose();
 
   MoveBaseGoal goal;
@@ -89,11 +95,9 @@ void TaskExploration::onRunning()
   if (visualize_)
     visualizeFrontiers(frontiers);
 
-  // find FIRST non blacklisted frontier
-  auto frontier = std::find_if_not(frontiers.begin(), frontiers.end(), [this](const Frontier& f)
-  {
-    return goalOnBlacklist(f.centroid);
-  });
+  // find the FIRST non-blacklisted frontier
+  auto frontier = std::find_if_not(frontiers.begin(), frontiers.end(), [this](const Frontier &f)
+  { return goalOnBlacklist(f.centroid); });
   if (frontier == frontiers.end())
   {
     ROS_INFO("[TaskExploration] No more reachable frontiers left to explore");
@@ -114,24 +118,19 @@ void TaskExploration::onRunning()
   // time out if we are not making any progress
   if (task_manager_->isGoalChanged() || goal_distance < prev_distance_)
   {
-    // we have different goal or we made some progress
+    // we have a different goal or we made some progress
     last_progress_ = current_time;
     prev_distance_ = goal_distance;
   }
-  // black list if we've made no progress for a long time
-  if (current_time - last_progress_  > progress_timeout_)
-  {
-    goals_blacklist_.push_back(goal);
-    ROS_INFO("[TaskExploration] Adding current goal to black list");
-    return;
-  }
 
+  // set the current goal without blacklisting
   goal_ = goal;
   pause_time_ = 0.0;
 }
 
 void TaskExploration::onFinished()
 {
+
 }
 
 void TaskExploration::entryIdle()
@@ -152,24 +151,25 @@ void TaskExploration::entryFinished()
   saveExploredMap(map_name_);
 }
 
-bool TaskExploration::goalOnBlacklist(const MoveBaseGoal& goal, const double& radius)
+bool TaskExploration::goalOnBlacklist(const MoveBaseGoal &goal, const double &radius)
 {
   // check if a goal is on the blacklist for goals that we're pursuing
-  for (auto& current_goal : goals_blacklist_)
+  for (auto &current_goal : goals_blacklist_)
   {
-    if (dist(current_goal,goal) <= radius)
+    if (dist(current_goal, goal) <= radius)
       return true;
   }
   return false;
 }
 
-bool TaskExploration::goalOnBlacklist(const geometry_msgs::Point& goal)
+bool TaskExploration::goalOnBlacklist(const geometry_msgs::Point &goal)
 {
   constexpr static size_t tolerace = 5;
-  costmap_2d::Costmap2D* costmap2d = costmap_client_->getCostmap();
+  costmap_2d::Costmap2D *costmap2d = costmap_client_->getCostmap();
 
   // check if a goal is on the blacklist for goals that we're pursuing
-  for (auto& current_goal : goals_blacklist_) {
+  for (auto &current_goal : goals_blacklist_)
+  {
     double x_diff = fabs(goal.x - current_goal.target_pose.pose.position.x);
     double y_diff = fabs(goal.y - current_goal.target_pose.pose.position.y);
 
@@ -180,15 +180,15 @@ bool TaskExploration::goalOnBlacklist(const geometry_msgs::Point& goal)
   return false;
 }
 
-bool TaskExploration::goalOnBlacklist(const MoveBaseGoal& goal)
+bool TaskExploration::goalOnBlacklist(const MoveBaseGoal &goal)
 {
   return goalOnBlacklist(goal.target_pose.pose.position);
 }
 
-void TaskExploration::visualizeFrontiers(const std::vector<Frontier>& frontiers)
+void TaskExploration::visualizeFrontiers(const std::vector<Frontier> &frontiers)
 {
   visualization_msgs::MarkerArray markers_msg;
-  std::vector<visualization_msgs::Marker>& markers = markers_msg.markers;
+  std::vector<visualization_msgs::Marker> &markers = markers_msg.markers;
   visualization_msgs::Marker m;
 
   m.header.frame_id = costmap_client_->getGlobalFrameID();
@@ -210,7 +210,7 @@ void TaskExploration::visualizeFrontiers(const std::vector<Frontier>& frontiers)
 
   m.action = visualization_msgs::Marker::ADD;
   size_t id = 0;
-  for (auto& frontier : frontiers)
+  for (auto &frontier : frontiers)
   {
     m.type = visualization_msgs::Marker::POINTS;
     m.id = int(id);
@@ -264,11 +264,10 @@ void TaskExploration::saveExploredMap(std::string mapname)
   int threshold_free = 25;
   MapSaver map_saver(mapname, save_path_, threshold_occupied, threshold_free);
 
-  while(!map_saver.mapSaved() && ros::ok())
+  while (!map_saver.mapSaved() && ros::ok())
     ros::spinOnce();
 
-  ROS_INFO("[TaskExploration] Explored map saved to %s",std::string(save_path_+"/"+mapname).c_str());
+  ROS_INFO("[TaskExploration] Explored map saved to %s", std::string(save_path_ + "/" + mapname).c_str());
 }
 
-
-}  // namespace
+} // namespace

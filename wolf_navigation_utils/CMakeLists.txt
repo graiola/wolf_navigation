@@ -78,11 +78,16 @@ target_link_libraries(obstacle_avoidance_node ${catkin_LIBRARIES})
 add_executable(odom_to_pose_node src/common/odom_to_pose_node.cpp)
 target_link_libraries(odom_to_pose_node ${catkin_LIBRARIES})
 
+# 3d map saver
+add_executable(pointcloud_merger src/common/pointcloud_merger.cpp)
+target_link_libraries(pointcloud_merger ${catkin_LIBRARIES})
+
 install(TARGETS common_utils costmap_utils 
                 slope_filter_node 
                 pose_publisher_node 
                 obstacle_avoidance_node 
                 odom_to_pose_node
+                pointcloud_merger
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

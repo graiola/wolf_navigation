@@ -1,148 +1,116 @@
 #include <ros/ros.h>
 #include <sensor_msgs/PointCloud2.h>
-#include <pcl/filters/passthrough.h>
 #include <pcl_conversions/pcl_conversions.h>
 #include <pcl/point_cloud.h>
-#include <tf2/exceptions.h>
+#include <pcl/point_types.h>
+#include <pcl/filters/passthrough.h>
+#include <pcl/common/common.h>
 #include <tf2_ros/transform_listener.h>
-#include <tf2_ros/transform_broadcaster.h>
-#include <tf2_geometry_msgs/tf2_geometry_msgs.h>
 #include <tf2_sensor_msgs/tf2_sensor_msgs.h>
-#include <cmath>
+#include <tf2_geometry_msgs/tf2_geometry_msgs.h>
 #include <wolf_controller_utils/tools.h>
+#include <cmath>
 
-static float _slope_threshold;
+static std::string _tf_prefix = "";
+static std::string _base_link_frame = "base_link"; // Default base link frame name
+static double _min_slope_angle = -45.0; // Default minimum slope angle in degrees
+static double _max_slope_angle = 45.0; // Default maximum slope angle in degrees
+static std::string _input_cloud_topic = "input_cloud"; // Default input point cloud topic
+static std::string _output_cloud_topic = "filtered_cloud"; // Default output filtered point cloud topic
 
-static std::string _tf_prefix     = "";
-static std::string _flat_frame    = "base_footprint";
-static std::string _map_frame     = "map";
-static std::string _pc_topic_in   = "points";
-static std::string _pc_topic_out  = "points_filtered";
+static ros::Publisher filtered_pub;
+static tf2_ros::Buffer tf_buffer;
 
-static ros::Publisher _filtered_pc_pub;
-static tf2_ros::Buffer _tf_buffer;
+void filterPointCloud(const sensor_msgs::PointCloud2::ConstPtr& msg) {
+    // Transform the point cloud to the desired frame
+    geometry_msgs::TransformStamped transformStamped;
+    try {
+        transformStamped = tf_buffer.lookupTransform(_base_link_frame, msg->header.frame_id, ros::Time(0));
+    }
+    catch (tf2::TransformException& ex) {
+        ROS_WARN("Failed to lookup transform: %s", ex.what());
+        return;
+    }
 
-static sensor_msgs::PointCloud2 _result_wrt_flat, _result_wrt_pc;
-static geometry_msgs::PointStamped _pc_origin;
-static geometry_msgs::PointStamped _last_point;
-static geometry_msgs::TransformStamped _flat_T_pc, _pc_T_flat;
+    sensor_msgs::PointCloud2 transformed_msg;
+    tf2::doTransform(*msg, transformed_msg, transformStamped);
 
-// The callback method for the subscriber.
-// Receives the original point cloud data, filters it, and then
-// publishes this filtered point cloud to a new topic
-void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc);
+    // Convert transformed message to PCL point cloud
+    pcl::PointCloud<pcl::PointXYZ>::Ptr cloud(new pcl::PointCloud<pcl::PointXYZ>);
+    pcl::fromROSMsg(transformed_msg, *cloud);
 
-int main(int argc, char *argv[])
-{
-  // Start node
-  ros::init(argc, argv, "slope_filter_node");
-  ros::NodeHandle nh;
+    // Filter point cloud based on slope angle
+    pcl::PointCloud<pcl::PointXYZ>::Ptr filtered_cloud(new pcl::PointCloud<pcl::PointXYZ>);
+    filtered_cloud->header = cloud->header;
 
-  // Set up parameters.
-  // The slope parameter is the upper bound of a height to distance ratio that determines
-  // whether a point in a point cloud at a certain location is an obstacle or not
-  ros::NodeHandle private_nh("~");
-  private_nh.param<float>("slope",    _slope_threshold, 1.0);
-  private_nh.getParam("tf_prefix",    _tf_prefix);
-  private_nh.getParam("flat_frame",   _flat_frame);
-  private_nh.getParam("pc_topic_in",  _pc_topic_in);
-  private_nh.getParam("pc_topic_out", _pc_topic_out);
+    for (size_t i = 0; i < cloud->size(); ++i) {
+        pcl::PointXYZ current_point = cloud->at(i);
 
-  wolf_controller_utils::fixTFprefix(_tf_prefix);
+        // Skip the first and last points
+        if (i == 0 || i == cloud->size() - 1) {
+            filtered_cloud->push_back(current_point);
+            continue;
+        }
 
-  _flat_frame = _tf_prefix + _flat_frame;
+        // Calculate the slope angle between neighboring points
+        pcl::PointXYZ prev_point = cloud->at(i - 1);
+        pcl::PointXYZ next_point = cloud->at(i + 1);
 
-  // Set up a publisher for the filtered point cloud
-  // and initialize the buffer so we can lookup transforms
-  _filtered_pc_pub = nh.advertise<sensor_msgs::PointCloud2>(_pc_topic_out, 1);
-  tf2_ros::TransformListener tf_listener(_tf_buffer);
-  tf2_ros::TransformBroadcaster tf_broadcaster;
+        double dx1 = current_point.x - prev_point.x;
+        double dy1 = current_point.y - prev_point.y;
+        double dz1 = current_point.z - prev_point.z;
 
-  // Subscribe to the original point cloud topic
-  ros::Subscriber original_pc_sub = nh.subscribe(_pc_topic_in, 1, &filter_pc);
+        double dx2 = next_point.x - current_point.x;
+        double dy2 = next_point.y - current_point.y;
+        double dz2 = next_point.z - current_point.z;
 
-  ros::spin();
+        double dot_product = dx1 * dx2 + dy1 * dy2 + dz1 * dz2;
+        double magnitude1 = sqrt(dx1 * dx1 + dy1 * dy1 + dz1 * dz1);
+        double magnitude2 = sqrt(dx2 * dx2 + dy2 * dy2 + dz2 * dz2);
 
+        double cos_angle = dot_product / (magnitude1 * magnitude2);
+        double angle = acos(cos_angle) * 180.0 / M_PI; // Convert to degrees
+
+        // Check if the angle is within the specified range
+        if (angle < _min_slope_angle || angle > _max_slope_angle) {
+            filtered_cloud->push_back(current_point);
+        }
+    }
+
+    // Convert filtered point cloud to ROS message and publish
+    sensor_msgs::PointCloud2 filtered_msg;
+    pcl::toROSMsg(*filtered_cloud, filtered_msg);
+    filtered_msg.header = msg->header;
+    filtered_pub.publish(filtered_msg);
 }
 
-void filter_pc(const sensor_msgs::PointCloud2::ConstPtr & pc)
+int main(int argc, char** argv)
 {
-  pcl::PointCloud<pcl::PointXYZ>::Ptr body(new pcl::PointCloud<pcl::PointXYZ>);
-  pcl::PointCloud<pcl::PointXYZ>::Ptr publishBody(new pcl::PointCloud<pcl::PointXYZ>);
+    ros::init(argc, argv, "slope_filter_node");
+    ros::NodeHandle private_nh("~"), nh;
 
-  _result_wrt_pc = *pc;
-  _result_wrt_flat = *pc;
+    // Retrieve parameters from ROS parameter server
+    private_nh.getParam("tf_prefix", _tf_prefix);
+    private_nh.getParam("base_link_frame", _base_link_frame);
+    private_nh.getParam("min_slope_angle", _min_slope_angle);
+    private_nh.getParam("max_slope_angle", _max_slope_angle);
+    private_nh.getParam("input_cloud_topic", _input_cloud_topic);
+    private_nh.getParam("output_cloud_topic", _output_cloud_topic);
 
-  try
-  {
-    // Find the transform between the real and fake sensor frame,
-    // and then apply this transformation to the original point cloud
-    // so that we have point cloud data in the fake sensor frame
-    _flat_T_pc  = _tf_buffer.lookupTransform(_flat_frame, pc->header.frame_id,  ros::Time(0), ros::Duration(1.0));
-    _pc_T_flat  = _tf_buffer.lookupTransform(pc->header.frame_id, _flat_frame,  ros::Time(0), ros::Duration(1.0));
-  }
-  catch (tf2::TransformException &ex)
-  {
-    // Otherwise keep going. This is necessary if we don't have the map available at the beginning, for
-    // example when we are using ACML for localization (i.e. to create the map)
-    ROS_WARN("%s",ex.what());
-  }
+    wolf_controller_utils::fixTFprefix(_tf_prefix);
 
-  tf2::doTransform(*pc, _result_wrt_flat, _flat_T_pc);
+    _base_link_frame = _tf_prefix + _base_link_frame;
 
-  // Filter the point cloud data.
-  // If a point's slope in the point cloud is less than the slope_threshold
-  // (the slope is calculated relative to a point's neighbor in the point cloud),
-  // we "delete" this point so that move_base doesn't interpret it as an obstacle.
-  // We need to do this since move_base is 2D and our world is 3D
-  // with varying terrain height
-  pcl::fromROSMsg(_result_wrt_flat, *body);
-  pcl::fromROSMsg(_result_wrt_flat, *publishBody);
-  for (size_t x = 0; x < body->width; ++x)
-  {
-    _last_point.point.x = 0;
-    _last_point.point.y = 0;
-    _last_point.point.z = 0;
-    for (size_t y = 0; y < body->height; ++y)
-    {
-      pcl::PointXYZ actual_point = body->at(x,y);
-      float diff_z = actual_point.z - _last_point.point.z;
-      float diff_position = sqrt( pow(actual_point.x - _last_point.point.x, 2) + pow(actual_point.y - _last_point.point.y, 2));
-      if (abs(diff_position) < .0001)
-      {
-        continue;
-      }
+    // Define ROS publisher for the filtered point cloud
+    filtered_pub = nh.advertise<sensor_msgs::PointCloud2>(_output_cloud_topic, 1);
 
-      float slope = diff_z / diff_position;
-      _last_point.point.x = actual_point.x;
-      _last_point.point.y = actual_point.y;
-      _last_point.point.z = actual_point.z;
-      if (slope == NAN || slope == INFINITY)
-      {
-        continue;
-      }
-      else if (slope < _slope_threshold && slope > -_slope_threshold)
-      {
-        // Setting the point's x and y to infinity makes move_base think
-        // there's no obstacle at this location
-        actual_point.x = INFINITY;
-        actual_point.y = INFINITY;
-        actual_point.z = 0.0;
-        publishBody->at(x,y) = actual_point;
-      }
-      else if (body->width < body->height)
-      {
-        break;
-      }
-    }
-  }
-  // Publish the filtered point cloud so move_base can use it
-  //pcl::toROSMsg(*publishBody, _result_wrt_flat);
-  //tf2::doTransform(_result_wrt_flat, _result_wrt_pc, _pc_T_flat);
-  //_filtered_pc_pub.publish(_result_wrt_pc);
+    // Initialize TF buffer
+    tf2_ros::TransformListener tf_listener(tf_buffer);
 
-  pcl::toROSMsg(*publishBody, _result_wrt_flat);
-  _result_wrt_flat.header.frame_id = _flat_frame;
-  _filtered_pc_pub.publish(_result_wrt_flat);
+    // Subscribe to the input point cloud topic
+    ros::Subscriber sub = nh.subscribe<sensor_msgs::PointCloud2>(_input_cloud_topic, 1, filterPointCloud);
 
-};
+    ros::spin();
+
+    return 0;
+}

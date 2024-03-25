@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<launch>
+
+    <!-- Convert from PointCould2 to Laserscan -->
+    <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
+        <remap from="cloud_in"     to="/lidar_points"/>
+        <remap from="scan"         to="/scan" />
+        <param name="use_inf"      value="false"/>
+        <param name="range_max"    value="200"/>
+        <param name="max_height"   value="10"/>
+        <param name="target_frame" value="base_stabilized"/>
+    </node>
+
+    <!-- Start the node -->
+    <node name="obstacle_avoidance" pkg="wolf_navigation_utils" type="obstacle_avoidance_node" output="screen">
+        <param name="/cmd_vel_topic"         value="/wolf_controller/keyboard"/>
+        <param name="/out_vel_topic"         value="/wolf_controller/priority_twist"/>
+        <param name="/laserscan_topic"       value="/scan"/>
+    </node>
+
+</launch>

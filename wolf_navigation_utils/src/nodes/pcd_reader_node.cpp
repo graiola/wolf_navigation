@@ -7,17 +7,18 @@
 
 class PcdReaderNode {
 public:
-    PcdReaderNode() : nh_("~") {
+    PcdReaderNode() : priv_nh_("~") {
         // Parameters
-        nh_.param<std::string>("pcd_file_path", pcd_file_path_, "");
-        nh_.param<bool>("apply_filters", apply_filters_, false); // Default: false
-        nh_.param<double>("leaf_size", leaf_size_, 0.1); // Default: 0.1
-        nh_.param<double>("z_min", z_min_, 0.0); // Default: 0.0
-        nh_.param<double>("z_max", z_max_, 2.0); // Default: 2.0
-        nh_.param<std::string>("pointcloud_frame", pointcloud_frame_, "map"); // Default: "map"
+        priv_nh_.param<std::string>("pcd_file_path", pcd_file_path_, "");
+        priv_nh_.param<bool>("apply_filters", apply_filters_, false); // Default: false
+        priv_nh_.param<double>("leaf_size", leaf_size_, 0.1); // Default: 0.1
+        priv_nh_.param<double>("z_min", z_min_, 0.0); // Default: 0.0
+        priv_nh_.param<double>("z_max", z_max_, 2.0); // Default: 2.0
+        priv_nh_.param<std::string>("pointcloud_frame", pointcloud_frame_, "map"); // Default: "map"
+        priv_nh_.param<std::string>("pointcloud_topic", pointcloud_topic_, "map_3d"); // Default: "map_3d"
 
         // Publishers
-        pub_cloud_ = nh_.advertise<sensor_msgs::PointCloud2>("output_cloud", 1);
+        pub_cloud_ = nh_.advertise<sensor_msgs::PointCloud2>(pointcloud_topic_, 1);
 
         // Read PCD file and publish point cloud
         publishPointCloud();
@@ -63,6 +64,7 @@ public:
     }
 
 private:
+    ros::NodeHandle priv_nh_;
     ros::NodeHandle nh_;
     ros::Publisher pub_cloud_;
     std::string pcd_file_path_;
@@ -71,6 +73,7 @@ private:
     double z_min_;
     double z_max_;
     std::string pointcloud_frame_;
+    std::string pointcloud_topic_;
 };
 
 int main(int argc, char** argv) {

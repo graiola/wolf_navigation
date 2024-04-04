@@ -51,7 +51,7 @@ target_link_libraries(common_utils ${catkin_LIBRARIES})
 # map annotator node
 if(${ai_utils_msgs_FOUND})
     message(STATUS "Found ai_utils_msgs, creating map_annotator_node for ${PROJECT_NAME}")
-    add_executable(map_annotator_node src/common/map_annotator_node.cpp)
+    add_executable(map_annotator_node src/nodes/map_annotator_node.cpp)
     target_link_libraries(map_annotator_node common_utils ${catkin_LIBRARIES})
     install(TARGETS map_annotator_node
       ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
@@ -67,27 +67,32 @@ add_executable(slope_filter_node src/filters/slope_filter_node.cpp)
 target_link_libraries(slope_filter_node ${catkin_LIBRARIES})
 
 # pose publisher node
-add_executable(pose_publisher_node src/common/pose_publisher_node.cpp)
+add_executable(pose_publisher_node src/nodes/pose_publisher_node.cpp)
 target_link_libraries(pose_publisher_node ${catkin_LIBRARIES})
 
 # obstalce avoidance node
-add_executable(obstacle_avoidance_node src/common/obstacle_avoidance_node.cpp)
+add_executable(obstacle_avoidance_node src/nodes/obstacle_avoidance_node.cpp)
 target_link_libraries(obstacle_avoidance_node ${catkin_LIBRARIES})
 
 # odom to pose node
-add_executable(odom_to_pose_node src/common/odom_to_pose_node.cpp)
+add_executable(odom_to_pose_node src/nodes/odom_to_pose_node.cpp)
 target_link_libraries(odom_to_pose_node ${catkin_LIBRARIES})
 
-# 3d map saver
-add_executable(pointcloud_merger src/common/pointcloud_merger.cpp)
-target_link_libraries(pointcloud_merger ${catkin_LIBRARIES})
+# pointcloud merger node
+add_executable(pointcloud_merger_node src/nodes/pointcloud_merger_node.cpp)
+target_link_libraries(pointcloud_merger_node ${catkin_LIBRARIES})
+
+# pcd reader node
+add_executable(pcd_reader_node src/nodes/pcd_reader_node.cpp)
+target_link_libraries(pcd_reader_node ${catkin_LIBRARIES})
 
 install(TARGETS common_utils costmap_utils 
                 slope_filter_node 
                 pose_publisher_node 
                 obstacle_avoidance_node 
                 odom_to_pose_node
-                pointcloud_merger
+                pointcloud_merger_node
+                pcd_reader_node
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

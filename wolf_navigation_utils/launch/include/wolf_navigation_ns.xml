@@ -151,7 +151,7 @@
     </node>
 
    <!-- Run move base flex -->
-   <node name="move_base_flex" pkg="mbf_costmap_nav" type="mbf_costmap_nav" required="true" output="screen" clear_params="true">
+   <node name="wolf_nav" pkg="mbf_costmap_nav" type="mbf_costmap_nav" required="true" output="screen" clear_params="true">
         <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="global_costmap" subst_value="true"/>
         <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="local_costmap"  subst_value="true"/>
         <rosparam file="$(arg robot_params)/move_base_params.yaml"      command="load" subst_value="true"/>

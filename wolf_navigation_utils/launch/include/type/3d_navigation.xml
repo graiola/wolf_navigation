@@ -1,0 +1,51 @@
+<?xml version="1.0" ?>
+<launch>
+
+    <!-- Common args -->
+    <arg name="robot_params"        default=""/>
+    <arg name="robot_name"          default=""/>
+    <arg name="global_frame"        default=""/>
+    <arg name="odom_frame"          default=""/>
+    <arg name="base_frame"          default=""/>
+    <arg name="scan_topic"          default=""/>
+    <arg name="lidar_topic"         default=""/>
+    <arg name="gps_topic"           default=""/>
+    <arg name="imu_topic"           default=""/>
+    <arg name="map_topic"           default=""/>
+    <arg name="mapping"             default=""/>
+    <arg name="launch_odometry"     default=""/>
+    <arg name="robot_odom"          default=""/>
+    <arg name="visual_odom"         default=""/>
+    <arg name="slam"                default=""/>
+    <arg name="map_file"            default=""/>
+
+    <!-- Map server launch file FIXME 3d!!! -->
+    <include file="$(find wolf_navigation_utils)/launch/include/utils/map_server.xml" unless="$(arg mapping)">
+        <arg name="tf_prefix"  value="$(arg robot_name)"/>
+        <arg name="frame_id"   value="$(arg global_frame)"/>
+        <arg name="map_file"   value="$(arg map_file)"/>
+    </include>
+
+    <!-- Run cartographer slam (if mapping=true) otherwise run localization only -->
+    <include file="$(find wolf_navigation_utils)/launch/include/slam/cartographer.xml">
+        <arg name="lidar_topic"  value="$(arg lidar_topic)"/>
+        <arg name="imu_topic"    value="$(arg imu_topic)" />
+        <arg name="odom_topic"   value="/$(arg robot_name)/odom" />
+        <arg name="mode"         value="3d"/>
+        <arg name="mapping"      value="$(arg mapping)"/>
+    </include>
+
+    <!-- Run local odometry (odom -> base) -->
+    <include file="$(find wolf_navigation_utils)/launch/include/utils/local_odometry.xml" if="$(arg launch_odometry)">
+         <arg name="robot_params"             value="$(arg robot_params)" />
+         <arg name="robot_name"               value="$(arg robot_name)" />
+         <arg name="robot_odom"               value="$(arg robot_odom)" />
+         <arg name="visual_odom"              value="$(arg visual_odom)" />
+         <arg name="imu_topic"                value="$(arg imu_topic)" />
+         <arg name="odom_frame"               value="$(arg odom_frame)" />
+         <arg name="map_frame"                value="$(arg global_frame)" />
+         <arg name="base_frame"               value="$(arg base_frame)" />
+         <arg name="odom_topic"               value="/$(arg robot_name)/odom" /> <!-- Move base odom input -->
+    </include>
+
+</launch>

@@ -5,14 +5,15 @@ options = {
   map_builder = MAP_BUILDER,
   trajectory_builder = TRAJECTORY_BUILDER,
   map_frame = "map",
-  tracking_frame = "trunk_imu",
+  tracking_frame = "base_stabilized",
   published_frame = "odom",
   odom_frame = "odom",
   provide_odom_frame = false,
   publish_frame_projected_to_2d = false,
   use_odometry = true,
-  use_nav_sat = true,
+  use_nav_sat = false,
   use_landmarks = false,
+  use_pose_extrapolator = true,
   num_laser_scans = 0,
   num_multi_echo_laser_scans = 0,
   num_subdivisions_per_laser_scan = 1,
@@ -26,24 +27,16 @@ options = {
   fixed_frame_pose_sampling_ratio = 1.,
   imu_sampling_ratio = 1.,
   landmarks_sampling_ratio = 1.,
+  pointcloud_map_publish_period_sec = 5.,
 }
 
 MAP_BUILDER.use_trajectory_builder_3d = true
 MAP_BUILDER.num_background_threads = 7
 
--- TRAJECTORY_BUILDER_3D.num_accumulated_range_data = 1
-TRAJECTORY_BUILDER_3D.ceres_scan_matcher.only_optimize_yaw = true
+TRAJECTORY_BUILDER.pure_localization_trimmer = {
+  max_submaps_to_keep = 3,
+}
 
-POSE_GRAPH.constraint_builder.log_matches = true
-POSE_GRAPH.optimization_problem.log_solver_summary = true
-
--- POSE_GRAPH.optimization_problem.huber_scale = 5e2
--- POSE_GRAPH.optimize_every_n_nodes = 320
--- POSE_GRAPH.constraint_builder.sampling_ratio = 0.03
-
--- POSE_GRAPH.optimization_problem.ceres_solver_options.max_num_iterations = 10
-
-
-
+POSE_GRAPH.optimize_every_n_nodes = 2
 
 return options

@@ -55,7 +55,7 @@ bool TaskWaypoints::addWaypointsCB(wolf_msgs::AddWaypointsRequest& req, wolf_msg
   for(unsigned int i=0; i<wps.size(); i++)
   {
     const auto  wp = wps[i];
-    addWaypoint(wp.x,wp.y,wp.yaw,wp.use_yaw,wp.global_coord,wp.hold,wp.header.seq);
+    addWaypoint(wp.x,wp.y,wp.z,wp.yaw,wp.use_yaw,wp.global_coord,wp.hold,wp.header.seq);
   }
   res.success = true;
   return res.success;
@@ -74,7 +74,7 @@ void TaskWaypoints::setPatrolMode(bool patrol)
 bool TaskWaypoints::addWaypointCB(wolf_msgs::AddWaypointRequest& req, wolf_msgs::AddWaypointResponse& res)
 {
   const auto wp = req.waypoint;
-  addWaypoint(wp.x,wp.y,wp.yaw,wp.use_yaw,wp.global_coord,wp.hold,wp.header.seq);
+  addWaypoint(wp.x,wp.y,wp.z,wp.yaw,wp.use_yaw,wp.global_coord,wp.hold,wp.header.seq);
   res.success = true;
   return res.success;
 }
@@ -155,7 +155,7 @@ void TaskWaypoints::addWaypoint()
   waypoints_->addWaypoint(map_T_robot);
 }
 
-void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& yaw, const bool& use_yaw, const bool& global, const double& pause_time, const int& id)
+void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& z,  const double& yaw, const bool& use_yaw, const bool& global, const double& pause_time, const int& id)
 {
   geometry_msgs::PoseStamped map_T_waypoint;
   map_T_waypoint.header.frame_id = tf_prefix_ + MAP_FRAME;
@@ -166,7 +166,7 @@ void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& 
   {
     map_T_waypoint.pose.position.x = x;
     map_T_waypoint.pose.position.y = y;
-    map_T_waypoint.pose.position.z = 0.0;
+    map_T_waypoint.pose.position.z = z;
     if(use_yaw) // Use yaw value in the msg
       yawToPose(yaw,map_T_waypoint.pose);
     else
@@ -201,8 +201,8 @@ void TaskWaypoints::saveWaypoints()
   YAML::Emitter config;
 
   auto waypoints_list = waypoints_->getWaypointsList();
-  std::vector<double> map_coordinates(3,0.0);
-  std::vector<double> gps_coordinates(3,0.0);
+  std::vector<double> map_coordinates(4,0.0);
+  std::vector<double> gps_coordinates(4,0.0);
   double pause_time = 0.0;
   geometry_msgs::Pose map_T_waypoint;
 
@@ -214,7 +214,8 @@ void TaskWaypoints::saveWaypoints()
       map_T_waypoint  = waypoints_list[i]->getGoal().target_pose.pose;
       map_coordinates[0] = map_T_waypoint.position.x;
       map_coordinates[1] = map_T_waypoint.position.y;
-      map_coordinates[2] = getPoseYaw(map_T_waypoint);
+      map_coordinates[2] = map_T_waypoint.position.z;
+      map_coordinates[3] = getPoseYaw(map_T_waypoint);
       pause_time = waypoints_list[i]->getPauseTime();
 
       if(gps_map_converter_->isGpsEnabled())
@@ -236,7 +237,8 @@ void TaskWaypoints::saveWaypoints()
         }
         gps_coordinates[0] = latitude_sum/n;
         gps_coordinates[1] = longitude_sum/n;
-        gps_coordinates[2] = yaw_sum/n;
+        gps_coordinates[2] = 0.0; // FIXME missing altitude
+        gps_coordinates[3] = yaw_sum/n;
       }
 
       config << YAML::BeginMap;
@@ -276,13 +278,13 @@ void TaskWaypoints::loadWaypoints()
       double pause_time                   = waypoint["pause_time"].as<double>();
 
       // checks
-      if(map_coordinates.size()!=3)
+      if(map_coordinates.size()!=4)
       {
         ROS_ERROR("[TaskWaypoints] Wrong map_coords dimensions");
         return;
       }
 
-      if(gps_coordinates.size()!=3)
+      if(gps_coordinates.size()!=4)
       {
         ROS_ERROR("[TaskWaypoints] Wrong gps_coords dimensions");
         return;
@@ -296,21 +298,22 @@ void TaskWaypoints::loadWaypoints()
         double yaw_sum = 0.0;
         for(unsigned int i = 0; i<n; i++)
         {
-          gps_map_converter_->gpsToMap(gps_coordinates[0],gps_coordinates[1],gps_coordinates[2],map_T_waypoint);
+          gps_map_converter_->gpsToMap(gps_coordinates[0],gps_coordinates[1],gps_coordinates[3],map_T_waypoint); // FIXME missing altitude
           x_sum += map_T_waypoint.position.x;
           y_sum += map_T_waypoint.position.y;
+          // FIXME missing altitude
           yaw_sum += getPoseYaw(map_T_waypoint);
         }
         map_T_waypoint.position.x = x_sum/n;
         map_T_waypoint.position.y = y_sum/n;
-        map_T_waypoint.position.z = 0;
+        map_T_waypoint.position.z = 0.0;
         yawToPose(yaw_sum/n,map_T_waypoint);
       }
       else
       {
         map_T_waypoint.position.x = map_coordinates[0];
         map_T_waypoint.position.y = map_coordinates[1];
-        map_T_waypoint.position.z = 0;
+        map_T_waypoint.position.z = map_coordinates[2];
         yawToPose(map_coordinates[2],map_T_waypoint);
       }
 

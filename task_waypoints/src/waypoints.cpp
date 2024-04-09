@@ -80,7 +80,7 @@ void Waypoints::addWaypoint(const geometry_msgs::TransformStamped& transform, co
   goal.target_pose.header.stamp       = transform.header.stamp;
   goal.target_pose.pose.position.x    = transform.transform.translation.x;
   goal.target_pose.pose.position.y    = transform.transform.translation.y;
-  goal.target_pose.pose.position.z    = Z_OFFSET;
+  goal.target_pose.pose.position.z    = transform.transform.translation.z + Z_OFFSET;
   goal.target_pose.pose.orientation.x = transform.transform.rotation.x;
   goal.target_pose.pose.orientation.y = transform.transform.rotation.y;
   goal.target_pose.pose.orientation.z = transform.transform.rotation.z;
@@ -96,7 +96,7 @@ void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose, const double
   goal.target_pose.header.stamp       = pose.header.stamp;
   goal.target_pose.pose.position.x    = pose.pose.position.x;
   goal.target_pose.pose.position.y    = pose.pose.position.y;
-  goal.target_pose.pose.position.z    = Z_OFFSET;
+  goal.target_pose.pose.position.z    = pose.pose.position.z + Z_OFFSET;
   goal.target_pose.pose.orientation.x = pose.pose.orientation.x;
   goal.target_pose.pose.orientation.y = pose.pose.orientation.y;
   goal.target_pose.pose.orientation.z = pose.pose.orientation.z;
@@ -119,7 +119,7 @@ void Waypoints::addWaypoint(const geometry_msgs::PointStamped& point, const doub
   goal.target_pose.header.stamp    = point.header.stamp;
   goal.target_pose.pose.position.x = point.point.x;
   goal.target_pose.pose.position.y = point.point.y;
-  goal.target_pose.pose.position.z = Z_OFFSET;
+  goal.target_pose.pose.position.z = point.point.z + Z_OFFSET;
 
   // align the robot with the heading of the current waypoint wrt the previous one
   double yaw = 0.0;
@@ -324,9 +324,11 @@ void Waypoints::updateConnections()
         // Start
         arrow.points[0].x = list_[i]->getGoal().target_pose.pose.position.x;
         arrow.points[0].y = list_[i]->getGoal().target_pose.pose.position.y;
+        arrow.points[0].z = list_[i]->getGoal().target_pose.pose.position.z;
         // End
         arrow.points[1].x = list_[i+1]->getGoal().target_pose.pose.position.x;
         arrow.points[1].y = list_[i+1]->getGoal().target_pose.pose.position.y;
+        arrow.points[1].z = list_[i+1]->getGoal().target_pose.pose.position.z;
         connection.markers.push_back(arrow);
       }
     }
@@ -339,9 +341,11 @@ void Waypoints::updateConnections()
       // Start
       arrow.points[0].x = list_.back()->getGoal().target_pose.pose.position.x;
       arrow.points[0].y = list_.back()->getGoal().target_pose.pose.position.y;
+      arrow.points[0].z = list_.back()->getGoal().target_pose.pose.position.z;
       // End
       arrow.points[1].x = list_.front()->getGoal().target_pose.pose.position.x;
       arrow.points[1].y = list_.front()->getGoal().target_pose.pose.position.y;
+      arrow.points[1].z = list_.front()->getGoal().target_pose.pose.position.z;
       connection.markers.push_back(arrow);
     }
 

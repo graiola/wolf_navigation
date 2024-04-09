@@ -133,22 +133,51 @@ void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal,
   // Add the control
   if(movable_)
   {
+
+    visualization_msgs::Marker sphere_marker;
+    sphere_marker.color.b = 1.0;
+    sphere_marker.color.a = 1.0;
+    sphere_marker.scale.x = 0.3;
+    sphere_marker.scale.y = 0.3;
+    sphere_marker.scale.z = 0.3;
+    sphere_marker.type = visualization_msgs::Marker::SPHERE;
+
+    visualization_msgs::Marker arrow_marker;
+    arrow_marker.color.b  = 1.0;
+    arrow_marker.color.a  = 1.0;
+    arrow_marker.scale.x  = 0.5;
+    arrow_marker.scale.y  = 0.1;
+    arrow_marker.scale.z  = 0.1;
+    arrow_marker.type = visualization_msgs::Marker::ARROW;
+    arrow_marker.pose.position.x = 0.0;
+    arrow_marker.pose.position.y = 0.0;
+    arrow_marker.pose.position.z = 1.0;
+    arrow_marker.pose.orientation.w = 1;
+    arrow_marker.pose.orientation.x = 0;
+    arrow_marker.pose.orientation.y = -1;
+    arrow_marker.pose.orientation.z = 0;
+
     visualization_msgs::InteractiveMarkerControl move_plane;
     move_plane.always_visible = true;
     move_plane.orientation.w = 1;
     move_plane.orientation.x = 0;
     move_plane.orientation.y = 1;
     move_plane.orientation.z = 0;
-    visualization_msgs::Marker move_plane_marker;
-    move_plane_marker.color.b = 1.0;
-    move_plane_marker.color.a = 1.0;
-    move_plane_marker.scale.x = 0.3;
-    move_plane_marker.scale.y = 0.3;
-    move_plane_marker.type = visualization_msgs::Marker::SPHERE;
-    move_plane.markers.push_back(move_plane_marker);
+    move_plane.markers.push_back(sphere_marker);
     move_plane.interaction_mode = visualization_msgs::InteractiveMarkerControl::MOVE_PLANE;
-    move_plane.name = "translation";
+    move_plane.name = "translation_xy";
     interactive_marker_.controls.push_back(move_plane);
+
+    visualization_msgs::InteractiveMarkerControl move_z;
+    move_z.always_visible = true;
+    move_z.orientation.w = 1;
+    move_z.orientation.x = 0;
+    move_z.orientation.y = 1;
+    move_z.orientation.z = 0;
+    move_z.markers.push_back(arrow_marker);
+    move_z.interaction_mode = visualization_msgs::InteractiveMarkerControl::MOVE_AXIS;
+    move_z.name = "translation_z";
+    interactive_marker_.controls.push_back(move_z);
 
     visualization_msgs::InteractiveMarkerControl rotate_axis;
     rotate_axis.always_visible = true;

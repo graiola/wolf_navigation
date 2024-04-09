@@ -133,7 +133,7 @@ void TaskHoming::addHomeCallback(const geometry_msgs::PoseStamped &home)
   goal.target_pose.header.stamp       = home.header.stamp;
   goal.target_pose.pose.position.x    = home.pose.position.x;
   goal.target_pose.pose.position.y    = home.pose.position.y;
-  goal.target_pose.pose.position.z    = 0.0;
+  goal.target_pose.pose.position.z    = home.pose.position.z;
   goal.target_pose.pose.orientation.x = home.pose.orientation.x;
   goal.target_pose.pose.orientation.y = home.pose.orientation.y;
   goal.target_pose.pose.orientation.z = home.pose.orientation.z;

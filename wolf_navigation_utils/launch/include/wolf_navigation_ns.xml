@@ -1,38 +1,38 @@
 <?xml version="1.0" ?>
 <launch>
 
-    <arg name="robot_name"       default=""/>
-    <arg name="prefix"           default=""/>
-    <arg name="world_name"       default=""/>
-    <arg name="scan_topic"       default=""/>
-    <arg name="lidar_topic"      default=""/>
-    <arg name="depth_topic"      default=""/>
-    <arg name="gps_topic"        default=""/>
-    <arg name="imu_topic"        default=""/>
-    <arg name="map_topic"        default=""/>
-    <arg name="mapping"          default=""/>
-    <arg name="type"             default=""/>
-    <arg name="slam"             default=""/>
-    <arg name="launch_odometry"  default=""/>
-    <arg name="task_gui"         default=""/>
-    <arg name="rviz_gui"         default=""/>
-    <arg name="robot_odom"       default=""/>
-    <arg name="visual_odom"      default=""/>
-    <arg name="local_planner"    default=""/>
-    <arg name="global_planner"   default=""/>
-    <arg name="cmd_vel_topic"    default=""/>
-    <arg name="global_frame"     default=""/>
-    <arg name="odom_frame"       default=""/>
-    <arg name="base_frame"       default=""/>
-    <arg name="stabilized_frame" default=""/>
-    <arg name="robot_params"     default=""/>
-    <arg name="task_params"      default=""/>
-    <arg name="map_file"         default=""/>
-    <arg name="max_vel_x"        default=""/>
-    <arg name="max_vel_y"        default=""/>
-    <arg name="max_vel_z"        default=""/>
-    <arg name="max_vel_yaw"      default=""/>
-    <arg name="slope_filter"     default=""/>
+    <arg name="robot_name"            default=""/>
+    <arg name="prefix"                default=""/>
+    <arg name="world_name"            default=""/>
+    <arg name="scan_topic"            default=""/>
+    <arg name="lidar_topic"           default=""/>
+    <arg name="depth_topic"           default=""/>
+    <arg name="gps_topic"             default=""/>
+    <arg name="imu_topic"             default=""/>
+    <arg name="map_topic"             default=""/>
+    <arg name="mapping"               default=""/>
+    <arg name="type"                  default=""/>
+    <arg name="slam"                  default=""/>
+    <arg name="launch_odometry"       default=""/>
+    <arg name="task_gui"              default=""/>
+    <arg name="rviz_gui"              default=""/>
+    <arg name="robot_odom"            default=""/>
+    <arg name="visual_odom"           default=""/>
+    <arg name="local_planner"         default=""/>
+    <arg name="global_planner"        default=""/>
+    <arg name="cmd_vel_topic"         default=""/>
+    <arg name="global_frame"          default=""/>
+    <arg name="odom_frame"            default=""/>
+    <arg name="base_frame"            default=""/>
+    <arg name="stabilized_frame"      default=""/>
+    <arg name="robot_params"          default=""/>
+    <arg name="task_params"           default=""/>
+    <arg name="map_file"              default=""/>
+    <arg name="max_vel_x"             default=""/>
+    <arg name="max_vel_y"             default=""/>
+    <arg name="max_vel_z"             default=""/>
+    <arg name="max_vel_yaw"           default=""/>
+    <arg name="slope_filter"          default=""/>
 
     <!-- Filter the lidar pointcloud -->
     <group if="$(arg slope_filter)">
@@ -95,6 +95,10 @@
     </node>
 
     <!-- Run move base -->
+    <arg name="enable_voxel_layer"    if="$(eval type == '3d')" value="true"/>
+    <arg name="enable_voxel_layer"    if="$(eval type != '3d')" value="false"/>
+    <arg name="enable_obstacle_layer" if="$(eval type == '3d')" value="false"/>
+    <arg name="enable_obstacle_layer" if="$(eval type != '3d')" value="true"/>
     <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen" clear_params="true">
         <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="global_costmap" subst_value="true"/>
         <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="local_costmap"  subst_value="true"/>
@@ -104,11 +108,11 @@
         <rosparam file="$(arg robot_params)/planners_params.yaml"       command="load" subst_value="true"/>
         <param name="base_local_planner"  value="$(arg local_planner)"/>
         <param name="base_global_planner" value="$(arg global_planner)"/>
-        <remap from="cmd_vel" to="$(arg cmd_vel_topic)"/>
-        <remap from="$(arg prefix)map"  to="/$(arg prefix)map" />
+        <remap from="cmd_vel"                   to="$(arg cmd_vel_topic)"/>
+        <remap from="$(arg prefix)map"          to="/$(arg prefix)map" />
         <remap from="$(arg prefix)map_updates"  to="/$(arg prefix)map_updates" />
-        <remap from="$(arg prefix)scan" to="/$(arg prefix)scan" />
-        <remap from="$(arg prefix)odom" to="/$(arg prefix)odom" />
+        <remap from="$(arg prefix)scan"         to="/$(arg prefix)scan" />
+        <remap from="$(arg prefix)odom"         to="/$(arg prefix)odom" />
     </node>
 
     <!-- Loading default navigation plugins params -->

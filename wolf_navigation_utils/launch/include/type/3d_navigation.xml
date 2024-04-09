@@ -19,11 +19,11 @@
     <arg name="slam"                default=""/>
     <arg name="map_file"            default=""/>
 
-    <!-- Map server launch file FIXME 3d!!! -->
-    <include file="$(find wolf_navigation_utils)/launch/include/utils/map_server.xml" unless="$(arg mapping)">
+    <!-- Map server launch file (NOTE: always load an empty map) -->
+    <include file="$(find wolf_navigation_utils)/launch/include/utils/map_server.xml">
         <arg name="tf_prefix"  value="$(arg robot_name)"/>
         <arg name="frame_id"   value="$(arg global_frame)"/>
-        <arg name="map_file"   value="$(arg map_file)"/>
+        <arg name="map_file"   value="$(find wolf_navigation_utils)/maps/empty.yaml"/>
     </include>
 
     <!-- Run cartographer slam (if mapping=true) otherwise run localization only -->
@@ -33,10 +33,11 @@
         <arg name="odom_topic"   value="/$(arg robot_name)/odom" />
         <arg name="mode"         value="3d"/>
         <arg name="mapping"      value="$(arg mapping)"/>
+        <arg name="map_file"     value="$(arg map_file)"/>
     </include>
 
     <!-- Run local odometry (odom -> base) -->
-    <include file="$(find wolf_navigation_utils)/launch/include/utils/local_odometry.xml" if="$(arg launch_odometry)">
+    <include file="$(find wolf_navigation_utils)/launch/include/utils/3d_odometry.xml" if="$(arg launch_odometry)">
          <arg name="robot_params"             value="$(arg robot_params)" />
          <arg name="robot_name"               value="$(arg robot_name)" />
          <arg name="robot_odom"               value="$(arg robot_odom)" />
@@ -45,7 +46,7 @@
          <arg name="odom_frame"               value="$(arg odom_frame)" />
          <arg name="map_frame"                value="$(arg global_frame)" />
          <arg name="base_frame"               value="$(arg base_frame)" />
-         <arg name="odom_topic"               value="/$(arg robot_name)/odom" /> <!-- Move base odom input -->
+         <arg name="odom_topic"               value="/$(arg robot_name)/odom" />
     </include>
 
 </launch>

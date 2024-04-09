@@ -18,6 +18,7 @@
   <arg name="odom_topic"   default="/odom" />
   <arg name="mode"         default="2d"/>
   <arg name="mapping"      default="true"/>
+  <arg name="map_file"     default=""/>
 
   <!-- Localization only? -->
   <arg name="lua_append" if="$(arg mapping)" value=""/> <!-- If mapping is true, localization is an empty string -->
@@ -27,20 +28,34 @@
   <arg name="map_append" if="$(eval mode == '2d')" value=""/> <!-- If mapping is true, localization is an empty string -->
   <arg name="map_append" if="$(eval mode == '3d')" value="_3d"/> <!-- If mapping is false, localization is set to "_localization" -->
 
+  <group if="$(eval mapping == true)">
+    <node name="cartographer_node" pkg="cartographer_ros" type="cartographer_node" args="
+        -configuration_directory $(find wolf_navigation_utils)/params/cartographer
+        -configuration_basename $(arg mode)$(arg lua_append).lua">
+        <remap from="points2" to="$(arg lidar_topic)" />
+        <remap from="scan"    to="$(arg scan_topic)" />
+        <remap from="imu"     to="$(arg imu_topic)"/>
+        <remap from="odom"    to="$(arg odom_topic)"/>
+        <remap from="fix"     to="$(arg gps_topic)"/>
+        <remap from="map"  to="$(arg map_topic)$(arg map_append)"/>
+    </node>
+  </group>
+  <group if="$(eval mapping == 'false' and map_file != '')">
+    <node name="cartographer_node" pkg="cartographer_ros" type="cartographer_node" args="
+        -load_state_filename $(arg map_file).pbstream
+        -configuration_directory $(find wolf_navigation_utils)/params/cartographer
+        -configuration_basename $(arg mode)$(arg lua_append).lua">
+        <remap from="points2" to="$(arg lidar_topic)" />
+        <remap from="scan"    to="$(arg scan_topic)" />
+        <remap from="imu"     to="$(arg imu_topic)"/>
+        <remap from="odom"    to="$(arg odom_topic)"/>
+        <remap from="fix"     to="$(arg gps_topic)"/>
+        <remap from="map"  to="$(arg map_topic)$(arg map_append)"/>
+    </node>
+  </group>
 
-  <node name="cartographer_node" pkg="cartographer_ros" type="cartographer_node" args="
-      -configuration_directory $(find wolf_navigation_utils)/params/cartographer
-      -configuration_basename $(arg mode)$(arg lua_append).lua"
-      >
+  <group if="$(eval mapping == 'true' and mode == '2d')">
+    <node name="cartographer_occupancy_grid_node" pkg="cartographer_ros" type="cartographer_occupancy_grid_node" args="-resolution 0.05"/>
+  </group>
 
-      <remap from="points2" to="$(arg lidar_topic)" />
-      <remap from="scan"    to="$(arg scan_topic)" />
-      <remap from="imu"     to="$(arg imu_topic)"/>
-      <remap from="odom"    to="$(arg odom_topic)"/>
-      <remap from="fix"     to="$(arg gps_topic)"/>
-
-      <remap from="map"  to="$(arg map_topic)$(arg map_append)"/>
-  </node>
-
-  <node name="cartographer_occupancy_grid_node" pkg="cartographer_ros" type="cartographer_occupancy_grid_node" args="-resolution 0.05" if="$(arg mapping)"/>
 </launch>

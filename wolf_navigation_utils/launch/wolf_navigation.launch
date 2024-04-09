@@ -45,9 +45,9 @@
     <arg name="initial_rpy"       default="[0,0,0]" />
 
     <!-- Move base args -->
-    <arg name="local_planner"  default="teb_local_planner/TebLocalPlannerROS" doc="[dwa_local_planner/DWAPlannerROS, teb_local_planner/TebLocalPlannerROS]"/>
-    <arg name="global_planner" default="navfn/NavfnROS" doc="[navfn/NavfnROS, global_planner/GlobalPlanner]"/>
-    <arg name="cmd_vel_topic"  default="wolf_controller/twist" />
+    <arg name="local_planner"         default="teb_local_planner/TebLocalPlannerROS" doc="[dwa_local_planner/DWAPlannerROS, teb_local_planner/TebLocalPlannerROS]"/>
+    <arg name="global_planner"        default="navfn/NavfnROS" doc="[navfn/NavfnROS, global_planner/GlobalPlanner]"/>
+    <arg name="cmd_vel_topic"         default="wolf_controller/twist" />
 
     <!-- Frames -->
     <arg name="global_frame"      default="map"/>
@@ -66,72 +66,72 @@
 
     <group if="$(eval robot_name != '')">
          <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.xml" ns="$(arg robot_name)">
-             <arg name="robot_name"       value="$(arg robot_name)" />
-             <arg name="prefix"           value="$(arg prefix)/" />
-             <arg name="scan_topic"       value="$(arg scan_topic)"/>
-             <arg name="lidar_topic"      value="$(arg lidar_topic)"/>
-             <arg name="depth_topic"      value="$(arg depth_topic)"/>
-             <arg name="gps_topic"        value="$(arg gps_topic)" />
-             <arg name="imu_topic"        value="$(arg imu_topic)" />
-             <arg name="map_topic"        value="$(arg map_topic)" />
-             <arg name="mapping"          value="$(arg mapping)" />
-             <arg name="type"             value="$(arg type)"/>
-             <arg name="slam"             value="$(arg slam)"/>
-             <arg name="slope_filter"     value="$(arg slope_filter)"/>
-             <arg name="launch_odometry"  value="$(arg launch_odometry)" />
-             <arg name="task_gui"         value="$(arg task_gui)" />
-             <arg name="rviz_gui"         value="$(arg rviz_gui)" />
-             <arg name="robot_odom"       value="$(arg robot_odom)" />
-             <arg name="visual_odom"      value="$(arg visual_odom)" />
-             <arg name="local_planner"    value="$(arg local_planner)" />
-             <arg name="global_planner"   value="$(arg global_planner)"/>
-             <arg name="cmd_vel_topic"    value="$(arg cmd_vel_topic)" />
-             <arg name="global_frame"     value="$(arg global_frame)"/>
-             <arg name="odom_frame"       value="$(arg odom_frame)"/>
-             <arg name="base_frame"       value="$(arg base_frame)"/>
-             <arg name="stabilized_frame" value="$(arg stabilized_frame)"/>
-             <arg name="robot_params"     value="$(arg robot_params)"/>
-             <arg name="task_params"      value="$(arg task_params)"/>
-             <arg name="map_file"         value="$(arg map_file)"/>
-             <arg name="max_vel_x"        value="$(arg max_vel_x)"  />
-             <arg name="max_vel_y"        value="$(arg max_vel_y)"  />
-             <arg name="max_vel_z"        value="$(arg max_vel_z)"  />
-             <arg name="max_vel_yaw"      value="$(arg max_vel_yaw)"/>
+             <arg name="robot_name"            value="$(arg robot_name)" />
+             <arg name="prefix"                value="$(arg prefix)/" />
+             <arg name="scan_topic"            value="$(arg scan_topic)"/>
+             <arg name="lidar_topic"           value="$(arg lidar_topic)"/>
+             <arg name="depth_topic"           value="$(arg depth_topic)"/>
+             <arg name="gps_topic"             value="$(arg gps_topic)" />
+             <arg name="imu_topic"             value="$(arg imu_topic)" />
+             <arg name="map_topic"             value="$(arg map_topic)" />
+             <arg name="mapping"               value="$(arg mapping)" />
+             <arg name="type"                  value="$(arg type)"/>
+             <arg name="slam"                  value="$(arg slam)"/>
+             <arg name="slope_filter"          value="$(arg slope_filter)"/>
+             <arg name="launch_odometry"       value="$(arg launch_odometry)" />
+             <arg name="task_gui"              value="$(arg task_gui)" />
+             <arg name="rviz_gui"              value="$(arg rviz_gui)" />
+             <arg name="robot_odom"            value="$(arg robot_odom)" />
+             <arg name="visual_odom"           value="$(arg visual_odom)" />
+             <arg name="local_planner"         value="$(arg local_planner)" />
+             <arg name="global_planner"        value="$(arg global_planner)"/>
+             <arg name="cmd_vel_topic"         value="$(arg cmd_vel_topic)" />
+             <arg name="global_frame"          value="$(arg global_frame)"/>
+             <arg name="odom_frame"            value="$(arg odom_frame)"/>
+             <arg name="base_frame"            value="$(arg base_frame)"/>
+             <arg name="stabilized_frame"      value="$(arg stabilized_frame)"/>
+             <arg name="robot_params"          value="$(arg robot_params)"/>
+             <arg name="task_params"           value="$(arg task_params)"/>
+             <arg name="map_file"              value="$(arg map_file)"/>
+             <arg name="max_vel_x"             value="$(arg max_vel_x)"  />
+             <arg name="max_vel_y"             value="$(arg max_vel_y)"  />
+             <arg name="max_vel_z"             value="$(arg max_vel_z)"  />
+             <arg name="max_vel_yaw"           value="$(arg max_vel_yaw)"/>
          </include>
     </group>
     <group if="$(eval robot_name == '')">
          <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.xml" >
-             <arg name="robot_name"       value="$(arg robot_name)" />
-             <arg name="prefix"           value="" />
-             <arg name="scan_topic"       value="$(arg scan_topic)"/>
-             <arg name="lidar_topic"      value="$(arg lidar_topic)"/>
-             <arg name="depth_topic"      value="$(arg depth_topic)"/>
-             <arg name="gps_topic"        value="$(arg gps_topic)" />
-             <arg name="imu_topic"        value="$(arg imu_topic)" />
-             <arg name="map_topic"        value="$(arg map_topic)" />
-             <arg name="mapping"          value="$(arg mapping)" />
-             <arg name="type"             value="$(arg type)"/>
-             <arg name="slam"             value="$(arg slam)"/>
-             <arg name="slope_filter"     value="$(arg slope_filter)"/>
-             <arg name="launch_odometry"  value="$(arg launch_odometry)" />
-             <arg name="task_gui"         value="$(arg task_gui)" />
-             <arg name="rviz_gui"         value="$(arg rviz_gui)" />
-             <arg name="robot_odom"       value="$(arg robot_odom)" />
-             <arg name="visual_odom"      value="$(arg visual_odom)" />
-             <arg name="local_planner"    value="$(arg local_planner)" />
-             <arg name="global_planner"   value="$(arg global_planner)"/>
-             <arg name="cmd_vel_topic"    value="$(arg cmd_vel_topic)" />
-             <arg name="global_frame"     value="$(arg global_frame)"/>
-             <arg name="odom_frame"       value="$(arg odom_frame)"/>
-             <arg name="base_frame"       value="$(arg base_frame)"/>
-             <arg name="stabilized_frame" value="$(arg stabilized_frame)"/>
-             <arg name="robot_params"     value="$(arg robot_params)"/>
-             <arg name="task_params"      value="$(arg task_params)"/>
-             <arg name="map_file"         value="$(arg map_file)"/>
-             <arg name="max_vel_x"        value="$(arg max_vel_x)"  />
-             <arg name="max_vel_y"        value="$(arg max_vel_y)"  />
-             <arg name="max_vel_z"        value="$(arg max_vel_z)"  />
-             <arg name="max_vel_yaw"      value="$(arg max_vel_yaw)"/>
+             <arg name="robot_name"            value="$(arg robot_name)" />
+             <arg name="prefix"                value="" />
+             <arg name="scan_topic"            value="$(arg scan_topic)"/>
+             <arg name="lidar_topic"           value="$(arg lidar_topic)"/>
+             <arg name="depth_topic"           value="$(arg depth_topic)"/>
+             <arg name="gps_topic"             value="$(arg gps_topic)" />
+             <arg name="imu_topic"             value="$(arg imu_topic)" />
+             <arg name="map_topic"             value="$(arg map_topic)" />
+             <arg name="mapping"               value="$(arg mapping)" />
+             <arg name="type"                  value="$(arg type)"/>
+             <arg name="slam"                  value="$(arg slam)"/>
+             <arg name="slope_filter"          value="$(arg slope_filter)"/>
+             <arg name="launch_odometry"       value="$(arg launch_odometry)" />
+             <arg name="task_gui"              value="$(arg task_gui)" />
+             <arg name="rviz_gui"              value="$(arg rviz_gui)" />
+             <arg name="robot_odom"            value="$(arg robot_odom)" />
+             <arg name="visual_odom"           value="$(arg visual_odom)" />
+             <arg name="local_planner"         value="$(arg local_planner)" />
+             <arg name="global_planner"        value="$(arg global_planner)"/>
+             <arg name="cmd_vel_topic"         value="$(arg cmd_vel_topic)" />
+             <arg name="global_frame"          value="$(arg global_frame)"/>
+             <arg name="odom_frame"            value="$(arg odom_frame)"/>
+             <arg name="base_frame"            value="$(arg base_frame)"/>
+             <arg name="stabilized_frame"      value="$(arg stabilized_frame)"/>
+             <arg name="robot_params"          value="$(arg robot_params)"/>
+             <arg name="task_params"           value="$(arg task_params)"/>
+             <arg name="map_file"              value="$(arg map_file)"/>
+             <arg name="max_vel_x"             value="$(arg max_vel_x)"  />
+             <arg name="max_vel_y"             value="$(arg max_vel_y)"  />
+             <arg name="max_vel_z"             value="$(arg max_vel_z)"  />
+             <arg name="max_vel_yaw"           value="$(arg max_vel_yaw)"/>
          </include>
     </group>
 

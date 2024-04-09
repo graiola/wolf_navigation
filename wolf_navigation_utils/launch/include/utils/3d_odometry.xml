@@ -1,0 +1,71 @@
+<?xml version="1.0" ?>
+<launch>
+
+    <arg name="robot_params" default="" />
+    <arg name="robot_name"   default="" />
+
+    <!-- Activate specific odometry inputs for the KF -->
+    <arg name="robot_odom"  default="true" />
+    <arg name="visual_odom" default="true" />
+    <arg name="lidar_odom"  default="true" />
+
+    <!-- Topics TODO remove them? -->
+    <arg name="imu_topic"                     default="/imu" />
+    <arg name="joint_states_topic"            default="/joint_states" />
+    <arg name="contact_forces_topic"          default="/contact_forces" />
+    <arg name="controller_state_topic"        default="/controller_state" />
+    <arg name="lidar_topic"                   default="/lidar_points" />
+
+    <!-- Frames -->
+    <arg name="odom_frame" default="odom" />
+    <arg name="map_frame"  default="map" />
+    <arg name="base_frame" default="base_footprint" />
+
+    <!-- KF odometry output -->
+    <arg name="odom_topic"  default="/$(arg robot_name)/odom" />
+
+    <!-- Start robot odometry -->
+    <!--<include file="$(find wolf_estimation)/launch/wolf_estimation.xml" if="$(arg robot_odom)">
+        <arg name="basefoot_frame_id"             value="$(arg base_frame)" />
+        <arg name="odom_frame_id"                 value="$(arg odom_frame)" />
+        <arg name="joint_states_topic"            value="$(arg joint_states_topic)"   />
+        <arg name="imu_topic"                     value="$(arg imu_topic)" />
+        <arg name="contact_forces_topic"          value="$(arg contact_forces_topic)" />
+        <arg name="controller_state_topic"        value="$(arg controller_state_topic)" />
+        <arg name="activate_base_height_task"     value="false" />
+        <arg name="activate_imu_linear_task"      value="false" />
+        <arg name="publish_tf"                    value="false" />
+        <arg name="publish_odom"                  value="true" />
+        <arg name="odom_topic"                    value="$(arg robot_name)/odometry/robot" />
+    </include>-->
+
+    <!-- Start lidar odometry -->
+    <!--<node name="lidar_odom_node" pkg="wolf_estimation" type="lidar_odom_node" output="screen" respawn="false" if="$(arg lidar_odom)">
+        <param name="tf_prefix"       value="$(arg robot_name)" />
+    </node>-->
+
+    <!-- Start visual odometry -->
+    <node name="visual_odom_node" pkg="wolf_estimation" type="visual_odom_node" output="screen" respawn="false" if="$(arg visual_odom)">
+        <rosparam file="$(arg robot_params)/visual_odom_params.yaml" command="load" subst_value="true"/>
+        <param name="publish_tf_odom" value="false" />
+        <param name="tf_prefix"       value="$(arg robot_name)" />
+        <param name="odom_topic"      value="/$(arg robot_name)/odometry/visual" />
+    </node>
+
+    <!-- Robot KF localization (odom -> base_link) -->
+    <node name="local_robot_localization" pkg="robot_localization" type="ukf_localization_node" respawn="false">
+        <param name="map_frame"          value="$(arg map_frame)" />
+        <param name="odom_frame"         value="$(arg odom_frame)" />
+        <param name="base_link_frame"    value="$(arg base_frame)" />
+        <param name="world_frame"        value="$(arg odom_frame)" />
+        <param name="imu0"               value="$(arg imu_topic)"/>
+        <param name="odom0"              value="/$(arg robot_name)/odometry/robot"/>
+        <param name="odom1"              value="/$(arg robot_name)/odometry/visual"/>
+        <param name="odom2"              value="/$(arg robot_name)/odometry/lidar"/>
+
+        <rosparam command="load" file="$(arg robot_params)/3d_odom_params.yaml" />
+
+        <remap from="odometry/filtered" to="$(arg odom_topic)"/>
+    </node>
+
+</launch>

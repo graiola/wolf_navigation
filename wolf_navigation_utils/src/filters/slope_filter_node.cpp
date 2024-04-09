@@ -23,9 +23,11 @@ static tf2_ros::Buffer tf_buffer;
 
 void filterPointCloud(const sensor_msgs::PointCloud2::ConstPtr& msg) {
     // Transform the point cloud to the desired frame
-    geometry_msgs::TransformStamped transformStamped;
+    geometry_msgs::TransformStamped base_T_cloud;
+    geometry_msgs::TransformStamped map_T_base;
     try {
-        transformStamped = tf_buffer.lookupTransform(_base_link_frame, msg->header.frame_id, ros::Time(0));
+        base_T_cloud = tf_buffer.lookupTransform(_base_link_frame, msg->header.frame_id, ros::Time(0));
+        map_T_base = tf_buffer.lookupTransform("map", _base_link_frame, ros::Time(0));
     }
     catch (tf2::TransformException& ex) {
         ROS_WARN("Failed to lookup transform: %s", ex.what());
@@ -33,7 +35,7 @@ void filterPointCloud(const sensor_msgs::PointCloud2::ConstPtr& msg) {
     }
 
     sensor_msgs::PointCloud2 transformed_msg;
-    tf2::doTransform(*msg, transformed_msg, transformStamped);
+    tf2::doTransform(*msg, transformed_msg, base_T_cloud);
 
     // Convert transformed message to PCL point cloud
     pcl::PointCloud<pcl::PointXYZ>::Ptr cloud(new pcl::PointCloud<pcl::PointXYZ>);
@@ -73,6 +75,9 @@ void filterPointCloud(const sensor_msgs::PointCloud2::ConstPtr& msg) {
 
         // Check if the angle is within the specified range
         if (angle < _min_slope_angle || angle > _max_slope_angle) {
+
+            current_point.z = current_point.z - map_T_base.transform.translation.z;  // Set z-coordinate to zero to flatten the point cloud
+
             filtered_cloud->push_back(current_point);
         }
     }

@@ -1,7 +1,6 @@
 #include "task_homing/task_homing.h"
 #include <task_interface/task_manager.h>
 
-using namespace wolf_navigation_utils;
 using namespace task_interface;
 
 namespace task_homing
@@ -15,7 +14,6 @@ void TaskHoming::init(const ros::NodeHandle& nh, unsigned int priority, TaskMana
   Task::init(nh,priority,task_manager,task_name);
 
   initial_home_set_ = false;
-  tf_listener_.reset(new tf::TransformListener(ros::Duration(10.0)));
   battery_level_visual_ = "100%";
   battery_level_ = 100.0;
 
@@ -29,9 +27,6 @@ void TaskHoming::init(const ros::NodeHandle& nh, unsigned int priority, TaskMana
   nh_.getParam("battery_level_topic", battery_level_topic);
   std::string home_topic = "/home";
   nh_.getParam("home_topic", home_topic);
-
-
-  costmap_client_ = std::make_shared<Costmap2DClient>(nh_, tf_listener_.get());
 
   #ifdef RT_GUI
   if(spawn_interface_)
@@ -84,8 +79,12 @@ void TaskHoming::entryIdle()
 {
   if(!initial_home_set_)
   {
+    geometry_msgs::TransformStamped map_T_base = getRobotPose();
     geometry_msgs::PoseStamped initial_robot_pose;
-    initial_robot_pose.pose = costmap_client_->getRobotPose();
+    initial_robot_pose.pose.position.x = map_T_base.transform.translation.x;
+    initial_robot_pose.pose.position.y = map_T_base.transform.translation.y;
+    initial_robot_pose.pose.position.z = map_T_base.transform.translation.z;
+    initial_robot_pose.pose.orientation = map_T_base.transform.rotation;
     initial_robot_pose.pose.position.x += 0.01; // otherwise move base gets stupid when the goal is (0,0)
     initial_robot_pose.header.stamp = ros::Time::now();
     initial_robot_pose.header.frame_id = tf_prefix_ + MAP_FRAME;

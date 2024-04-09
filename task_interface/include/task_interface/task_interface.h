@@ -120,6 +120,11 @@ protected:
   std_msgs::String status_msg_;
   ros::Publisher status_pub_;
 
+protected:
+
+  std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
+  std::unique_ptr<tf2_ros::TransformListener> tf_listener_;
+
 private:
 
   bool entry_executed_;
@@ -136,9 +141,6 @@ private:
   ros::ServiceServer pause_;
   ros::ServiceServer reset_;
   ros::ServiceServer stop_;
-
-  std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
-  std::unique_ptr<tf2_ros::TransformListener> tf_listener_;
 
 
 };

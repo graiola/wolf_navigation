@@ -23,8 +23,8 @@
 
 #include <task_interface/task_interface.h>
 #include <wolf_navigation_utils/common/navpoint.h>
-#include <wolf_navigation_utils/costmap/costmap_client.h>
-
+#include <tf2_ros/transform_listener.h>
+#include <geometry_msgs/TransformStamped.h>
 #include <sensor_msgs/BatteryState.h>
 #include <std_msgs/Float32.h>
 #include <pluginlib/class_list_macros.h>
@@ -73,9 +73,6 @@ private:
 
   bool initial_home_set_;
   Navpoint::Ptr home_;
-
-  wolf_navigation_utils::Costmap2DClient::Ptr costmap_client_;
-  std::shared_ptr<tf::TransformListener> tf_listener_;
 
   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server_;
 

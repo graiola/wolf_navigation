@@ -12,22 +12,26 @@
 #include <cmath>
 
 static std::string _tf_prefix = "";
-static std::string _base_link_frame = "base_link"; // Default base link frame name
+static std::string _stabilized_frame = "base_stabilized";
+static std::string _footprint_frame = "base_footprint";
 static double _min_slope_angle = -45.0; // Default minimum slope angle in degrees
 static double _max_slope_angle = 45.0; // Default maximum slope angle in degrees
 static std::string _input_cloud_topic = "input_cloud"; // Default input point cloud topic
 static std::string _output_cloud_topic = "filtered_cloud"; // Default output filtered point cloud topic
+static std::string _map_frame = "map";
 
 static ros::Publisher filtered_pub;
 static tf2_ros::Buffer tf_buffer;
 
 void filterPointCloud(const sensor_msgs::PointCloud2::ConstPtr& msg) {
     // Transform the point cloud to the desired frame
-    geometry_msgs::TransformStamped base_T_cloud;
-    geometry_msgs::TransformStamped map_T_base;
+    geometry_msgs::TransformStamped stabilized_T_cloud;
+    geometry_msgs::TransformStamped footprint_T_stabilized;
+    geometry_msgs::TransformStamped map_T_stabilized;
     try {
-        base_T_cloud = tf_buffer.lookupTransform(_base_link_frame, msg->header.frame_id, ros::Time(0));
-        map_T_base = tf_buffer.lookupTransform("map", _base_link_frame, ros::Time(0));
+        stabilized_T_cloud = tf_buffer.lookupTransform(_stabilized_frame, msg->header.frame_id, ros::Time(0));
+        footprint_T_stabilized  = tf_buffer.lookupTransform(_footprint_frame, _stabilized_frame, ros::Time(0));
+        map_T_stabilized = tf_buffer.lookupTransform(_map_frame, _stabilized_frame, ros::Time(0));
     }
     catch (tf2::TransformException& ex) {
         ROS_WARN("Failed to lookup transform: %s", ex.what());
@@ -35,7 +39,7 @@ void filterPointCloud(const sensor_msgs::PointCloud2::ConstPtr& msg) {
     }
 
     sensor_msgs::PointCloud2 transformed_msg;
-    tf2::doTransform(*msg, transformed_msg, base_T_cloud);
+    tf2::doTransform(*msg, transformed_msg, stabilized_T_cloud);
 
     // Convert transformed message to PCL point cloud
     pcl::PointCloud<pcl::PointXYZ>::Ptr cloud(new pcl::PointCloud<pcl::PointXYZ>);
@@ -76,7 +80,7 @@ void filterPointCloud(const sensor_msgs::PointCloud2::ConstPtr& msg) {
         // Check if the angle is within the specified range
         if (angle < _min_slope_angle || angle > _max_slope_angle) {
 
-            current_point.z = current_point.z - map_T_base.transform.translation.z;  // Set z-coordinate to zero to flatten the point cloud
+            current_point.z = current_point.z - map_T_stabilized.transform.translation.z + footprint_T_stabilized.transform.translation.z;  // Set z-coordinate to zero to flatten the point cloud
 
             filtered_cloud->push_back(current_point);
         }
@@ -86,6 +90,7 @@ void filterPointCloud(const sensor_msgs::PointCloud2::ConstPtr& msg) {
     sensor_msgs::PointCloud2 filtered_msg;
     pcl::toROSMsg(*filtered_cloud, filtered_msg);
     filtered_msg.header = msg->header;
+    filtered_msg.header.frame_id = _stabilized_frame;
     filtered_pub.publish(filtered_msg);
 }
 
@@ -96,7 +101,9 @@ int main(int argc, char** argv)
 
     // Retrieve parameters from ROS parameter server
     private_nh.getParam("tf_prefix", _tf_prefix);
-    private_nh.getParam("base_link_frame", _base_link_frame);
+    private_nh.getParam("stabilized_frame", _stabilized_frame);
+    private_nh.getParam("footprint_frame", _footprint_frame);
+    private_nh.getParam("map_frame", _map_frame);
     private_nh.getParam("min_slope_angle", _min_slope_angle);
     private_nh.getParam("max_slope_angle", _max_slope_angle);
     private_nh.getParam("input_cloud_topic", _input_cloud_topic);
@@ -104,7 +111,9 @@ int main(int argc, char** argv)
 
     wolf_controller_utils::fixTFprefix(_tf_prefix);
 
-    _base_link_frame = _tf_prefix + _base_link_frame;
+    _stabilized_frame = _tf_prefix + _stabilized_frame;
+    _footprint_frame  = _tf_prefix + _footprint_frame;
+    _map_frame = _tf_prefix + _map_frame;
 
     // Define ROS publisher for the filtered point cloud
     filtered_pub = nh.advertise<sensor_msgs::PointCloud2>(_output_cloud_topic, 1);

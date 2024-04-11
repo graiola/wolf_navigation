@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<!-- -->
+<launch>
+
+<!-- Generic SLAM arguments -->
+<arg name="odom_frame"               default="odom"/>
+<arg name="base_frame"               default="base_link"/>
+<arg name="map_frame"                default="map"/>
+<arg name="scan_topic"               default="scan" />
+<arg name="map_topic"                default="map" />
+<arg name="transform_publish_period" default="0.05" />
+<arg name="localization_topic"       default=""/> <!-- not provided from gmapping -->
+<arg name="tf_prefix"                default=""/>
+
+<arg name="mapping"                  default="true"/>
+<arg name="odom_topic"               default="/odom"/>
+<arg name="lidar_topic"              default="/lidar_points"/>
+<arg name="globalcloud_topic"        default="/map_3d"/>
+
+<arg name="map_file"                 default=""/>
+
+<arg name="frame_id"                 default="velodyne"/>
+<arg name="imu_topic"                default="/imu/data"/>
+<arg name="resolution"               default="0.05"/> <!-- set 0.05-0.3 for indoor, set 0.3-0.5 for outdoor (0.4 for kitti) -->
+<arg name="iterations"               default="10"/>
+<arg name="loop_ratio"               default="0.2"/>
+<!-- Grid parameters -->
+<arg name="ground_is_obstacle"       default="false"/>
+<arg name="grid_max_range"           default="20"/>
+
+<arg name="node_arguments"    default=""/>
+<arg name="node_arguments"    if="$(eval mapping == 'true')"  value="--delete_db_on_start"/>
+
+
+      <node pkg="rtabmap_slam" type="rtabmap" name="rtabmap" output="screen" args="$(arg node_arguments)">
+        <param name="frame_id"             type="string" value="$(arg frame_id)"/>
+        <param name="subscribe_depth"      type="bool" value="false"/>
+        <param name="subscribe_rgb"        type="bool" value="false"/>
+        <param name="subscribe_scan_cloud" type="bool" value="true"/>
+        <param name="approx_sync"          type="bool" value="false"/>
+        <param name="wait_for_transform_duration" type="double" value="0.2"/>
+
+        <param name="database_path"        value="$(arg map_file)"/>
+
+        <remap from="scan_cloud" to="$(arg lidar_topic)"/>
+        <remap from="imu"        to="$(arg imu_topic)"/>
+        <remap from="cloud_map"  to="$(arg globalcloud_topic)"/>
+        <remap from="odom"       to="$(arg odom_topic)"/>
+
+        <!-- RTAB-Map's parameters -->
+        <param name="Rtabmap/DetectionRate"          type="string" value="1"/>
+        <param name="RGBD/NeighborLinkRefining"      type="string" value="false"/>
+        <param name="RGBD/ProximityBySpace"          type="string" value="true"/>
+        <param name="RGBD/ProximityMaxGraphDepth"    type="string" value="0"/>
+        <param name="RGBD/ProximityPathMaxNeighbors" type="string" value="1"/>
+        <param name="RGBD/AngularUpdate"             type="string" value="0.05"/>
+        <param name="RGBD/LinearUpdate"              type="string" value="0.05"/>
+        <param name="Mem/NotLinkedNodesKept"         type="string" value="false"/>
+        <param name="Mem/STMSize"                    type="string" value="30"/>
+        <param name="Mem/LaserScanNormalK"           type="string" value="20"/>
+
+        <!-- localization mode -->
+        <param unless="$(arg mapping)" name="Mem/IncrementalMemory"  type="string" value="false"/>
+        <param     if="$(arg mapping)" name="Mem/IncrementalMemory"  type="string" value="true"/>
+        <param unless="$(arg mapping)" name="Mem/InitWMWithAllNodes" type="string" value="true"/>
+        <param     if="$(arg mapping)" name="Mem/InitWMWithAllNodes" type="string" value="false"/>
+        <!--
+        <param name="initial_pose"         type="string" value=""/>
+        <param name="loc_thr"              type="double" value="0"/>
+        -->
+
+        <param name="Reg/Strategy"                   type="string" value="1"/>
+        <param name="Grid/CellSize"                  type="string" value="$(arg resolution)"/>
+        <param name="Grid/RangeMax"                  type="string" value="$(arg grid_max_range)"/>
+        <param name="Grid/ClusterRadius"             type="string" value="1"/>
+        <param name="Grid/GroundIsObstacle"          type="string" value="$(arg ground_is_obstacle)"/>
+        <param name="Optimizer/GravitySigma"         type="string" value="0.3"/>
+
+        <!-- ICP parameters -->
+        <param name="Icp/VoxelSize"                  type="string" value="$(arg resolution)"/>
+        <param name="Icp/PointToPlaneK"              type="string" value="20"/>
+        <param name="Icp/PointToPlaneRadius"         type="string" value="0"/>
+        <param name="Icp/PointToPlane"               type="string" value="true"/>
+        <param name="Icp/Iterations"                 type="string" value="$(arg iterations)"/>
+        <param name="Icp/Epsilon"                    type="string" value="0.001"/>
+        <param name="Icp/MaxTranslation"             type="string" value="3"/>
+        <param name="Icp/MaxCorrespondenceDistance"  type="string" value="$(eval resolution*10)"/>
+        <param name="Icp/PM"                         type="string" value="true"/>
+        <param name="Icp/PMOutlierRatio"             type="string" value="0.7"/>
+        <param name="Icp/CorrespondenceRatio"        type="string" value="$(arg loop_ratio)"/>
+      </node>
+
+</launch>
+

@@ -153,6 +153,8 @@ sudo apt-get install ros-${ROS_DISTRO}-pointcloud-to-laserscan  \
                      ros-${ROS_DISTRO}-slam-toolbox-rviz        \
                      ros-${ROS_DISTRO}-srdfdom                  \
                      ros-${ROS_DISTRO}-tf-remapper-cpp          \
+                     ros-${ROS_DISTRO}-rtabmap-ros              \
+                     ros-${ROS_DISTRO}-rtabmap-slam             \
                      -y
 ```
 

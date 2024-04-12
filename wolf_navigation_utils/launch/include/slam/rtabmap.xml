@@ -7,17 +7,17 @@
 <arg name="base_frame"               default="base_link"/>
 <arg name="map_frame"                default="map"/>
 <arg name="scan_topic"               default="scan" />
-<arg name="map_topic"                default="map" />
+<arg name="map_topic"                default="map_3d" />
 <arg name="transform_publish_period" default="0.05" />
 <arg name="localization_topic"       default=""/> <!-- not provided from gmapping -->
 <arg name="tf_prefix"                default=""/>
 
-<arg name="mapping"                  default="true"/>
-<arg name="odom_topic"               default="/odom"/>
-<arg name="lidar_topic"              default="/lidar_points"/>
-<arg name="globalcloud_topic"        default="/map_3d"/>
+<!-- Specific RTABMAP arguments -->
+<arg name="mapping"                  default=""/>
+<arg name="odom_topic"               default=""/>
+<arg name="lidar_topic"              default=""/>
 <arg name="map_file"                 default=""/>
-<arg name="imu_topic"                default="/imu/data"/>
+<arg name="imu_topic"                default=""/>
 <arg name="resolution"               default="0.05"/> <!-- set 0.05-0.3 for indoor, set 0.3-0.5 for outdoor (0.4 for kitti) -->
 <arg name="iterations"               default="10"/>
 <arg name="loop_ratio"               default="0.2"/>
@@ -26,14 +26,21 @@
 <arg name="ground_is_obstacle"       default="false"/>
 <arg name="grid_max_range"           default="20"/>
 
+<!-- RTABMAP node extra arguments -->
 <arg name="node_arguments"    default=""/>
 <arg name="node_arguments"    if="$(eval mapping == 'true')"  value="--delete_db_on_start"/>
 
-
-
       <node pkg="rtabmap_slam" type="rtabmap" name="rtabmap" output="screen" args="$(arg node_arguments)">
 
-        <param name="frame_id"                    type="string" value="$(arg base_frame)"/>
+        <!-- Frames -->
+        <param name="frame_id"                    type="string" value="$(arg tf_prefix)/$(arg base_frame)" if="$(eval tf_prefix != '')"/>
+        <param name="frame_id"                    type="string" value="$(arg base_frame)" if="$(eval tf_prefix == '')"/>
+        <param name="map_frame_id"                type="string" value="$(arg tf_prefix)/$(arg map_frame)" if="$(eval tf_prefix != '')"/>
+        <param name="map_frame_id"                type="string" value="$(arg map_frame)" if="$(eval tf_prefix == '')"/>
+        <param name="odom_frame_id"               type="string" value="$(arg tf_prefix)/$(arg odom_frame)" if="$(eval tf_prefix != '')"/>
+        <param name="odom_frame_id"               type="string" value="$(arg odom_frame)" if="$(eval tf_prefix == '')"/>
+
+
         <param name="subscribe_depth"             type="bool"   value="false"/>
         <param name="subscribe_rgb"               type="bool"   value="false"/>
         <param name="subscribe_scan_cloud"        type="bool"   value="true"/>
@@ -44,7 +51,7 @@
 
         <remap from="scan_cloud" to="$(arg lidar_topic)"/>
         <remap from="imu"        to="$(arg imu_topic)"/>
-        <remap from="cloud_map"  to="$(arg globalcloud_topic)"/>
+        <remap from="cloud_map"  to="$(arg map_topic)"/>
         <remap from="odom"       to="$(arg odom_topic)"/>
 
         <!-- RTAB-Map's parameters -->

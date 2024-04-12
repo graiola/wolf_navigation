@@ -3,8 +3,7 @@ Panels:
     Help Height: 70
     Name: Displays
     Property Tree Widget:
-      Expanded:
-        - /Map3D1
+      Expanded: ~
       Splitter Ratio: 0.5
     Tree Height: 177
   - Class: rviz/Selection
@@ -25,7 +24,7 @@ Panels:
   - Class: rviz/Time
     Name: Time
     SyncMode: 0
-    SyncSource: Velodyne
+    SyncSource: LidarPoints
   - Class: wolf_rviz_plugin/WolfPanel
     Name: WolfPanel
 Preferences:
@@ -347,7 +346,7 @@ Visualization Manager:
       Invert Rainbow: false
       Max Color: 255; 255; 255
       Min Color: 0; 0; 0
-      Name: Velodyne
+      Name: LidarPoints
       Position Transformer: XYZ
       Queue Size: 10
       Selectable: true
@@ -560,8 +559,8 @@ Visualization Manager:
     - Alpha: 1
       Autocompute Intensity Bounds: true
       Autocompute Value Bounds:
-        Max Value: 5.386428356170654
-        Min Value: -1.3848236799240112
+        Max Value: 4.925197124481201
+        Min Value: -1.4532461166381836
         Value: true
       Axis: Z
       Channel Name: intensity
@@ -580,25 +579,25 @@ Visualization Manager:
       Size (Pixels): 1
       Size (m): 0.05000000074505806
       Style: Points
-      Topic: /map_3d
+      Topic: map_3d
       Unreliable: false
       Use Fixed Frame: true
       Use rainbow: true
       Value: true
     - Class: rviz/Marker
       Enabled: true
-      Marker Topic: /move_base/WolfAstarPlanner/path
+      Marker Topic: move_base/WolfAstarPlanner/path
       Name: Path3D
       Namespaces:
-        "": true
+        {}
       Queue Size: 100
       Value: true
     - Class: rviz/Marker
       Enabled: true
-      Marker Topic: /move_base/WolfAstarPlanner/target
+      Marker Topic: move_base/WolfAstarPlanner/target
       Name: Target3D
       Namespaces:
-        "": true
+        {}
       Queue Size: 100
       Value: true
   Enabled: true
@@ -632,7 +631,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 38.58283233642578
+      Distance: 20.361392974853516
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -648,9 +647,9 @@ Visualization Manager:
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.5797973871231079
+      Pitch: 0.5197974443435669
       Target Frame: <Fixed Frame>
-      Yaw: 4.063624382019043
+      Yaw: 4.293625354766846
     Saved: ~
 Window Geometry:
   Camera:

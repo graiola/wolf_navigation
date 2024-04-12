@@ -47,9 +47,9 @@
         <arg name="imu_topic"           value="$(arg imu_topic)" />
         <arg name="odom_topic"          value="/$(arg robot_name)/odom" />
         <arg name="lidar_topic"         value="$(arg lidar_topic)"/>
-        <arg name="globalcloud_topic"   value="/map_3d"/>
         <arg name="mapping"             value="$(arg mapping)"/>
         <arg name="map_file"            value="$(arg map_file)"/>
+        <arg name="tf_prefix"           value="$(arg robot_name)"/>
     </include>
 
     <!-- Run local odometry (odom -> base) -->

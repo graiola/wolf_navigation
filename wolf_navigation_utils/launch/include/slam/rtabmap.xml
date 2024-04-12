@@ -47,7 +47,7 @@
         <param name="approx_sync"                 type="bool"   value="false"/>
         <param name="wait_for_transform_duration" type="double" value="0.2"/>
 
-        <param name="database_path"        value="$(arg map_file)"/>
+        <param name="database_path"               value="$(arg map_file)"/>
 
         <remap from="scan_cloud" to="$(arg lidar_topic)"/>
         <remap from="imu"        to="$(arg imu_topic)"/>

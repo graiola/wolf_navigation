@@ -27,13 +27,29 @@
     </include>
 
     <!-- Run cartographer slam (if mapping=true) otherwise run localization only -->
-    <include file="$(find wolf_navigation_utils)/launch/include/slam/cartographer.xml">
+    <!--<include file="$(find wolf_navigation_utils)/launch/include/slam/cartographer.xml">
         <arg name="lidar_topic"  value="$(arg lidar_topic)"/>
         <arg name="imu_topic"    value="$(arg imu_topic)" />
         <arg name="odom_topic"   value="/$(arg robot_name)/odom" />
         <arg name="mode"         value="3d"/>
         <arg name="mapping"      value="$(arg mapping)"/>
         <arg name="map_file"     value="$(arg map_file)"/>
+    </include>-->
+
+    <!--<node pkg="wolf_navigation_utils" type="pcd_reader_node" name="pcd_reader_node" output="screen" unless="$(arg mapping)">
+        <param name="pointcloud_topic"     value="/map_3d" />
+        <param name="pointcloud_frame"     value="$(arg global_frame)"/>
+        <param name="pcd_file_path"        value="$(arg map_file)"/>
+    </node>-->
+
+    <!-- Run rtabmap slam -->
+    <include file="$(find wolf_navigation_utils)/launch/include/slam/rtabmap.xml">
+        <arg name="imu_topic"           value="$(arg imu_topic)" />
+        <arg name="odom_topic"          value="/$(arg robot_name)/odom" />
+        <arg name="lidar_topic"         value="$(arg lidar_topic)"/>
+        <arg name="globalcloud_topic"   value="/map_3d"/>
+        <arg name="mapping"             value="$(arg mapping)"/>
+        <arg name="map_file"            value="$(arg map_file)"/>
     </include>
 
     <!-- Run local odometry (odom -> base) -->

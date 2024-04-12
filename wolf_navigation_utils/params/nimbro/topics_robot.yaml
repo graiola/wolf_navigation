@@ -22,6 +22,9 @@ topics:
  - name: "/$(arg robot_name)/map"
    compress: true
    rate: 1.0
+ - name: "/$(arg robot_name)/map_3d"
+   compress: true
+   rate: 0.25
    resend: true
  - name: "/$(arg robot_name)/gps/filtered"
    compress: true

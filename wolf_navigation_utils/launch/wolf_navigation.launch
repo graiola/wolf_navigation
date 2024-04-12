@@ -2,13 +2,14 @@
 <launch>
 
     <!-- Common args -->
-    <arg name="robot_name"  default="" />
-    <arg name="prefix"      default="$(arg robot_name)" />
-    <arg name="world_name"  default="empty" />
-    <arg name="max_vel_x"   default="0.7"/>
-    <arg name="max_vel_y"   default="0.5"/>
-    <arg name="max_vel_z"   default="0.5"/>
-    <arg name="max_vel_yaw" default="0.5"/>
+    <arg name="robot_name"  default=""                  doc="[robot name]"/>
+    <arg name="prefix"      default="$(arg robot_name)" doc="[robot namespace]" />
+    <arg name="world_name"  default="empty"             doc="[world used in simulation]"/>
+    <arg name="max_vel_x"   default="0.7"               doc="[max linear velocity along x]"/>
+    <arg name="max_vel_y"   default="0.5"               doc="[max linear velocity along y]"/>
+    <arg name="max_vel_z"   default="0.5"               doc="[max linear velocity along z]"/>
+    <arg name="max_vel_yaw" default="0.5"               doc="[max angular velocity along z]"/>
+    <arg name="max_slope"   default="45"                doc="[max angle in degrees the robot can climb]"/>
 
     <!-- WoLF navigation args -->
     <!-- Topics -->
@@ -61,8 +62,11 @@
     <!-- Task params -->
     <arg name="task_params"  default="$(eval find(arg('robot_model') + '_description') + '/params/navigation/tasks')"/>
 
-    <!-- Map server file -->
-    <arg name="map_file" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />	
+    <!-- 2D Map file -->
+    <arg name="map_file" if="$(eval type != '3d')" default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
+
+    <!-- 3D Map file -->
+    <arg name="map_file" if="$(eval type == '3d')" default="$(find wolf_navigation_utils)/maps/$(arg world_name).db" />
 
     <group if="$(eval robot_name != '')">
          <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.xml" ns="$(arg robot_name)">
@@ -97,6 +101,7 @@
              <arg name="max_vel_y"             value="$(arg max_vel_y)"  />
              <arg name="max_vel_z"             value="$(arg max_vel_z)"  />
              <arg name="max_vel_yaw"           value="$(arg max_vel_yaw)"/>
+             <arg name="max_slope"             value="$(arg max_slope)"/>
          </include>
     </group>
     <group if="$(eval robot_name == '')">
@@ -132,6 +137,7 @@
              <arg name="max_vel_y"             value="$(arg max_vel_y)"  />
              <arg name="max_vel_z"             value="$(arg max_vel_z)"  />
              <arg name="max_vel_yaw"           value="$(arg max_vel_yaw)"/>
+             <arg name="max_slope"             value="$(arg max_slope)"/>
          </include>
     </group>
 

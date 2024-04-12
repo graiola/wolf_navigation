@@ -32,15 +32,16 @@
     <arg name="max_vel_y"             default=""/>
     <arg name="max_vel_z"             default=""/>
     <arg name="max_vel_yaw"           default=""/>
+    <arg name="max_slope"             default=""/>
     <arg name="slope_filter"          default=""/>
 
-    <!-- Filter the lidar pointcloud -->
+    <!-- Filter the lidar pointcloud (remove slopes and flatten the pointcloud to work with costmap2d) -->
     <group if="$(arg slope_filter)">
         <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
              <param name="tf_prefix"           value="$(arg robot_name)"/>
-             <param name="min_slope_angle"     value="-30.0"/>
-             <param name="max_slope_angle"     value="30.0"/>
-             <param name="base_link_frame"     value="$(arg stabilized_frame)"/>
+             <param name="min_slope_angle"     value="$(eval -arg('max_slope'))"/>
+             <param name="max_slope_angle"     value="$(eval  arg('max_slope'))"/>
+             <param name="stabilized_frame"    value="$(arg stabilized_frame)"/>
              <param name="input_cloud_topic"   value="$(arg lidar_topic)" />
              <param name="output_cloud_topic"  value="$(arg lidar_topic)_filtered" />
         </node>
@@ -49,9 +50,10 @@
             <remap from="cloud_in"     to="$(arg lidar_topic)_filtered"/>
             <remap from="scan"         to="$(arg scan_topic)" />
             <param name="use_inf"      value="false"/>
+            <param name="range_min"    value="0"/>
             <param name="range_max"    value="200"/>
             <param name="max_height"   value="10"/>
-            <param name="target_frame" value="$(arg stabilized_frame)"/>
+            <param name="target_frame" value="$(arg prefix)base_flattened"/> <!-- output of slope_filter -->
         </node>
     </group>
     <group unless="$(arg slope_filter)">
@@ -62,7 +64,7 @@
             <param name="use_inf"      value="false"/>
             <param name="range_max"    value="200"/>
             <param name="max_height"   value="10"/>
-            <param name="target_frame" value="$(arg stabilized_frame)"/>
+            <param name="target_frame" value="$(arg prefix)$(arg stabilized_frame)"/>
         </node>
     </group>
 
@@ -95,10 +97,6 @@
     </node>
 
     <!-- Run move base -->
-    <arg name="enable_voxel_layer"    if="$(eval type == '3d')" value="true"/>
-    <arg name="enable_voxel_layer"    if="$(eval type != '3d')" value="false"/>
-    <arg name="enable_obstacle_layer" if="$(eval type == '3d')" value="false"/>
-    <arg name="enable_obstacle_layer" if="$(eval type != '3d')" value="true"/>
     <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen" clear_params="true">
         <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="global_costmap" subst_value="true"/>
         <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="local_costmap"  subst_value="true"/>

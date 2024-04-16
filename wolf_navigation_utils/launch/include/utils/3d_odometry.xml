@@ -40,9 +40,16 @@
     </include>-->
 
     <!-- Start lidar odometry -->
-    <!--<node name="lidar_odom_node" pkg="wolf_estimation" type="lidar_odom_node" output="screen" respawn="false" if="$(arg lidar_odom)">
-        <param name="tf_prefix"       value="$(arg robot_name)" />
-    </node>-->
+    <node name="lidar_odom_node" pkg="wolf_estimation" type="lidar_odom_node" output="screen" respawn="false" if="$(arg lidar_odom)">
+        <param name="tf_prefix"     value="$(arg robot_name)" />
+        <param name="use_icp"       value="true" />
+        <param name="publish_tf"    value="false" />
+        <param name="target_frame"  value="$(arg base_frame)" />
+        <param name="odom_frame"    value="$(arg odom_frame)" />
+
+        <remap from="/odometry/lidar" to="/$(arg robot_name)/odometry/lidar"/>
+        <remap from="/lidar_points"   to="/$(arg robot_name)/$(arg lidar_topic)"/>
+    </node>
 
     <!-- Start visual odometry -->
     <node name="visual_odom_node" pkg="wolf_estimation" type="visual_odom_node" output="screen" respawn="false" if="$(arg visual_odom)">

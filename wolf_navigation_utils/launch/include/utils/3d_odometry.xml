@@ -40,23 +40,33 @@
     </include>-->
 
     <!-- Start lidar odometry -->
-    <node name="lidar_odom_node" pkg="wolf_estimation" type="lidar_odom_node" output="screen" respawn="false" if="$(arg lidar_odom)">
-        <param name="tf_prefix"     value="$(arg robot_name)" />
-        <param name="use_icp"       value="true" />
-        <param name="publish_tf"    value="false" />
-        <param name="target_frame"  value="$(arg base_frame)" />
-        <param name="odom_frame"    value="$(arg odom_frame)" />
+    <!--<node name="lidar_odom_node" pkg="wolf_estimation" type="lidar_odom_node" output="screen" respawn="false" if="$(arg lidar_odom)">
+        <param name="tf_prefix"       value="$(arg robot_name)" />
+        <param name="use_icp"         value="true" />
+        <param name="publish_tf"      value="false" />
+        <param name="target_frame"    value="$(arg base_frame)" />
+        <param name="odom_frame"      value="$(arg odom_frame)" />
 
         <remap from="/odometry/lidar" to="/$(arg robot_name)/odometry/lidar"/>
         <remap from="/lidar_points"   to="/$(arg robot_name)/$(arg lidar_topic)"/>
-    </node>
+    </node>-->
 
     <!-- Start visual odometry -->
-    <node name="visual_odom_node" pkg="wolf_estimation" type="visual_odom_node" output="screen" respawn="false" if="$(arg visual_odom)">
+    <!--<node name="visual_odom_node" pkg="wolf_estimation" type="visual_odom_node" output="screen" respawn="false" if="$(arg visual_odom)">
         <rosparam file="$(arg robot_params)/visual_odom_params.yaml" command="load" subst_value="true"/>
         <param name="publish_tf_odom" value="false" />
         <param name="tf_prefix"       value="$(arg robot_name)" />
         <param name="odom_topic"      value="/$(arg robot_name)/odometry/visual" />
+    </node>-->
+
+    <!-- Lidar Odometry -->
+    <node pkg="rtabmap_odom" type="icp_odometry" name="lidar_odometry" output="log">
+      <remap from="scan_cloud"             to="$(arg lidar_topic)"/>
+      <remap from="odom"                   to="$(arg odom_topic)"/>
+      <remap from="imu"                    to="$(arg imu_topic)"/>
+      <remap from="odom"                   to="/$(arg robot_name)/odometry/lidar"/>
+      <param name="frame_id"               type="string" value="$(arg odom_frame)"/>
+      <param name="publish_tf"             type="bool"   value="false"/>
     </node>
 
     <!-- Robot KF localization (odom -> base_link) -->

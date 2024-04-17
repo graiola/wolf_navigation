@@ -27,8 +27,8 @@
 <arg name="grid_max_range"           default="20"/>
 
 <!-- RTABMAP node extra arguments -->
-<arg name="node_arguments"    default=""/>
-<arg name="node_arguments"    if="$(eval mapping == 'true')"  value="--delete_db_on_start"/>
+<arg name="node_arguments"    unless="$(arg mapping)"  default=""/>
+<arg name="node_arguments"    if="$(arg mapping)"  default="--delete_db_on_start"/>
 
       <node pkg="rtabmap_slam" type="rtabmap" name="rtabmap" output="screen" args="$(arg node_arguments)">
 

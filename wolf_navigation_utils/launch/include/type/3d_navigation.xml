@@ -59,6 +59,7 @@
          <arg name="robot_name"               value="$(arg robot_name)" />
          <arg name="robot_odom"               value="$(arg robot_odom)" />
          <arg name="visual_odom"              value="$(arg visual_odom)" />
+         <arg name="scan_topic"               value="$(arg scan_topic)" />
          <arg name="imu_topic"                value="$(arg imu_topic)" />
          <arg name="odom_frame"               value="$(arg odom_frame)" />
          <arg name="map_frame"                value="$(arg global_frame)" />

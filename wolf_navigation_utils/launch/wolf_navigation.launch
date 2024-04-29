@@ -2,14 +2,18 @@
 <launch>
 
     <!-- Common args -->
-    <arg name="robot_name"  default=""                  doc="[robot name]"/>
-    <arg name="prefix"      default="$(arg robot_name)" doc="[robot namespace]" />
-    <arg name="world_name"  default="empty"             doc="[world used in simulation]"/>
-    <arg name="max_vel_x"   default="0.7"               doc="[max linear velocity along x]"/>
-    <arg name="max_vel_y"   default="0.5"               doc="[max linear velocity along y]"/>
-    <arg name="max_vel_z"   default="0.5"               doc="[max linear velocity along z]"/>
-    <arg name="max_vel_yaw" default="0.5"               doc="[max angular velocity along z]"/>
-    <arg name="max_slope"   default="45"                doc="[max angle in degrees the robot can climb]"/>
+    <arg name="robot_name"              default=""                  doc="[robot name]"/>
+    <arg name="prefix"                  default="$(arg robot_name)" doc="[robot namespace]" />
+    <arg name="world_name"              default="empty"             doc="[world used in simulation]"/>
+    <arg name="max_vel_x"               default="0.7"               doc="[max linear velocity along x]"/>
+    <arg name="max_vel_y"               default="0.5"               doc="[max linear velocity along y]"/>
+    <arg name="max_vel_z"               default="0.5"               doc="[max linear velocity along z]"/>
+    <arg name="max_vel_yaw"             default="0.5"               doc="[max angular velocity along z]"/>
+    <arg name="max_slope"               default="30"                doc="[max angle in degrees the robot can climb]"/>
+    <arg name="min_obs_height"          default="0.1"               doc="[min height of an object to be considered as obstacle]"/>
+    <arg name="max_obs_height"          default="1.5"               doc="[max height of an object to be considered as obstacle]"/>
+    <arg name="enable_voxel_layer"      default="false"             doc="[enable localcostmap voxel layer plugin]"/>
+    <arg name="enable_obstacle_layer"   default="true"              doc="[enable localcostmap obstacle layer plugin]"/>
 
     <!-- WoLF navigation args -->
     <!-- Topics -->
@@ -102,6 +106,10 @@
              <arg name="max_vel_z"             value="$(arg max_vel_z)"  />
              <arg name="max_vel_yaw"           value="$(arg max_vel_yaw)"/>
              <arg name="max_slope"             value="$(arg max_slope)"/>
+             <arg name="min_obs_height"        value="$(arg min_obs_height)"/>
+             <arg name="max_obs_height"        value="$(arg max_obs_height)"/>
+             <arg name="enable_voxel_layer"    value="$(arg enable_voxel_layer)"/>
+             <arg name="enable_obstacle_layer" value="$(arg enable_obstacle_layer)"/>
          </include>
     </group>
     <group if="$(eval robot_name == '')">
@@ -138,6 +146,10 @@
              <arg name="max_vel_z"             value="$(arg max_vel_z)"  />
              <arg name="max_vel_yaw"           value="$(arg max_vel_yaw)"/>
              <arg name="max_slope"             value="$(arg max_slope)"/>
+             <arg name="min_obs_height"        value="$(arg min_obs_height)"/>
+             <arg name="max_obs_height"        value="$(arg max_obs_height)"/>
+             <arg name="enable_voxel_layer"    value="$(arg enable_voxel_layer)"/>
+             <arg name="enable_obstacle_layer" value="$(arg enable_obstacle_layer)"/>
          </include>
     </group>
 

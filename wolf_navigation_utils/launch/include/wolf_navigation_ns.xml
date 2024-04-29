@@ -33,7 +33,12 @@
     <arg name="max_vel_z"             default=""/>
     <arg name="max_vel_yaw"           default=""/>
     <arg name="max_slope"             default=""/>
+    <arg name="min_obs_height"        default=""/>
+    <arg name="max_obs_height"        default=""/>
     <arg name="slope_filter"          default=""/>
+    <arg name="enable_voxel_layer"    default=""/>
+    <arg name="enable_obstacle_layer" default=""/>
+
 
     <!-- Filter the lidar pointcloud (remove slopes and flatten the pointcloud to work with costmap2d) -->
     <group if="$(arg slope_filter)">
@@ -41,6 +46,8 @@
              <param name="tf_prefix"           value="$(arg robot_name)"/>
              <param name="min_slope_angle"     value="$(eval -arg('max_slope'))"/>
              <param name="max_slope_angle"     value="$(eval  arg('max_slope'))"/>
+             <param name="min_height"          value="0.01"/>
+             <param name="max_height"          value="10.0"/>
              <param name="stabilized_frame"    value="$(arg stabilized_frame)"/>
              <param name="input_cloud_topic"   value="$(arg lidar_topic)" />
              <param name="output_cloud_topic"  value="$(arg lidar_topic)_filtered" />
@@ -51,8 +58,9 @@
             <remap from="scan"         to="$(arg scan_topic)" />
             <param name="use_inf"      value="false"/>
             <param name="range_min"    value="0"/>
-            <param name="range_max"    value="200"/>
-            <param name="max_height"   value="10"/>
+            <param name="range_max"    value="200.0"/>
+            <param name="min_height"   value="0.0"/>
+            <param name="max_height"   value="200.0"/>
             <param name="target_frame" value="$(arg prefix)base_flattened"/> <!-- output of slope_filter -->
         </node>
     </group>
@@ -62,8 +70,10 @@
             <remap from="cloud_in"     to="$(arg lidar_topic)"/>
             <remap from="scan"         to="$(arg scan_topic)" />
             <param name="use_inf"      value="false"/>
-            <param name="range_max"    value="200"/>
-            <param name="max_height"   value="10"/>
+            <param name="range_min"    value="0"/>
+            <param name="range_max"    value="200.0"/>
+            <param name="min_height"   value="0.0"/>
+            <param name="max_height"   value="200.0"/>
             <param name="target_frame" value="$(arg prefix)$(arg stabilized_frame)"/>
         </node>
     </group>

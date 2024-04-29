@@ -26,13 +26,18 @@
     <arg name="imu_topic"    default="trunk_imu/data" />
     <arg name="map_topic"    default="map" />
     <!-- Navigation options -->
-    <arg name="mapping"         default="true" />
-    <arg name="type"            default="indoor" />
-    <arg name="slam"            default="gmapping" />
-    <arg name="slope_filter"    default="false"/>
-    <arg name="launch_odometry" default="true" />
-    <arg name="task_gui"        default="true" />
-    <arg name="rviz_gui"        default="false" />
+    <arg name="mapping"               default="true" />
+    <arg name="type"                  default="indoor" />
+    <arg name="slam"                  default="gmapping" />
+    <arg name="slope_filter"          default="false"/>
+    <arg name="launch_odometry"       default="true" />
+    <arg name="task_gui"              default="true" />
+    <arg name="rviz_gui"              default="false" />
+    <arg name="max_slope"             default="30"   />
+    <arg name="min_obs_height"        default="0.1"  />
+    <arg name="max_obs_height"        default="1.5"  />
+    <arg name="enable_obstacle_layer" default="true" />
+    <arg name="enable_voxel_layer"    default="false"/>
     <!-- Odometry options -->
     <arg name="robot_odom"      default="true" />
     <arg name="visual_odom"     default="true" />
@@ -56,42 +61,47 @@
 
     <!-- Start navigation module -->
     <include file="$(find wolf_navigation_utils)/launch/wolf_navigation.launch">
-        <arg name="robot_params"      value="$(arg robot_params)"/>
-        <arg name="task_params"       value="$(arg task_params)"/>
-        <arg name="robot_name"        value="$(arg robot_name)"/>
-        <arg name="robot_model"       value="$(arg robot_model)"/>
-        <arg name="world_name"        value="$(arg world_name)" />
-        <arg name="map_file"          value="$(arg map_file)" />
-        <arg name="local_planner"     value="$(arg local_planner)" />
-        <arg name="global_planner"    value="$(arg global_planner)"/>
-        <arg name="global_frame"      value="$(arg global_frame)"/>
-        <arg name="odom_frame"        value="$(arg odom_frame)"/>
-        <arg name="base_frame"        value="$(arg base_frame)"/>
-        <arg name="stabilized_frame"  value="$(arg stabilized_frame)"/>
-        <arg name="scan_topic"        value="$(arg scan_topic)"/>
-        <arg name="lidar_topic"       value="$(arg lidar_topic)"/>
-        <arg name="depth_topic"       value="$(arg depth_topic)"/>
-        <arg name="gps_topic"         value="$(arg gps_topic)"/>
-        <arg name="imu_topic"         value="$(arg imu_topic)"/>
-        <arg name="map_topic"         value="$(arg map_topic)"/>
-        <arg name="mapping"           value="$(arg mapping)" />
-        <arg name="type"              value="$(arg type)" />
-        <arg name="slope_filter"      value="$(arg slope_filter)" />
-        <arg name="launch_odometry"   value="$(arg launch_odometry)" />
-        <arg name="task_gui"          value="$(arg task_gui)" />
-        <arg name="robot_odom"        value="$(arg robot_odom)" />
-        <arg name="visual_odom"       value="$(arg visual_odom)" />
-        <arg name="cmd_vel_topic"     value="$(arg cmd_vel_topic)" />
-        <arg name="rqt_gui"           value="false" />
-        <arg name="rviz_gui"          value="$(arg rviz_gui)" />
-        <arg name="controller_period" value="$(arg controller_period)" />
-        <arg name="gazebo_debug"      value="false" />
-        <arg name="gazebo_gui"        value="false" />
-        <arg name="input_device"      value="$(arg input_device)" />
-        <arg name="engine"            value="ode" />
-        <arg name="gazebo"            value="$(arg gazebo)" />
-        <arg name="launch_controller" value="$(arg launch_controller)" />
-        <arg name="launch_planner"    value="$(arg launch_planner)" />
+        <arg name="robot_params"          value="$(arg robot_params)"/>
+        <arg name="task_params"           value="$(arg task_params)"/>
+        <arg name="robot_name"            value="$(arg robot_name)"/>
+        <arg name="robot_model"           value="$(arg robot_model)"/>
+        <arg name="world_name"            value="$(arg world_name)" />
+        <arg name="map_file"              value="$(arg map_file)" />
+        <arg name="local_planner"         value="$(arg local_planner)" />
+        <arg name="global_planner"        value="$(arg global_planner)"/>
+        <arg name="global_frame"          value="$(arg global_frame)"/>
+        <arg name="odom_frame"            value="$(arg odom_frame)"/>
+        <arg name="base_frame"            value="$(arg base_frame)"/>
+        <arg name="stabilized_frame"      value="$(arg stabilized_frame)"/>
+        <arg name="scan_topic"            value="$(arg scan_topic)"/>
+        <arg name="lidar_topic"           value="$(arg lidar_topic)"/>
+        <arg name="depth_topic"           value="$(arg depth_topic)"/>
+        <arg name="gps_topic"             value="$(arg gps_topic)"/>
+        <arg name="imu_topic"             value="$(arg imu_topic)"/>
+        <arg name="map_topic"             value="$(arg map_topic)"/>
+        <arg name="mapping"               value="$(arg mapping)" />
+        <arg name="type"                  value="$(arg type)" />
+        <arg name="slope_filter"          value="$(arg slope_filter)" />
+        <arg name="launch_odometry"       value="$(arg launch_odometry)" />
+        <arg name="task_gui"              value="$(arg task_gui)" />
+        <arg name="robot_odom"            value="$(arg robot_odom)" />
+        <arg name="visual_odom"           value="$(arg visual_odom)" />
+        <arg name="cmd_vel_topic"         value="$(arg cmd_vel_topic)" />
+        <arg name="rqt_gui"               value="false" />
+        <arg name="rviz_gui"              value="$(arg rviz_gui)" />
+        <arg name="controller_period"     value="$(arg controller_period)" />
+        <arg name="gazebo_debug"          value="false" />
+        <arg name="gazebo_gui"            value="false" />
+        <arg name="input_device"          value="$(arg input_device)" />
+        <arg name="engine"                value="ode" />
+        <arg name="gazebo"                value="$(arg gazebo)" />
+        <arg name="launch_controller"     value="$(arg launch_controller)" />
+        <arg name="launch_planner"        value="$(arg launch_planner)" />
+        <arg name="max_slope"             value="$(arg max_slope)"   />
+        <arg name="min_obs_height"        value="$(arg min_obs_height)"  />
+        <arg name="max_obs_height"        value="$(arg max_obs_height)"  />
+        <arg name="enable_obstacle_layer" value="$(arg enable_obstacle_layer)" />
+        <arg name="enable_voxel_layer"    value="$(arg enable_voxel_layer)"/>
     </include>
 
     <!-- Launch nimbro network -->

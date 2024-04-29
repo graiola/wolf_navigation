@@ -18,6 +18,8 @@ static std::string _footprint_frame = "base_footprint";
 static std::string _flat_frame = "base_flattened";
 static double _min_slope_angle = -45.0; // Default minimum slope angle in degrees
 static double _max_slope_angle = 45.0; // Default maximum slope angle in degrees
+static double _min_height = 0.1; // Default minimum height in meters
+static double _max_height = 10.0; // Default maximum height in meters
 static std::string _input_cloud_topic = "input_cloud"; // Default input point cloud topic
 static std::string _output_cloud_topic = "filtered_cloud"; // Default output filtered point cloud topic
 static std::string _map_frame = "map";
@@ -70,6 +72,11 @@ void filterPointCloud(const sensor_msgs::PointCloud2::ConstPtr& msg) {
   for (size_t i = 0; i < cloud->size(); ++i) {
     pcl::PointXYZ current_point = cloud->at(i);
 
+    double height = current_point.z;
+
+    // Set z-coordinate to zero to flatten the point cloud
+    current_point.z = current_point.z - map_T_stabilized.transform.translation.z + footprint_T_stabilized.transform.translation.z;
+
     // Skip the first and last points
     if (i == 0 || i == cloud->size() - 1) {
       filtered_cloud->push_back(current_point);
@@ -94,14 +101,11 @@ void filterPointCloud(const sensor_msgs::PointCloud2::ConstPtr& msg) {
 
     double cos_angle = dot_product / (magnitude1 * magnitude2);
     double angle = acos(cos_angle) * 180.0 / M_PI; // Convert to degrees
+    // NOTE: The angle should be 0 when the vectors overlap and pi/2 when they are at 90 degrees to each other.
 
-    // Check if the angle is within the specified range
-    if (angle < _min_slope_angle || angle > _max_slope_angle) {
-
-      current_point.z = current_point.z - map_T_stabilized.transform.translation.z + footprint_T_stabilized.transform.translation.z;  // Set z-coordinate to zero to flatten the point cloud
-
+    // Check if the angle and height is within the specified range
+    if ( (angle > _max_slope_angle || angle < _min_slope_angle) && height >= _min_height && height <= _max_height)
       filtered_cloud->push_back(current_point);
-    }
   }
 
   // Convert filtered point cloud to ROS message and publish
@@ -125,6 +129,8 @@ int main(int argc, char** argv)
   private_nh.getParam("map_frame", _map_frame);
   private_nh.getParam("min_slope_angle", _min_slope_angle);
   private_nh.getParam("max_slope_angle", _max_slope_angle);
+  private_nh.getParam("min_height", _min_height);
+  private_nh.getParam("max_height", _max_height);
   private_nh.getParam("input_cloud_topic", _input_cloud_topic);
   private_nh.getParam("output_cloud_topic", _output_cloud_topic);
 

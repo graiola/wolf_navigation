@@ -70,12 +70,16 @@ void filterPointCloud(const sensor_msgs::PointCloud2::ConstPtr& msg) {
   filtered_cloud->header = cloud->header;
 
   for (size_t i = 0; i < cloud->size(); ++i) {
+
     pcl::PointXYZ current_point = cloud->at(i);
 
+    // Original height
     double height = current_point.z;
 
     // Set z-coordinate to zero to flatten the point cloud
-    current_point.z = current_point.z - map_T_stabilized.transform.translation.z + footprint_T_stabilized.transform.translation.z;
+    float offset = std::abs(static_cast<float>(footprint_T_stabilized.transform.translation.z - map_T_stabilized.transform.translation.z));
+
+    current_point.z += offset;
 
     // Skip the first and last points
     if (i == 0 || i == cloud->size() - 1) {
@@ -83,10 +87,13 @@ void filterPointCloud(const sensor_msgs::PointCloud2::ConstPtr& msg) {
       continue;
     }
 
-    // Calculate the slope angle between neighboring points
-    pcl::PointXYZ prev_point = cloud->at(i - 1);
-    pcl::PointXYZ next_point = cloud->at(i + 1);
+    pcl::PointXYZ prev_point    = cloud->at(i - 1);
+    pcl::PointXYZ next_point    = cloud->at(i + 1);
 
+    prev_point.z    += offset;
+    next_point.z    += offset;
+
+    // Calculate the slope angle between neighboring points
     double dx1 = current_point.x - prev_point.x;
     double dy1 = current_point.y - prev_point.y;
     double dz1 = current_point.z - prev_point.z;

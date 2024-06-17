@@ -586,7 +586,7 @@ Visualization Manager:
       Value: true
     - Class: rviz/Marker
       Enabled: true
-      Marker Topic: move_base/WolfAstarPlanner/path
+      Marker Topic: move_base/Wolf3DNavPlanner/path
       Name: Path3D
       Namespaces:
         {}
@@ -594,7 +594,7 @@ Visualization Manager:
       Value: true
     - Class: rviz/Marker
       Enabled: true
-      Marker Topic: move_base/WolfAstarPlanner/target
+      Marker Topic: move_base/Wolf3DNavPlanner/target
       Name: Target3D
       Namespaces:
         {}

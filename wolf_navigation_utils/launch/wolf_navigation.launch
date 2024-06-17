@@ -14,7 +14,7 @@
     <arg name="max_obs_height"          default="1.5"               doc="[max height of an object to be considered as obstacle]"/>
     <arg name="enable_voxel_layer"      default="false"             doc="[enable localcostmap voxel layer plugin]"/>
     <arg name="enable_obstacle_layer"   default="true"              doc="[enable localcostmap obstacle layer plugin]"/>
-    <arg name="launch_rosbag"           default="false"             doc="[enable rosbag record]"/>
+    <arg name="rosbag_name"             default=""                  doc="[if not empty, enable rosbag recording with specified name]"/>
 
 
     <!-- WoLF navigation args -->
@@ -181,8 +181,8 @@
     </include>
 
     <!-- Launch the Rosbag -->
-    <group if="$(arg launch_rosbag)">
-        <node pkg="rosbag" type="record" name="rosbag_record" args="record -a -o /tmp/rosbag_out"/>
+    <group if="$(eval rosbag_name != '')">
+        <node pkg="rosbag" type="record" name="rosbag_record" args="record -a -o /tmp/$(arg rosbag_name)"/>
     </group>
 
 </launch>

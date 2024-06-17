@@ -6,7 +6,7 @@
     <arg name="prefix"        default="$(arg robot_name)" />
     <arg name="world_name"    default="empty" />
     <arg name="map_file"      default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
-    <arg name="launch_rosbag" default="false" />
+    <arg name="rosbag_name"   default="" />
 
     <!-- Nimbro args -->
     <arg name="target"        default="10.8.0.1" />
@@ -103,7 +103,7 @@
         <arg name="max_obs_height"        value="$(arg max_obs_height)"  />
         <arg name="enable_obstacle_layer" value="$(arg enable_obstacle_layer)" />
         <arg name="enable_voxel_layer"    value="$(arg enable_voxel_layer)"/>
-        <arg name="launch_rosbag"         value="$(arg launch_rosbag)" />
+        <arg name="rosbag_name"           value="$(arg rosbag_name)" />
     </include>
 
     <!-- Launch nimbro network -->

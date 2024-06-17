@@ -2,10 +2,11 @@
 <launch>
 
     <!-- Common args -->
-    <arg name="robot_name" default=""/>
-    <arg name="prefix"     default="$(arg robot_name)" />
-    <arg name="world_name" default="empty" />
-    <arg name="map_file"   default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
+    <arg name="robot_name"    default=""/>
+    <arg name="prefix"        default="$(arg robot_name)" />
+    <arg name="world_name"    default="empty" />
+    <arg name="map_file"      default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
+    <arg name="launch_rosbag" default="false" />
 
     <!-- Nimbro args -->
     <arg name="target"        default="10.8.0.1" />
@@ -14,17 +15,17 @@
 
     <!-- WoLF navigation args -->
     <!-- Frames -->
-    <arg name="global_frame"       default="map"/>
-    <arg name="odom_frame"         default="odom"/>
-    <arg name="base_frame"         default="base_footprint"/>
-    <arg name="stabilized_frame"   default="base_stabilized"/>
+    <arg name="global_frame"          default="map"/>
+    <arg name="odom_frame"            default="odom"/>
+    <arg name="base_frame"            default="base_footprint"/>
+    <arg name="stabilized_frame"      default="base_stabilized"/>
     <!-- Topics -->
-    <arg name="scan_topic"   default="scan"/>
-    <arg name="lidar_topic"  default="lidar_points"/>
-    <arg name="depth_topic"  default="d435/depth/points"/>
-    <arg name="gps_topic"    default="gps/fix" />
-    <arg name="imu_topic"    default="trunk_imu/data" />
-    <arg name="map_topic"    default="map" />
+    <arg name="scan_topic"            default="scan"/>
+    <arg name="lidar_topic"           default="lidar_points"/>
+    <arg name="depth_topic"           default="d435/depth/points"/>
+    <arg name="gps_topic"             default="gps/fix" />
+    <arg name="imu_topic"             default="trunk_imu/data" />
+    <arg name="map_topic"             default="map" />
     <!-- Navigation options -->
     <arg name="mapping"               default="true" />
     <arg name="type"                  default="indoor" />
@@ -39,16 +40,16 @@
     <arg name="enable_obstacle_layer" default="true" />
     <arg name="enable_voxel_layer"    default="false"/>
     <!-- Odometry options -->
-    <arg name="robot_odom"      default="true" />
-    <arg name="visual_odom"     default="true" />
+    <arg name="robot_odom"            default="true" />
+    <arg name="visual_odom"           default="true" />
 
     <!-- WoLF controller args -->
-    <arg name="controller_period" default="0.001" />
-    <arg name="input_device"      default="keyboard" />
-    <arg name="gazebo"            default="true" />
-    <arg name="launch_controller" default="true" />
-    <arg name="launch_planner"    default="false" />
-    <arg name="robot_model"       default="spot"/>
+    <arg name="controller_period"     default="0.001" />
+    <arg name="input_device"          default="keyboard" />
+    <arg name="gazebo"                default="true" />
+    <arg name="launch_controller"     default="true" />
+    <arg name="launch_planner"        default="false" />
+    <arg name="robot_model"           default="spot"/>
 
     <!-- Move base args -->
     <arg name="local_planner"  default="teb_local_planner/TebLocalPlannerROS" />
@@ -102,6 +103,7 @@
         <arg name="max_obs_height"        value="$(arg max_obs_height)"  />
         <arg name="enable_obstacle_layer" value="$(arg enable_obstacle_layer)" />
         <arg name="enable_voxel_layer"    value="$(arg enable_voxel_layer)"/>
+        <arg name="launch_rosbag"         value="$(arg launch_rosbag)" />
     </include>
 
     <!-- Launch nimbro network -->

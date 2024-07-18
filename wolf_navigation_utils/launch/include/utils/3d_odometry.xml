@@ -96,8 +96,8 @@
           <param name="Odom/ResetCountdown"           type="string" value="0"/>
           <param name="Odom/ScanKeyFrameThr"          type="string" value="0.75"/>
           -->
-          <param name="Icp/Iterations" type="string" value="20"/>
-          <param name="Icp/VoxelSize"  type="string" value="0.25"/>
+          <param name="Icp/Iterations" type="string" value="100"/>
+          <param name="Icp/VoxelSize"  type="string" value="0.1"/>
           <param name="Icp/Epsilon"    type="string" value="0.001"/>
           <param name="Odom/Strategy"  type="string" value="1"/>
         </node>

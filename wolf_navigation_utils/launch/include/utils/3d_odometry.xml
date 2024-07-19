@@ -25,6 +25,9 @@
     <!-- KF odometry output -->
     <arg name="odom_topic"  default="/$(arg robot_name)/odom" />
 
+    <!-- Lidar odometry type -->
+    <arg name="lidar_odom_type"  default="rtab" />
+
     <!-- Start robot odometry -->
     <!--<include file="$(find wolf_estimation)/launch/wolf_estimation.xml" if="$(arg robot_odom)">
         <arg name="basefoot_frame_id"             value="$(arg base_frame)" />
@@ -40,18 +43,6 @@
         <arg name="odom_topic"                    value="$(arg robot_name)/odometry/robot" />
     </include>-->
 
-    <!-- Start lidar odometry -->
-    <!--<node name="lidar_odom_node" pkg="wolf_estimation" type="lidar_odom_node" output="screen" respawn="false" if="$(arg lidar_odom)">
-        <param name="tf_prefix"       value="$(arg robot_name)" />
-        <param name="use_icp"         value="true" />
-        <param name="publish_tf"      value="false" />
-        <param name="target_frame"    value="$(arg base_frame)" />
-        <param name="odom_frame"      value="$(arg odom_frame)" />
-
-        <remap from="/odometry/lidar" to="/$(arg robot_name)/odometry/lidar"/>
-        <remap from="/lidar_points"   to="/$(arg robot_name)/$(arg lidar_topic)"/>
-    </node>-->
-
     <!-- Start visual odometry -->
     <!--<node name="visual_odom_node" pkg="wolf_estimation" type="visual_odom_node" output="screen" respawn="false" if="$(arg visual_odom)">
         <rosparam file="$(arg robot_params)/visual_odom_params.yaml" command="load" subst_value="true"/>
@@ -60,17 +51,28 @@
         <param name="odom_topic"      value="/$(arg robot_name)/odometry/visual" />
     </node>-->
 
-    <!-- Lidar Odometry -->
+    <!-- Start lidar odometry -->
     <group if="$(arg lidar_odom)">
-        <node pkg="rtabmap_odom" type="icp_odometry" name="lidar_odometry" output="log" >
+
+        <!-- WoLF-ICP Lidar Odometry -->
+        <node pkg="wolf_estimation" type="lidar_odom_node" name="lidar_odometry" output="screen" if="$(eval lidar_odom_type == 'wolf')">
+            <param name="tf_prefix"       value="$(arg robot_name)" />
+            <param name="use_icp"         value="true" />
+            <param name="publish_tf"      value="false" />
+            <param name="target_frame"    value="$(arg base_frame)" />
+            <param name="odom_frame"      value="$(arg odom_frame)" />
+            <remap from="/odometry/lidar" to="/$(arg robot_name)/odometry/lidar"/>
+            <remap from="/lidar_points"   to="/$(arg robot_name)/$(arg lidar_topic)"/>
+        </node>
+
+        <!-- RTABMAP Lidar Odometry -->
+        <node pkg="rtabmap_odom" type="icp_odometry" name="lidar_odometry" output="screen" if="$(eval lidar_odom_type == 'rtab')">
           <remap from="scan_cloud"             to="$(arg lidar_topic)"/>
           <remap from="imu"                    to="$(arg imu_topic)"/>
           <remap from="odom"                   to="/$(arg robot_name)/odometry/lidar"/>
-          <!--<remap from="scan"                   to="$(arg scan_topic)"/>-->
           <param name="frame_id"               type="string" value="$(arg base_frame)"/>
           <param name="odom_frame_id"          type="string" value="$(arg odom_frame)"/>
           <param name="publish_tf"             type="bool"   value="false"/>
-
           <param name="wait_for_transform_duration" type="double" value="0.2"/>
           <param name="wait_imu_to_init"            type="bool"   value="true"/>
           <param name="queue_size"                  type="int"    value="10"/>
@@ -80,27 +82,35 @@
           <param name="scan_cloud_max_points"       type="int"    value="0"/>
           <param name="expected_update_rate"        type="double" value="20.0"/>
           <param name="max_update_rate"             type="double" value="0"/>
-          <param name="deskewing"                   type="bool"   value="true"/>
-          <param name="deskewing_slerp"             type="bool"   value="true"/>
-
+          <param name="deskewing"                   type="bool"   value="false"/>
+          <param name="deskewing_slerp"             type="bool"   value="false"/>
           <param name="Odom/ResetCountdown"    value="1"/>
-          <!--
-          <param name="Icp/VoxelSize"      type="string" value="0.05"/>
-          <param name="Icp/RangeMax"       type="string" value="200"/>
-          <param name="Icp/Epsilon"        type="string" value="0.001"/>
-          <param name="Icp/MaxTranslation" type="string" value="0"/>
-          <param name="Icp/MaxCorrespondenceDistance" type="string" value="0.1"/>
-          <param name="Icp/PMOutlierRatio"            type="string" value="0.85"/>
-          <param name="Odom/Strategy"                 type="string" value="0"/>
-          <param name="Odom/GuessMotion"              type="string" value="true"/>
-          <param name="Odom/ResetCountdown"           type="string" value="0"/>
-          <param name="Odom/ScanKeyFrameThr"          type="string" value="0.75"/>
-          -->
           <param name="Icp/Iterations" type="string" value="100"/>
           <param name="Icp/VoxelSize"  type="string" value="0.1"/>
           <param name="Icp/Epsilon"    type="string" value="0.001"/>
           <param name="Odom/Strategy"  type="string" value="1"/>
         </node>
+
+        <!-- KISS-ICP Lidar Odometry -->
+        <node pkg="kiss_icp" type="odometry_node" name="lidar_odometry" output="screen" if="$(eval lidar_odom_type == 'kiss')">
+          <!-- ROS params -->
+          <remap from="pointcloud_topic"     to="$(arg lidar_topic)"/>
+          <remap from="kiss/odometry"        to="/$(arg robot_name)/odometry/lidar"/>
+          <remap from="kiss/trajectory"      to="/$(arg robot_name)/odometry/lidar/trajectory"/>
+          <param name="odom_frame"           value="$(arg odom_frame)"/>
+          <param name="base_frame"           value="$(arg base_frame)"/>
+          <param name="publish_odom_tf"      value="false"/>
+          <param name="visualize"            value="false"/>
+          <!-- KISS-ICP params -->
+          <param name="max_range"            value="100.0"/>
+          <param name="min_range"            value="5.0"/>
+          <param name="deskew"               value="false"/>
+          <param name="voxel_size"           value=""/>
+          <param name="max_points_per_voxel" value="20"/>
+          <param name="initial_threshold"    value="2.0"/>
+          <param name="min_motion_th"        value="0.1" />
+        </node>
+
     </group>
 
     <!-- Robot KF localization (odom -> base_link) -->

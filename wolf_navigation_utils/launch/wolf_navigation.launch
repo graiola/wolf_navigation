@@ -53,7 +53,7 @@
 
     <!-- Move base args -->
     <arg name="local_planner"         default="teb_local_planner/TebLocalPlannerROS" doc="[dwa_local_planner/DWAPlannerROS, teb_local_planner/TebLocalPlannerROS]"/>
-    <arg name="global_planner"        default="navfn/NavfnROS" doc="[navfn/NavfnROS, global_planner/GlobalPlanner]"/>
+    <arg name="global_planner"        default="navfn/NavfnROS" doc="[navfn/NavfnROS, global_planner/GlobalPlanner, wolf_3dnav_planner/Wolf3DNavPlanner]"/>
     <arg name="cmd_vel_topic"         default="wolf_controller/twist" />
 
     <!-- Frames -->

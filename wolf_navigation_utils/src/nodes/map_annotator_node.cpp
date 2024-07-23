@@ -63,10 +63,10 @@ int main(int argc, char *argv[])
 
   private_nh.param("tf_prefix",     tf_prefix,       std::string(""));
   wolf_controller_utils::fixTFprefix(tf_prefix);
-  private_nh.param("camera_frame",  camera_frame,    tf_prefix + std::string("d435_depth_optical_frame"));
+  private_nh.param("camera_frame",  camera_frame,    tf_prefix + std::string("camera_depth_optical_frame"));
   private_nh.param("map_frame",     map_frame,       tf_prefix + std::string("world"));
   private_nh.param("utm_frame",     utm_frame,       tf_prefix + std::string("utm"));
-  private_nh.param("rgbd_pc_topic", rgbd_pc_topic,   std::string("d435/depth/points"));
+  private_nh.param("rgbd_pc_topic", rgbd_pc_topic,   std::string("camera/depth/points"));
   private_nh.param("bb_topic",      bb_topic,        std::string("ai_utils_ros/objects"));
   private_nh.param("gps_topic",     gps_topic,       std::string("gps/fix"));
   private_nh.param("score_th",      score_th,        0.5);

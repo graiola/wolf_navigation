@@ -2,7 +2,7 @@
 <launch>
         <arg name="robot_name"    default="" />
         <arg name="target"        default="" />
-        <arg name="camera_topic"  default="" />
+        <arg name="camera_name"   default="" />
         <arg name="nimbro_params" default="" />
 
         <!-- tf_throttle -->
@@ -38,10 +38,10 @@
 	</node>
 	
 	<!-- Launch nimbro camera sender -->
-        <group unless="$(eval camera_topic == '')">
+        <group unless="$(eval camera_name == '')">
             <node name="cam_sender" pkg="nimbro_cam_transport" type="cam_sender" output="screen">
-                    <remap from="~image"   to="$(arg camera_topic)" />
-                    <remap from="~encoded" to="$(arg camera_topic)_encoded" />
+                    <remap from="~image"   to="$(arg camera_name)/color/image_raw" />
+                    <remap from="~encoded" to="$(arg camera_name)/color/image_raw_encoded" />
                     <param name="rate" value="5000.0" />
             </node>
         </group>

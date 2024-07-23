@@ -65,5 +65,5 @@ topics:
  - name: "/$(arg robot_name)/wolf_navigation/waypoints/status"
    compress: true
    rate: 1.0
- - name: "/$(arg robot_name)/$(arg camera_topic)_encoded"
+ - name: "/$(arg robot_name)/$(arg camera_name)/color/image_raw_encoded"
    rate: 100.0

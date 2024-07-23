@@ -10,8 +10,8 @@
 
     <!-- Nimbro args -->
     <arg name="target"        default="10.8.0.1" />
-    <arg name="camera_topic"  default="" />
     <arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />
+    <arg name="camera_name"   default="" />
 
     <!-- WoLF navigation args -->
     <!-- Frames -->
@@ -111,7 +111,7 @@
         <include file="$(find wolf_navigation_utils)/launch/include/nimbro/nimbro_robot.xml" ns="$(arg robot_name)">
             <arg name="robot_name"    value="$(arg robot_name)" />
             <arg name="target"        value="$(arg target)" />
-            <arg name="camera_topic"  value="$(arg camera_topic)" />
+            <arg name="camera_name"   value="$(arg camera_name)" />
             <arg name="nimbro_params" value="$(arg nimbro_params)" />
         </include>
     </group>
@@ -119,7 +119,7 @@
         <include file="$(find wolf_navigation_utils)/launch/include/nimbro/nimbro_robot.xml">
             <arg name="robot_name"    value="$(arg robot_name)" />
             <arg name="target"        value="$(arg target)" />
-            <arg name="camera_topic"  value="$(arg camera_topic)" />
+            <arg name="camera_name"   value="$(arg camera_name)" />
             <arg name="nimbro_params" value="$(arg nimbro_params)" />
         </include>
     </group>

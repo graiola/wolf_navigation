@@ -1,0 +1,44 @@
+<?xml version="1.0" ?>
+<launch>
+
+<!-- Frames -->
+<arg name="camera_frame"     default="camera_link" />
+
+    <include file="$(find realsense2_camera)/launch/rs_camera.launch">
+        <arg name="align_depth"  value="true"/>
+        <arg name="enable_sync"  value="true"/>
+        <arg name="depth_width"  value="640"/>
+        <arg name="depth_fps"    value="30"/>
+        <arg name="depth_height" value="480"/>
+        <arg name="color_width"  value="640"/>
+        <arg name="color_height" value="480"/>
+        <arg name="color_fps"    value="30"/>
+    </include>
+
+
+    <node pkg="rtabmap_odom" type="rgbd_odometry" name="rgbd_odometry" output="screen">
+      <!-- Remap topics to match camera topics -->
+      <remap from="rgb/image"       to="/camera/color/image_raw"/>
+      <remap from="depth/image"     to="/camera/depth/image_rect_raw"/>
+      <remap from="rgb/camera_info" to="/camera/color/camera_info"/>
+      <remap from="odom"            to="/odometry/visual" />
+
+      <!-- Parameters for rgbd_odometry node -->
+      <param name="subscribe_rgbd"           type="bool"   value="false"/>
+      <param name="frame_id"                 type="string" value="$(arg camera_frame)"/>
+      <param name="queue_size"               type="int"    value="10"/>
+      <param name="wait_for_transform"       type="bool"   value="true"/>
+      <param name="approx_sync"              type="bool"   value="false"/>
+      <param name="Odom/AlignWithGround"     type="string" value="true"/>
+      <param name="Odom/Strategy"            type="string" value="1"/> <!-- 0: Frame-to-Map (accurate/slower) 1: Frame-to-KeyFrame (faster)  -->
+      <param name="Odom/FeatureType"         type="string" value="3"/> <!-- 0: FAST/BRIEF (fast but less accurate) 1: GFTT/FREAK (default) 2: SIFT (slow but accurate) 3: SURF (balanced) -->
+      <param name="Odom/MaxFeatures"         type="string" value="200"/>
+      <param name="Odom/GuessMotion"         type="string" value="true"/>
+      <param name="Odom/ResetCountdown"      type="string" value="15"/>
+      <param name="Odom/GuessSmoothingDelay" type="string" value="0"/>
+    </node>
+
+    <node name="realsense_rviz" pkg="rviz" type="rviz" output="screen" args="-d $(find wolf_navigation_utils)/rviz/realsense_odom.rviz"/>
+
+</launch>
+

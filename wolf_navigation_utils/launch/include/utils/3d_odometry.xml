@@ -1,34 +1,35 @@
 <?xml version="1.0" ?>
 <launch>
 
-    <arg name="robot_params" default="" />
-    <arg name="robot_name"   default="" />
+    <arg name="robot_params"             default="" />
+    <arg name="robot_name"               default="" />
+    <arg name="camera_name"              default="camera" />
 
     <!-- Activate specific odometry inputs for the KF -->
-    <arg name="robot_odom"  default="false" />
-    <arg name="visual_odom" default="false" />
-    <arg name="lidar_odom"  default="true" />
+    <arg name="robot_odom"               default="false" />
+    <arg name="visual_odom"              default="true" />
+    <arg name="lidar_odom"               default="false" />
 
     <!-- Topics TODO remove them? -->
-    <arg name="imu_topic"                     default="/imu" />
-    <arg name="joint_states_topic"            default="/joint_states" />
-    <arg name="contact_forces_topic"          default="/contact_forces" />
-    <arg name="controller_state_topic"        default="/controller_state" />
-    <arg name="lidar_topic"                   default="/lidar_points" />
-    <arg name="scan_topic"                    default="/scan" />
+    <arg name="imu_topic"                default="/imu" />
+    <arg name="joint_states_topic"       default="/joint_states" />
+    <arg name="contact_forces_topic"     default="/contact_forces" />
+    <arg name="controller_state_topic"   default="/controller_state" />
+    <arg name="lidar_topic"              default="/lidar_points" />
+    <arg name="scan_topic"               default="/scan" />
 
     <!-- Frames -->
-    <arg name="odom_frame"       default="odom" />
-    <arg name="map_frame"        default="map" />
-    <arg name="base_frame"       default="base_footprint" />
-    <arg name="stabilized_frame" default="base_stabilized" />
-    <arg name="camera_frame"     default="d435_link" />
+    <arg name="odom_frame"               default="odom" />
+    <arg name="map_frame"                default="map" />
+    <arg name="base_frame"               default="base_footprint" />
+    <arg name="stabilized_frame"         default="base_stabilized" />
+    <arg name="camera_frame"             default="$(arg camera_name)_link" />
 
     <!-- KF odometry output -->
-    <arg name="odom_topic"  default="/$(arg robot_name)/odom" />
+    <arg name="odom_topic"               default="/$(arg robot_name)/odom" />
 
     <!-- Lidar odometry type -->
-    <arg name="lidar_odom_type"  default="rtab" />
+    <arg name="lidar_odom_type"          default="rtab" />
 
     <!-- Start robot odometry -->
     <!--<include file="$(find wolf_estimation)/launch/wolf_estimation.xml" if="$(arg robot_odom)">
@@ -48,34 +49,37 @@
     <!-- Start visual odometry -->
     <group if="$(arg visual_odom)">
 
+        <!-- RTAB-Map Visual Odometry Node -->
+        <node pkg="rtabmap_odom" type="rgbd_odometry" name="rgbd_odometry" output="screen">
+          <!-- Remap topics to match camera topics -->
+          <remap from="rgb/image"       to="$(arg camera_name)/color/image_raw"/>
+          <remap from="depth/image"     to="$(arg camera_name)/depth/image_raw"/>
+          <remap from="rgb/camera_info" to="$(arg camera_name)/color/camera_info"/>
+          <remap from="odom"            to="/$(arg robot_name)/odometry/visual" />
+
+          <!-- Parameters for rgbd_odometry node -->
+          <param name="subscribe_rgbd"           type="bool"   value="false"/>
+          <param name="frame_id"                 type="string" value="$(arg base_frame)"/>
+          <param name="odom_frame_id"            type="string" value="$(arg odom_frame)"/>
+          <param name="queue_size"               type="int"    value="10"/>
+          <param name="wait_for_transform"       type="bool"   value="true"/>
+          <param name="approx_sync"              type="bool"   value="true"/>
+          <param name="Odom/AlignWithGround"     type="string" value="true"/>
+          <param name="Odom/Strategy"            type="string" value="1"/> <!-- 0: Frame-to-Map (accurate/slower) 1: Frame-to-KeyFrame (faster)  -->
+          <param name="Odom/FeatureType"         type="string" value="3"/> <!-- 0: FAST/BRIEF (fast but less accurate) 1: GFTT/FREAK (default) 2: SIFT (slow but accurate) 3: SURF (balanced) -->
+          <param name="Odom/MaxFeatures"         type="string" value="200"/>
+          <param name="Odom/GuessMotion"         type="string" value="true"/>
+          <param name="Odom/ResetCountdown"      type="string" value="15"/>
+          <param name="Odom/GuessSmoothingDelay" type="string" value="0"/>
+          <param name="Odom/ResetCountdown"      type="string" value="1" />
+        </node>
+
         <!--<node name="visual_odom_node" pkg="wolf_estimation" type="visual_odom_node" output="screen" respawn="false">
             <rosparam file="$(arg robot_params)/visual_odom_params.yaml" command="load" subst_value="true"/>
             <param name="publish_tf_odom" value="false" />
             <param name="tf_prefix"       value="$(arg robot_name)" />
             <param name="odom_topic"      value="/$(arg robot_name)/odometry/visual" />
         </node>-->
-
-        <!-- RTAB-Map Visual Odometry Node -->
-        <node pkg="rtabmap_odom" type="rgbd_odometry" name="rgbd_odometry" output="screen">
-           <!--<remap from="rgbd_image"            to="$(arg depth_topic)"/>-->
-
-          <remap from="rgb/image"       to="/d435/color/image_raw"/>
-          <remap from="depth/image"     to="/d435/depth/image_raw"/>
-          <remap from="rgb/camera_info" to="/d435/color/camera_info"/>
-
-          <remap from="odom"            to="/$(arg robot_name)/odometry/visual" />
-
-          <param name="subscribe_rgbd"           type="bool"   value="false"/>
-          <param name="frame_id"                 type="string" value="$(arg camera_frame)"/>
-          <param name="queue_size"               type="int"    value="10"/>
-          <param name="wait_for_transform"       type="bool"   value="true"/>
-          <param name="approx_sync"              type="bool"   value="true"/>
-
-          <param name="Odom/AlignWithGround"     type="string" value="true"/>
-          <param name="Odom/Strategy"            type="string" value="0"/>      <!-- 0=Frame-to-Map, 1=Frame-to-KeyFrame -->
-          <param name="Odom/ResetCountdown"      type="string" value="15"/>
-          <param name="Odom/GuessSmoothingDelay" type="string" value="0"/>
-        </node>
 
     </group>
 

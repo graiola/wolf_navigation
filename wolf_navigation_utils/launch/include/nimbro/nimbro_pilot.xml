@@ -2,7 +2,7 @@
 <launch>
         <arg name="robot_name"    default="" />
         <arg name="target"        default="" />
-        <arg name="camera_topic"  default="" />
+        <arg name="camera_name"   default="" />
         <arg name="nimbro_params" default="" />
         <arg name="rviz_gui"      default="" />
 
@@ -37,10 +37,10 @@
 	</node>
 	
 	<!-- Launch nimbro camera receiver -->
-        <group unless="$(eval camera_topic == '')">
+        <group unless="$(eval camera_name == '')">
             <node name="cam_receiver" pkg="nimbro_cam_transport" type="cam_receiver" output="screen">
-                    <remap from="~encoded" to="$(arg camera_topic)_encoded" />
-                    <remap from="~image"   to="$(arg camera_topic)" />
+                    <remap from="~encoded" to="$(arg camera_name)/color/image_raw_encoded" />
+                    <remap from="~image"   to="$(arg camera_name)/color/image_raw" />
             </node>
         </group>
         

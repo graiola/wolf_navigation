@@ -6,7 +6,7 @@
     <arg name="target"        default="10.8.0.2" />
     <arg name="robot_name"    default="" />
     <arg name="robot_model"   default="spot" />
-    <arg name="camera_topic"  default="" />
+    <arg name="camera_name"   default="" />
     <arg name="nimbro_params" default="$(find wolf_navigation_utils)/params/nimbro" />
 
     <!-- Send the robot urdf to parameter server -->
@@ -21,7 +21,7 @@
         <include file="$(find wolf_navigation_utils)/launch/include/nimbro/nimbro_pilot.xml" ns="$(arg robot_name)">
             <arg name="robot_name"    value="$(arg robot_name)" />
             <arg name="target"        value="$(arg target)" />
-            <arg name="camera_topic"  value="$(arg camera_topic)" />
+            <arg name="camera_name"   value="$(arg camera_name)" />
             <arg name="nimbro_params" value="$(arg nimbro_params)" />
             <arg name="rviz_gui"      value="$(arg rviz_gui)" />
         </include>
@@ -30,7 +30,7 @@
         <include file="$(find wolf_navigation_utils)/launch/include/nimbro/nimbro_pilot.xml">
             <arg name="robot_name"    value="$(arg robot_name)" />
             <arg name="target"        value="$(arg target)" />
-            <arg name="camera_topic"  value="$(arg camera_topic)" />
+            <arg name="camera_name"   value="$(arg camera_name)" />
             <arg name="nimbro_params" value="$(arg nimbro_params)" />
             <arg name="rviz_gui"      value="$(arg rviz_gui)" />
         </include>

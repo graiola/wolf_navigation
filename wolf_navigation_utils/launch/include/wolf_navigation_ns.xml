@@ -135,6 +135,9 @@
     </node>
 
     <!-- Rviz -->
+    <!-- Use sed to replace placeholders in the RViz config file -->
+    <node name="rviz_config_modifier" pkg="wolf_navigation_utils" type="modify_rviz.sh" args="$(find wolf_navigation_utils)/rviz/navigation.rviz $(arg robot_name)" output="screen"/>
+
     <node name="wolf_rviz" pkg="rviz" type="rviz" output="screen"
           args="$(eval '-d '+find('wolf_navigation_utils')+'/rviz/navigation.rviz' + ' -f '+arg('robot_name')+'/map')" if="$(arg rviz_gui)">
           <remap from="move_base_simple/goal" to="/$(arg robot_name)/wolf_navigation/goto/pose"/>

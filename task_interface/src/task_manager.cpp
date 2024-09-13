@@ -255,10 +255,10 @@ bool TaskManager::pauseRunningTaskService(std_srvs::Empty::Request &req, std_srv
   {
     paused_running_task_ = running_task_.get();
     running_task_.get()->changeState(Task::PAUSED);
-    return true;
   }
   else
-    return false;
+    ROS_WARN("[TaskManager] Nothing to pause");
+  return true;
 }
 
 bool TaskManager::resumeRunningTaskService(std_srvs::Empty::Request &req, std_srvs::Empty::Response &res)
@@ -267,10 +267,10 @@ bool TaskManager::resumeRunningTaskService(std_srvs::Empty::Request &req, std_sr
   {
     requestToRun(paused_running_task_);
     paused_running_task_ = nullptr;
-    return true;
   }
   else
-    return false;
+    ROS_WARN("[TaskManager] Nothing to resume");
+  return true;
 }
 
 void TaskManager::resetAllTasks()

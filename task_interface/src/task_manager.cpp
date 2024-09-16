@@ -57,8 +57,8 @@ bool TaskManager::loadTask(const TaskInfo& task)
     for(unsigned int i=0;i<tasks_.size();i++)
       if(tasks_[i]->getTaskName() == task.name_)
       {
-        ROS_ERROR("[TaskManager] Task %s already exists!", task.name_.c_str());
-        return false;
+        ROS_WARN("[TaskManager] Task %s already exists!", task.name_.c_str());
+        return true;
       }
 
     tasks_.push_back(task_loader_->createInstance(task.plugin_));
@@ -84,9 +84,8 @@ bool TaskManager::unloadTask(const std::string& task_name)
   if(running_task_.get() && running_task_.get()->getTaskName() == task_name)
   {
     ROS_WARN("[TaskManager] Trying to unload a running task, abort");
-    return false;
+    return true;
   }
-
 
   // check if name and plugin exists and remove task
   int idx_to_remove = -1;
@@ -106,10 +105,11 @@ bool TaskManager::unloadTask(const std::string& task_name)
   }
   else
   {
-    ROS_ERROR("[TaskManager] Task %s does not exists!", task_name.c_str());
-    return false;
+    ROS_WARN("[TaskManager] Task %s does not exists!", task_name.c_str());
+    return true;
   }
 
+  return true;
 }
 
 void TaskManager::loop()

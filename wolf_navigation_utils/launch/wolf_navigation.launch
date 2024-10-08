@@ -27,7 +27,7 @@
     <arg name="map_topic"    default="map" />
     <!-- Navigation options -->
     <arg name="mapping"         default="true"     doc="[true: navigate in an unexplored map / false: navigate in a saved map]"/>
-    <arg name="type"            default="indoor"   doc="[indoor/outdoor/hybrid]"/>
+    <arg name="type"            default="indoor"   doc="[indoor/outdoor/hybrid/3d]"/>
     <arg name="slam"            default="gmapping" doc="[gmapping/slam_toolbox/hector_mapping]"/>
     <arg name="slope_filter"    default="false"    doc="[true: activate a pointcloud filter to eliminate slopes]"/>
     <arg name="launch_odometry" default="true" />

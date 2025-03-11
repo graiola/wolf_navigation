@@ -3,6 +3,10 @@
 
     <arg name="robot_params" default="" />
     <arg name="robot_name"   default="" />
+    
+    <!-- Activate specific odometry inputs for the KF -->
+    <arg name="robot_odom"  default="true" />
+    <arg name="visual_odom" default="true" />
 
     <!-- Navsat subscribed topics -->
     <arg name="gps_topic"  default="/gps/fix" />
@@ -31,8 +35,8 @@
         <param name="base_link_frame" value="$(arg base_frame)" />
         <param name="world_frame"     value="$(arg map_frame)" />
         <param name="imu0"            value="$(arg imu_topic)"/>
-        <param name="odom0"           value="/$(arg robot_name)/odometry/robot"/>
-        <param name="odom1"           value="/$(arg robot_name)/odometry/visual"/>
+        <param name="odom0"           value="/$(arg robot_name)/odometry/robot"  if="$(arg robot_odom)"/>
+        <param name="odom1"           value="/$(arg robot_name)/odometry/visual" if="$(arg visual_odom)"/>
         <param name="odom2"           value="/$(arg robot_name)/odometry/gps"/>
         <param name="pose0"           value="/$(arg robot_name)/pose/localization"/>
 

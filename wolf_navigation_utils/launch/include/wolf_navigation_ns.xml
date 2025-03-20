@@ -38,6 +38,7 @@
     <arg name="slope_filter"          default=""/>
     <arg name="enable_voxel_layer"    default=""/>
     <arg name="enable_obstacle_layer" default=""/>
+    <arg name="yaw_offset"            default=""/>
 
 
     <!-- Filter the lidar pointcloud (remove slopes and flatten the pointcloud to work with costmap2d) -->
@@ -96,6 +97,7 @@
         <arg name="visual_odom"         value="$(arg visual_odom)" />
         <arg name="slam"                value="$(arg slam)" />
         <arg name="map_file"            value="$(arg map_file)"/>
+        <arg name="yaw_offset"          value="$(arg yaw_offset)"/>
     </include>
 
     <!-- Pose publisher -->

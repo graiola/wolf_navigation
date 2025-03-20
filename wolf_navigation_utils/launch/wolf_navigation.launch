@@ -15,6 +15,7 @@
     <arg name="enable_voxel_layer"      default="false"             doc="[enable localcostmap voxel layer plugin]"/>
     <arg name="enable_obstacle_layer"   default="true"              doc="[enable localcostmap obstacle layer plugin]"/>
     <arg name="rosbag_name"             default=""                  doc="[if not empty, enable rosbag recording with specified name]"/>
+    <arg name="yaw_offset"              default="0.0"               doc="[yaw_offset for NavSat]"/>
 
 
     <!-- WoLF navigation args -->
@@ -112,6 +113,7 @@
              <arg name="max_obs_height"        value="$(arg max_obs_height)"/>
              <arg name="enable_voxel_layer"    value="$(arg enable_voxel_layer)"/>
              <arg name="enable_obstacle_layer" value="$(arg enable_obstacle_layer)"/>
+             <arg name="yaw_offset"            value="$(arg yaw_offset)"/>
          </include>
     </group>
     <group if="$(eval robot_name == '')">
@@ -152,6 +154,7 @@
              <arg name="max_obs_height"        value="$(arg max_obs_height)"/>
              <arg name="enable_voxel_layer"    value="$(arg enable_voxel_layer)"/>
              <arg name="enable_obstacle_layer" value="$(arg enable_obstacle_layer)"/>
+             <arg name="yaw_offset"            value="$(arg yaw_offset)"/>
          </include>
     </group>
 

@@ -7,6 +7,7 @@
     <arg name="world_name"    default="empty" />
     <arg name="map_file"      default="$(find wolf_navigation_utils)/maps/$(arg world_name).yaml" />
     <arg name="rosbag_name"   default="" />
+    <arg name="yaw_offset"    default="0.0"/>
 
     <!-- Nimbro args -->
     <arg name="target"        default="10.8.0.1" />
@@ -104,6 +105,7 @@
         <arg name="enable_obstacle_layer" value="$(arg enable_obstacle_layer)" />
         <arg name="enable_voxel_layer"    value="$(arg enable_voxel_layer)"/>
         <arg name="rosbag_name"           value="$(arg rosbag_name)" />
+        <arg name="yaw_offset"            value="$(arg yaw_offset)" />
     </include>
 
     <!-- Launch nimbro network -->

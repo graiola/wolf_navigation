@@ -18,6 +18,7 @@
     <arg name="visual_odom"         default=""/>
     <arg name="slam"                default=""/>
     <arg name="map_file"            default=""/>
+    <arg name="yaw_offset"          default=""/>
 
     <!-- Map server launch file (NOTE: if mapping=false load an empty map) -->
     <include file="$(find wolf_navigation_utils)/launch/include/utils/map_server.xml" unless="$(arg mapping)">

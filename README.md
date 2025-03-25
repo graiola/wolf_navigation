@@ -105,7 +105,7 @@ The waypoints task allows the user to define a series of waypoints for the robot
 If you want to use this package in combination with `wolf_controller`, please follow these [instructions](https://github.com/graiola/wolf-setup#system-installation-for-ubuntu-1804---2004). You can also run `wolf_navigation` without `wolf_controller`, in this case you may need to clone and compile the following packages:
 
 - [wolf_rviz_plugin](https://github.com/graiola/wolf_rviz_plugin) to use interactive markers for waypoints and homing position.
-- [rt_gui](https://github.com/graiola/rt_gui) to activate the `wolf_panel` in rviz.
+- [rt_gui](https://github.com/graiola/rt_gui) to activate the `wolf_rviz` in rviz.
 - [wolf_gazebo_resources](https://github.com/graiola/wolf_gazebo_resources) to select the gazebo environment in which to navigate.
 - [wolf_descriptions](https://github.com/graiola/wolf_descriptions) for the robot descriptions.
 

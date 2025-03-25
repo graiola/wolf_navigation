@@ -15,13 +15,13 @@ find_package(catkin REQUIRED COMPONENTS
   wolf_msgs
 )
 
-find_package(rt_gui QUIET)
+find_package(rt_gui_ros QUIET)
 
-if(${rt_gui_FOUND})
-    message(STATUS "Found rt_gui, creating interfaces for task_interface.")
+if(${rt_gui_ros_FOUND})
+    message(STATUS "Found rt_gui_ros, creating interfaces for task_interface.")
     add_definitions(-DRT_GUI)
 else()
-    message("rt_gui not found.")
+    message("rt_gui_ros not found.")
 endif()
 
 
@@ -50,14 +50,14 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 ## Specify additional locations of header files
 include_directories(
   ${catkin_INCLUDE_DIRS}
-  ${rt_gui_INCLUDE_DIRS}
+  ${rt_gui_ros_INCLUDE_DIRS}
   include
 )
 
 add_library(task_interface
   src/task_interface.cpp
 )
-target_link_libraries(task_interface ${catkin_LIBRARIES} ${rt_gui_LIBRARIES})
+target_link_libraries(task_interface ${catkin_LIBRARIES} ${rt_gui_ros_LIBRARIES})
 
 add_executable(task_manager_node
   src/task_manager.cpp

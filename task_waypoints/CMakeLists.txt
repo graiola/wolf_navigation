@@ -12,14 +12,14 @@ find_package(catkin REQUIRED COMPONENTS
   wolf_msgs
 )
 
-## Find rt_gui quietly
-find_package(rt_gui QUIET)
+## Find rt_gui_ros quietly
+find_package(rt_gui_ros QUIET)
 
-if(${rt_gui_FOUND})
-    message(STATUS "Found rt_gui, creating interfaces for ${PROJECT_NAME}")
+if(${rt_gui_ros_FOUND})
+    message(STATUS "Found rt_gui_ros, creating interfaces for ${PROJECT_NAME}")
     add_definitions(-DRT_GUI)
 else()
-    message(STATUS "rt_gui not found.")
+    message(STATUS "rt_gui_ros not found.")
 endif()
 
 # Geographiclib installs FindGeographicLib.cmake to this non-standard location
@@ -50,7 +50,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 ## Specify additional locations of header files
 include_directories(
   ${catkin_INCLUDE_DIRS}
-  ${rt_gui_INCLUDE_DIRS}
+  ${rt_gui_ros_INCLUDE_DIRS}
   include
 )
 
@@ -58,7 +58,7 @@ add_library(task_waypoints
   src/waypoints.cpp
   src/task_waypoints.cpp
 )
-target_link_libraries(task_waypoints ${catkin_LIBRARIES} ${rt_gui_LIBRARIES} yaml-cpp ${GeographicLib_LIBRARIES})
+target_link_libraries(task_waypoints ${catkin_LIBRARIES} ${rt_gui_ros_LIBRARIES} yaml-cpp ${GeographicLib_LIBRARIES})
 
 
 #############

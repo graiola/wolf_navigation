@@ -12,13 +12,13 @@ find_package(catkin REQUIRED COMPONENTS
   task_interface
 )
 
-find_package(rt_gui QUIET)
+find_package(rt_gui_ros QUIET)
 
-if(${rt_gui_FOUND})
-    message(STATUS "Found rt_gui, creating interfaces for ${PROJECT_NAME}")
+if(${rt_gui_ros_FOUND})
+    message(STATUS "Found rt_gui_ros, creating interfaces for ${PROJECT_NAME}")
     add_definitions(-DRT_GUI)
 else()
-    message(STATUS "rt_gui not found.")
+    message(STATUS "rt_gui_ros not found.")
 endif()
 
 ###################################
@@ -42,7 +42,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 ## Specify additional locations of header files
 include_directories(
   ${catkin_INCLUDE_DIRS}
-  ${rt_gui_INCLUDE_DIRS}
+  ${rt_gui_ros_INCLUDE_DIRS}
   include
 )
 
@@ -50,7 +50,7 @@ add_library(task_exploration
   src/frontier_search.cpp
   src/task_exploration.cpp
 )
-target_link_libraries(task_exploration ${catkin_LIBRARIES} ${rt_gui_LIBRARIES})
+target_link_libraries(task_exploration ${catkin_LIBRARIES} ${rt_gui_ros_LIBRARIES})
 
 
 #############

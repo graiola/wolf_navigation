@@ -1,21 +1,21 @@
 services:
- - name: /wolf_panel/remove_widget
-   type: rt_gui/Void
- - name: /wolf_panel/add_trigger
-   type: rt_gui/Void
- - name: /wolf_panel/add_text
-   type: rt_gui/Text
- - name: /wolf_panel/add_list
-   type: rt_gui/List
- - name: /wolf_panel/add_label
-   type: rt_gui/Text
- - name: /wolf_panel/add_int
-   type: rt_gui/Int
- - name: /wolf_panel/add_double
-   type: rt_gui/Double
- - name: /wolf_panel/add_bool
-   type: rt_gui/Bool
- - name: /wolf_panel/add_check
-   type: rt_gui/Check
- - name: /wolf_panel/feedback_label
-   type: rt_gui/Text
+ - name: /wolf_rviz/remove_widget
+   type: rt_gui_msgs/Void
+ - name: /wolf_rviz/add_trigger
+   type: rt_gui_msgs/Void
+ - name: /wolf_rviz/add_text
+   type: rt_gui_msgs/Text
+ - name: /wolf_rviz/add_list
+   type: rt_gui_msgs/List
+ - name: /wolf_rviz/add_label
+   type: rt_gui_msgs/Text
+ - name: /wolf_rviz/add_int
+   type: rt_gui_msgs/Int
+ - name: /wolf_rviz/add_double
+   type: rt_gui_msgs/Double
+ - name: /wolf_rviz/add_bool
+   type: rt_gui_msgs/Bool
+ - name: /wolf_rviz/add_check
+   type: rt_gui_msgs/Check
+ - name: /wolf_rviz/feedback_label
+   type: rt_gui_msgs/Text

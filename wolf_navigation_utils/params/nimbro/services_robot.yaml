@@ -1,36 +1,36 @@
 services:
  - name: /$(arg robot_name)/wolf_navigation/update_trigger
-   type: rt_gui/Void
+   type: rt_gui_msgs/Void
  - name: /$(arg robot_name)/wolf_navigation/update_text
-   type: rt_gui/Text
+   type: rt_gui_msgs/Text
  - name: /$(arg robot_name)/wolf_navigation/update_list
-   type: rt_gui/List
+   type: rt_gui_msgs/List
  - name: /$(arg robot_name)/wolf_navigation/update_label
-   type: rt_gui/Text
+   type: rt_gui_msgs/Text
  - name: /$(arg robot_name)/wolf_navigation/update_int
-   type: rt_gui/Int
+   type: rt_gui_msgs/Int
  - name: /$(arg robot_name)/wolf_navigation/update_double
-   type: rt_gui/Double
+   type: rt_gui_msgs/Double
  - name: /$(arg robot_name)/wolf_navigation/update_bool
-   type: rt_gui/Bool
+   type: rt_gui_msgs/Bool
  - name: /$(arg robot_name)/wolf_navigation/update_check
-   type: rt_gui/Check
+   type: rt_gui_msgs/Check
  - name: /wolf_controller/update_trigger
-   type: rt_gui/Void
+   type: rt_gui_msgs/Void
  - name: /wolf_controller/update_text
-   type: rt_gui/Text
+   type: rt_gui_msgs/Text
  - name: /wolf_controller/update_list
-   type: rt_gui/List
+   type: rt_gui_msgs/List
  - name: /wolf_controller/update_label
-   type: rt_gui/Text
+   type: rt_gui_msgs/Text
  - name: /wolf_controller/update_int
-   type: rt_gui/Int
+   type: rt_gui_msgs/Int
  - name: /wolf_controller/update_double
-   type: rt_gui/Double
+   type: rt_gui_msgs/Double
  - name: /wolf_controller/update_bool
-   type: rt_gui/Bool
+   type: rt_gui_msgs/Bool
  - name: /wolf_controller/update_check
-   type: rt_gui/Check
+   type: rt_gui_msgs/Check
  - name: /$(arg robot_name)/move_base/clear_costmap
    type: std_srvs/Empty
  - name: /$(arg robot_name)/slam_toolbox/reset

@@ -38,7 +38,7 @@
 #include <wolf_navigation_utils/common/common.h>
 
 #ifdef RT_GUI
-#include <rt_gui/rt_gui_client.h>
+#include <rt_gui_ros/rt_gui_client.h>
 #endif
 
 namespace task_interface {

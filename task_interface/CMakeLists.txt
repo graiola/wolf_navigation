@@ -18,10 +18,10 @@ find_package(catkin REQUIRED COMPONENTS
 find_package(rt_gui_ros QUIET)
 
 if(${rt_gui_ros_FOUND})
-    message(STATUS "Found rt_gui_ros, creating interfaces for task_interface.")
+    message(STATUS "Found rt_gui_ros, creating interfaces for ${PROJECT_NAME}")
     add_definitions(-DRT_GUI)
 else()
-    message("rt_gui_ros not found.")
+    message(STATUS "rt_gui_ros not found.")
 endif()
 
 

@@ -15,6 +15,7 @@
     <arg name="odom_frame" default="odom" />
     <arg name="map_frame"  default="map" />
     <arg name="base_frame" default="base_footprint" />
+    <arg name="yaw_offset" default="0.0" />
 
     <!-- KF odometry output -->
     <arg name="odom_topic"  default="/$(arg robot_name)/odom" />

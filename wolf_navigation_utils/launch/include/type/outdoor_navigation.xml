@@ -65,6 +65,7 @@
          <arg name="map_frame"                value="$(arg global_frame)" />
          <arg name="base_frame"               value="$(arg base_frame)" />
          <arg name="odom_topic"               value="/$(arg robot_name)/odom" /> <!-- Move base odom input -->
+         <arg name="yaw_offset"               value="$(arg yaw_offset)" />
     </include>
 
 </launch>

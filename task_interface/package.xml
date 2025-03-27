@@ -24,6 +24,6 @@
   <depend>wolf_controller_utils</depend>
   <depend>wolf_navigation_utils</depend>
   <depend>wolf_msgs</depend>
-  <depend condition="$rt_gui_ros_FOUND == True">rt_gui_ros</depend>
+  <depend>rt_gui_ros</depend>
 
 </package>

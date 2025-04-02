@@ -20,7 +20,7 @@ TaskManager::TaskManager(const ros::NodeHandle& nh, const double &freq)
   ,paused_running_task_(nullptr)
 {
 #ifdef RT_GUI
-  rt_gui::RtGuiClient::getIstance().init("wolf_rviz",nh_.getNamespace());
+  rt_gui::RtGuiClient::getIstance().init("/wolf_rviz",nh_.getNamespace());
 #endif
   task_loader_.reset(new pluginlib::ClassLoader<Task>("task_interface", "task_interface::Task"));
   move_base_.reset(new MoveBaseClient("move_base", true));

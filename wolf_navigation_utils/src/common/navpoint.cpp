@@ -2,17 +2,15 @@
 #include "wolf_navigation_utils/common/common.h"
 #include <tf/transform_datatypes.h>
 
-
 Navpoint::Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal, std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server,
                    const std::string& name, const double &color_r, const double &color_g, const double &color_b, const bool& movable, const bool& menu)
 {
-  name_ = name+"_"+std::to_string(id);
+  name_ = name + "_" + std::to_string(id);
   goal_ = goal;
-  id_   = id;
+  id_ = id;
   pause_time_ = 0.0;
   interactive_marker_server_ = interactive_marker_server;
 
-  // Default color is blue
   color_.a = 1.0;
   color_.r = color_r;
   color_.g = color_g;
@@ -20,8 +18,9 @@ Navpoint::Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& g
 
   movable_ = movable;
   menu_ = menu;
+  save_map_on_reach_ = false;
 
-  createInteractiveMarker(goal,color_);
+  createInteractiveMarker(goal, color_);
 }
 
 visualization_msgs::InteractiveMarker Navpoint::getInteractiveMarker()
@@ -49,19 +48,16 @@ const move_base_msgs::MoveBaseGoal& Navpoint::getGoal()
   return goal_;
 }
 
-void Navpoint::updateGoalFeedback( const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback )
+void Navpoint::updateGoalFeedback(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback)
 {
   goal_.target_pose.pose = feedback->pose;
-
   update_connections_fun_();
 }
 
 void Navpoint::updateGoal(const move_base_msgs::MoveBaseGoal &goal)
 {
   goal_ = goal;
-
-  interactive_marker_server_->setPose(name_,goal_.target_pose.pose);
-
+  interactive_marker_server_->setPose(name_, goal_.target_pose.pose);
   update_connections_fun_();
 }
 
@@ -72,25 +68,25 @@ void Navpoint::setUpdateConnectionsCallback(boost::function<void()> f)
 
 void Navpoint::setPauseTime(const double& time)
 {
-  if(time>=0.0)
+  if(time >= 0.0)
   {
     pause_time_ = time;
 
-    for(unsigned int i=0; i<T_entries_.size();i++)
-      menu_handler_.setCheckState(T_entries_[i],interactive_markers::MenuHandler::UNCHECKED);
+    for(unsigned int i = 0; i < T_entries_.size(); i++)
+      menu_handler_.setCheckState(T_entries_[i], interactive_markers::MenuHandler::UNCHECKED);
 
-    menu_handler_.setCheckState(T_entries_[static_cast<unsigned int>(time)],interactive_markers::MenuHandler::CHECKED);
-    menu_handler_.apply(*interactive_marker_server_,interactive_marker_.name);
-    ROS_INFO("[Navpoint] Set pause time of %f secs for Navpoints %i",time,getId());
+    menu_handler_.setCheckState(T_entries_[static_cast<unsigned int>(time)], interactive_markers::MenuHandler::CHECKED);
+    menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
+    ROS_INFO("[Navpoint] Set pause time of %f secs for Navpoint %i", time, getId());
     interactive_marker_server_->applyChanges();
   }
 }
 
 void Navpoint::createDeleteMenuEntry(const interactive_markers::MenuHandler::FeedbackCallback& f)
 {
-  auto remove_entry = menu_handler_.insert("Delete",f);
-  menu_handler_.setVisible(remove_entry,true);
-  menu_handler_.apply(*interactive_marker_server_,interactive_marker_.name);
+  auto remove_entry = menu_handler_.insert("Delete", f);
+  menu_handler_.setVisible(remove_entry, true);
+  menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
 }
 
 void Navpoint::createTimerMenuEntry()
@@ -99,23 +95,29 @@ void Navpoint::createTimerMenuEntry()
   menu_handler_.setVisible(timer_entry, true);
 
   auto T_entry = menu_handler_.insert(timer_entry, "T [sec]");
-  for (unsigned int i = 0; i < 11; i++ ) // 11 entries
+  for (unsigned int i = 0; i < 11; i++)
   {
     std::ostringstream sec_opt;
-    double sec = i * 1.0; // Make increments of 1s
+    double sec = i * 1.0;
     sec_opt << sec;
-    T_entries_.push_back(menu_handler_.insert(T_entry,sec_opt.str(),boost::bind(&Navpoint::setPauseTime,this,sec)));
-    menu_handler_.setCheckState(T_entries_.back(),interactive_markers::MenuHandler::UNCHECKED);
+    T_entries_.push_back(menu_handler_.insert(T_entry, sec_opt.str(), boost::bind(&Navpoint::setPauseTime, this, sec)));
+    menu_handler_.setCheckState(T_entries_.back(), interactive_markers::MenuHandler::UNCHECKED);
   }
-  menu_handler_.setCheckState(T_entries_.front(),interactive_markers::MenuHandler::CHECKED);
-  menu_handler_.apply(*interactive_marker_server_,interactive_marker_.name);
+  menu_handler_.setCheckState(T_entries_.front(), interactive_markers::MenuHandler::CHECKED);
+  menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
+}
+
+void Navpoint::createSaveMapMenuEntry(const interactive_markers::MenuHandler::FeedbackCallback& f)
+{
+  save_map_entry_ = menu_handler_.insert("Save map on reach", f);
+  menu_handler_.setVisible(save_map_entry_, true);
+  menu_handler_.setCheckState(save_map_entry_, interactive_markers::MenuHandler::UNCHECKED);
+  menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
 }
 
 void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal, const std_msgs::ColorRGBA &color)
 {
-
   visualization_msgs::Marker marker;
-
   marker.type = marker.MESH_RESOURCE;
   marker.action = marker.ADD;
   marker.mesh_use_embedded_materials = false;
@@ -125,15 +127,13 @@ void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal,
   marker.color = color;
   marker.mesh_resource = "package://wolf_navigation_utils/media/navpoint.dae";
 
-  interactive_marker_.name        = name_;
-  interactive_marker_.pose        = goal.target_pose.pose;
-  interactive_marker_.header      = goal.target_pose.header;
+  interactive_marker_.name = name_;
+  interactive_marker_.pose = goal.target_pose.pose;
+  interactive_marker_.header = goal.target_pose.header;
   interactive_marker_.description = name_;
 
-  // Add the control
   if(movable_)
   {
-
     visualization_msgs::Marker sphere_marker;
     sphere_marker.color.b = 1.0;
     sphere_marker.color.a = 1.0;
@@ -143,26 +143,20 @@ void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal,
     sphere_marker.type = visualization_msgs::Marker::SPHERE;
 
     visualization_msgs::Marker arrow_marker;
-    arrow_marker.color.b  = 1.0;
-    arrow_marker.color.a  = 1.0;
-    arrow_marker.scale.x  = 0.5;
-    arrow_marker.scale.y  = 0.1;
-    arrow_marker.scale.z  = 0.1;
+    arrow_marker.color.b = 1.0;
+    arrow_marker.color.a = 1.0;
+    arrow_marker.scale.x = 0.5;
+    arrow_marker.scale.y = 0.1;
+    arrow_marker.scale.z = 0.1;
     arrow_marker.type = visualization_msgs::Marker::ARROW;
-    arrow_marker.pose.position.x = 0.0;
-    arrow_marker.pose.position.y = 0.0;
     arrow_marker.pose.position.z = 1.0;
     arrow_marker.pose.orientation.w = 1;
-    arrow_marker.pose.orientation.x = 0;
     arrow_marker.pose.orientation.y = -1;
-    arrow_marker.pose.orientation.z = 0;
 
     visualization_msgs::InteractiveMarkerControl move_plane;
     move_plane.always_visible = true;
     move_plane.orientation.w = 1;
-    move_plane.orientation.x = 0;
     move_plane.orientation.y = 1;
-    move_plane.orientation.z = 0;
     move_plane.markers.push_back(sphere_marker);
     move_plane.interaction_mode = visualization_msgs::InteractiveMarkerControl::MOVE_PLANE;
     move_plane.name = "translation_xy";
@@ -171,9 +165,7 @@ void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal,
     visualization_msgs::InteractiveMarkerControl move_z;
     move_z.always_visible = true;
     move_z.orientation.w = 1;
-    move_z.orientation.x = 0;
     move_z.orientation.y = 1;
-    move_z.orientation.z = 0;
     move_z.markers.push_back(arrow_marker);
     move_z.interaction_mode = visualization_msgs::InteractiveMarkerControl::MOVE_AXIS;
     move_z.name = "translation_z";
@@ -182,9 +174,7 @@ void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal,
     visualization_msgs::InteractiveMarkerControl rotate_axis;
     rotate_axis.always_visible = true;
     rotate_axis.orientation.w = 1;
-    rotate_axis.orientation.x = 0;
     rotate_axis.orientation.y = 1;
-    rotate_axis.orientation.z = 0;
     rotate_axis.interaction_mode = visualization_msgs::InteractiveMarkerControl::ROTATE_AXIS;
     rotate_axis.name = "orientation";
     interactive_marker_.controls.push_back(rotate_axis);
@@ -193,13 +183,29 @@ void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal,
   visualization_msgs::InteractiveMarkerControl menu_control;
   menu_control.interaction_mode = visualization_msgs::InteractiveMarkerControl::BUTTON;
   menu_control.markers.push_back(marker);
-
-  if(menu_)
-    menu_control.always_visible = true;
-  else
-    menu_control.always_visible = false;
+  menu_control.always_visible = menu_;
 
   interactive_marker_.controls.push_back(menu_control);
 }
 
+bool Navpoint::isSaveMapOnReachOn() const 
+{
+  return save_map_on_reach_;
+}
 
+void Navpoint::toggleSaveMapOnReach()
+{
+  save_map_on_reach_ = !save_map_on_reach_;
+  if (save_map_on_reach_)
+  {
+    menu_handler_.setCheckState(save_map_entry_, interactive_markers::MenuHandler::CHECKED);
+    ROS_INFO_STREAM("[Navpoint] Map saving on waypoint " << id_ << " reach ENABLED.");
+  }
+  else
+  {
+    menu_handler_.setCheckState(save_map_entry_, interactive_markers::MenuHandler::UNCHECKED);
+    ROS_INFO_STREAM("[Navpoint] Map saving on waypoint " << id_ << " reach DISABLED.");
+  }
+  menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
+  interactive_marker_server_->applyChanges();
+}

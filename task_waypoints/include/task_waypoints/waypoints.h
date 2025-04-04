@@ -54,6 +54,8 @@ public:
 
   double getCurrentWaypointPauseTime();
 
+  bool getCurrentWaypointMapSaveOption();
+
   const std::deque<Navpoint::Ptr>& getWaypointsList();
 
   void setConnectEnds(const bool& connect);

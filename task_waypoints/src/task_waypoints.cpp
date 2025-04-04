@@ -7,6 +7,8 @@
 
 #include <wolf_controller_utils/tools.h>
 
+#include <wolf_navigation_utils/common/map_saver.h>
+
 using namespace task_interface;
 using namespace wolf_navigation_utils;
 using namespace wolf_controller_utils;
@@ -28,6 +30,8 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   nh_.getParam("gps_topic", gps_topic);
   robot_base_frame_ = "base_link";
   nh_.getParam("robot_base_frame", robot_base_frame_);
+  maps_path_ = "/tmp";
+  nh_.getParam("save_path", maps_path_);
 
   #ifdef RT_GUI
   if(spawn_interface_)
@@ -110,6 +114,11 @@ void TaskWaypoints::onRunning()
         else
           waypoints_->removeWaypoint(id);
         ROS_INFO("[TaskWaypoints] Reached waypoint %i",id);
+
+        // Save the map if requested
+        if(waypoints_->getCurrentWaypointMapSaveOption())
+          saveExploredMap("map_wp_"+std::to_string(id));
+
       }
       else if (task_manager_->isGoalAborted())
       {
@@ -323,6 +332,18 @@ void TaskWaypoints::loadWaypoints()
 
       waypoints_->addWaypoint(goal,pause_time,id);
   }
+}
+
+void TaskWaypoints::saveExploredMap(std::string mapname)
+{
+  int threshold_occupied = 65;
+  int threshold_free = 25;
+  MapSaver map_saver(mapname, maps_path_, threshold_occupied, threshold_free);
+
+  while (!map_saver.mapSaved() && ros::ok())
+    ros::spinOnce();
+
+  ROS_INFO("[TaskWaypoints] Waypoint associated map saved to %s", std::string(maps_path_ + "/" + mapname).c_str());
 }
 
 

@@ -50,6 +50,7 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const doub
     interactive_marker_server_->insert(list_.back()->getInteractiveMarker());
     list_.back()->createDeleteMenuEntry(boost::bind(&Waypoints::removeWaypoint,this,list_.back()->getId()));
     list_.back()->createTimerMenuEntry();
+    list_.back()->createSaveMapMenuEntry(boost::bind(&Navpoint::toggleSaveMapOnReach, list_.back()));
     list_.back()->setPauseTime(pause_time);
     list_.back()->setUpdateConnectionsCallback(boost::bind(&Waypoints::updateConnections,this));
     interactive_marker_server_->setCallback(list_.back()->getName(),boost::bind(&Navpoint::updateGoalFeedback,list_.back(),_1));
@@ -174,6 +175,15 @@ double Waypoints::getCurrentWaypointPauseTime()
     return getWaypoint(0)->getPauseTime();
   else
     return 0.0;
+}
+
+bool Waypoints::getCurrentWaypointMapSaveOption()
+{
+  std::lock_guard<std::mutex> lk(mtx_);
+  if(getWaypoint(0))
+    return getWaypoint(0)->isSaveMapOnReachOn();
+  else
+    return false;
 }
 
 const std::deque<Navpoint::Ptr> &Waypoints::getWaypointsList()

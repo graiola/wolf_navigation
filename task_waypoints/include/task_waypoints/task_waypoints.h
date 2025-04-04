@@ -70,11 +70,13 @@ private:
   void addWaypoint();
   void saveWaypoints();
   void loadWaypoints();
+  void saveExploredMap(std::string mapname);
 
   Waypoints::Ptr waypoints_;
   wolf_navigation_utils::GpsMapConverter::Ptr gps_map_converter_;
 
   bool patrol_mode_;
+  std::string maps_path_;
 
   std::string waypoints_file_;
   std::string robot_base_frame_;

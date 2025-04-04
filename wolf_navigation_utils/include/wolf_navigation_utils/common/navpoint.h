@@ -40,6 +40,8 @@ public:
 
   void createDeleteMenuEntry(const interactive_markers::MenuHandler::FeedbackCallback &f);
 
+  void createSaveMapMenuEntry(const interactive_markers::MenuHandler::FeedbackCallback &f);
+
   void createTimerMenuEntry();
 
   void updateGoalFeedback(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback);
@@ -47,6 +49,10 @@ public:
   void updateGoal(const move_base_msgs::MoveBaseGoal &goal);
 
   void setUpdateConnectionsCallback(boost::function<void()> f);
+
+  bool isSaveMapOnReachOn() const;
+
+  void toggleSaveMapOnReach();
 
 private:
 
@@ -60,9 +66,11 @@ private:
   interactive_markers::MenuHandler menu_handler_;
   visualization_msgs::InteractiveMarker interactive_marker_;
   std::vector<interactive_markers::MenuHandler::EntryHandle> T_entries_;
+  interactive_markers::MenuHandler::EntryHandle save_map_entry_;
   double pause_time_;
   bool movable_;
   bool menu_;
+  bool save_map_on_reach_;
 
   std_msgs::ColorRGBA color_;
 

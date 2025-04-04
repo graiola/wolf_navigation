@@ -109,16 +109,14 @@ void TaskWaypoints::onRunning()
 
       if (task_manager_->isGoalReached())
       {
+        // Save the map if requested
+        if(waypoints_->getCurrentWaypointMapSaveOption())
+          saveExploredMap("map_wp_"+std::to_string(id));
         if(patrol_mode_)
           waypoints_->moveToNextWaypoint();
         else
           waypoints_->removeWaypoint(id);
         ROS_INFO("[TaskWaypoints] Reached waypoint %i",id);
-
-        // Save the map if requested
-        if(waypoints_->getCurrentWaypointMapSaveOption())
-          saveExploredMap("map_wp_"+std::to_string(id));
-
       }
       else if (task_manager_->isGoalAborted())
       {

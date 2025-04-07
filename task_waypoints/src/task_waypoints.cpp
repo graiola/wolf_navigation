@@ -31,7 +31,7 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   robot_base_frame_ = "base_link";
   nh_.getParam("robot_base_frame", robot_base_frame_);
   maps_path_ = "/tmp";
-  nh_.getParam("save_path", maps_path_);
+  nh_.getParam("maps_path", maps_path_);
 
   #ifdef RT_GUI
   if(spawn_interface_)
@@ -43,7 +43,7 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   }
   #endif
 
-  waypoints_= std::make_shared<Waypoints>(waypoints_topic);
+  waypoints_= std::make_shared<Waypoints>(waypoints_topic,maps_path_);
 
   gps_map_converter_ = std::make_shared<GpsMapConverter>(nh_);
   gps_map_converter_->init(tf_prefix_,gps_topic,MAP_FRAME,UTM_FRAME);
@@ -112,6 +112,9 @@ void TaskWaypoints::onRunning()
         // Save the map if requested
         if(waypoints_->getCurrentWaypointMapSaveOption())
           saveExploredMap("map_wp_"+std::to_string(id));
+        // Load the map if requested
+        if(waypoints_->getCurrentWaypointMapLoadOption())
+          loadExploredMap(waypoints_->getCurrentWaypointMapToLoad());
         if(patrol_mode_)
           waypoints_->moveToNextWaypoint();
         else
@@ -342,6 +345,31 @@ void TaskWaypoints::saveExploredMap(std::string mapname)
     ros::spinOnce();
 
   ROS_INFO("[TaskWaypoints] Waypoint associated map saved to %s", std::string(maps_path_ + "/" + mapname).c_str());
+}
+
+void TaskWaypoints::loadExploredMap(std::string mapname)
+{
+
+  std::string map_file = maps_path_ + "/" + mapname;
+
+  if (!fs::exists(map_file) || mapname.empty())
+  {
+    ROS_ERROR("[TaskWaypoints] Map file does not exist: %s", map_file.c_str());
+    return;
+  }
+
+  // Optionally, kill previous map_server (risky if other nodes depend on it)
+  // system("rosnode kill /map_server");
+
+  // Launch map_server with the selected map
+  std::string cmd = "rosrun map_server map_server " + map_file + " __name:=map_server &";
+  int ret = system(cmd.c_str());
+
+  if (ret == 0)
+    ROS_INFO("[TaskWaypoints] Waypoint associated map loaded: %s", map_file.c_str());
+  else
+    ROS_ERROR("[TaskWaypoints] Failed to load map from: %s", map_file.c_str());
+
 }
 
 

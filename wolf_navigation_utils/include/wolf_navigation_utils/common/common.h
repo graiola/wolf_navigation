@@ -10,6 +10,23 @@
 #include <geometry_msgs/Quaternion.h>
 #include <tf2/utils.h>
 
+#include <boost/filesystem.hpp>
+
+namespace fs = boost::filesystem;
+
+inline std::vector<std::string> loadAvailableMaps(const std::string& directory)
+{
+  std::vector<std::string> maps;
+  for (const auto& entry : fs::directory_iterator(directory))
+  {
+    if (entry.path().extension() == ".yaml")
+    {
+      maps.push_back(entry.path().filename().string());
+    }
+  }
+  return maps;
+}
+
 inline static geometry_msgs::Quaternion normalize(const geometry_msgs::Quaternion& q)
 {
   geometry_msgs::Quaternion q_normalized;

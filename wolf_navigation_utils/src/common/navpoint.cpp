@@ -1,9 +1,14 @@
 #include "wolf_navigation_utils/common/navpoint.h"
 #include "wolf_navigation_utils/common/common.h"
 #include <tf/transform_datatypes.h>
+#include <boost/filesystem.hpp>
 
-Navpoint::Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal, std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server,
-                   const std::string& name, const double &color_r, const double &color_g, const double &color_b, const bool& movable, const bool& menu)
+namespace fs = boost::filesystem;
+
+Navpoint::Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& goal,
+                   std::shared_ptr<interactive_markers::InteractiveMarkerServer> interactive_marker_server,
+                   const std::string& name, const double &color_r, const double &color_g, const double &color_b,
+                   const bool& movable, const bool& menu)
 {
   name_ = name + "_" + std::to_string(id);
   goal_ = goal;
@@ -20,34 +25,18 @@ Navpoint::Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& g
   movable_ = movable;
   menu_ = menu;
   save_map_on_reach_ = false;
+  load_map_on_reach_ = false;
+  selected_map_ = "";
 
   createInteractiveMarker(goal_, color_);
+  updateMarkerColor();  // initial color setup
 }
 
-visualization_msgs::InteractiveMarker Navpoint::getInteractiveMarker()
-{
-  return interactive_marker_;
-}
-
-const std::string& Navpoint::getName()
-{
-  return name_;
-}
-
-const int& Navpoint::getId()
-{
-  return id_;
-}
-
-const double& Navpoint::getPauseTime()
-{
-  return pause_time_;
-}
-
-const move_base_msgs::MoveBaseGoal& Navpoint::getGoal()
-{
-  return goal_;
-}
+visualization_msgs::InteractiveMarker Navpoint::getInteractiveMarker() { return interactive_marker_; }
+const std::string& Navpoint::getName() { return name_; }
+const int& Navpoint::getId() { return id_; }
+const double& Navpoint::getPauseTime() { return pause_time_; }
+const move_base_msgs::MoveBaseGoal& Navpoint::getGoal() { return goal_; }
 
 void Navpoint::updateGoalFeedback(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback)
 {
@@ -55,7 +44,7 @@ void Navpoint::updateGoalFeedback(const visualization_msgs::InteractiveMarkerFee
   pose.orientation = normalize(pose.orientation);
 
   goal_.target_pose.pose = pose;
-  interactive_marker_server_->setPose(name_, pose); // optional: if you want to visually move it immediately
+  interactive_marker_server_->setPose(name_, pose);
   update_connections_fun_();
 }
 
@@ -63,26 +52,18 @@ void Navpoint::updateGoal(const move_base_msgs::MoveBaseGoal &goal)
 {
   goal_ = goal;
   goal_.target_pose.pose.orientation = normalize(goal_.target_pose.pose.orientation);
-
-  geometry_msgs::Pose pose = goal_.target_pose.pose;
-  pose.orientation = normalize(pose.orientation);
-
-  interactive_marker_server_->setPose(name_, pose);
+  interactive_marker_server_->setPose(name_, goal_.target_pose.pose);
   update_connections_fun_();
 }
 
-void Navpoint::setUpdateConnectionsCallback(boost::function<void()> f)
-{
-  update_connections_fun_ = f;
-}
+void Navpoint::setUpdateConnectionsCallback(boost::function<void()> f) { update_connections_fun_ = f; }
 
 void Navpoint::setPauseTime(const double& time)
 {
-  if(time >= 0.0)
+  if (time >= 0.0)
   {
     pause_time_ = time;
-
-    for(unsigned int i = 0; i < T_entries_.size(); i++)
+    for (unsigned int i = 0; i < T_entries_.size(); i++)
       menu_handler_.setCheckState(T_entries_[i], interactive_markers::MenuHandler::UNCHECKED);
 
     menu_handler_.setCheckState(T_entries_[static_cast<unsigned int>(time)], interactive_markers::MenuHandler::CHECKED);
@@ -113,6 +94,7 @@ void Navpoint::createTimerMenuEntry()
     T_entries_.push_back(menu_handler_.insert(T_entry, sec_opt.str(), boost::bind(&Navpoint::setPauseTime, this, sec)));
     menu_handler_.setCheckState(T_entries_.back(), interactive_markers::MenuHandler::UNCHECKED);
   }
+
   menu_handler_.setCheckState(T_entries_.front(), interactive_markers::MenuHandler::CHECKED);
   menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
 }
@@ -123,6 +105,134 @@ void Navpoint::createSaveMapMenuEntry(const interactive_markers::MenuHandler::Fe
   menu_handler_.setVisible(save_map_entry_, true);
   menu_handler_.setCheckState(save_map_entry_, interactive_markers::MenuHandler::UNCHECKED);
   menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
+}
+
+void Navpoint::createLoadMapMenuEntry(const interactive_markers::MenuHandler::FeedbackCallback& f)
+{
+  load_map_entry_ = menu_handler_.insert("Load map on reach", f);
+  menu_handler_.setVisible(load_map_entry_, true);
+  menu_handler_.setCheckState(load_map_entry_, interactive_markers::MenuHandler::UNCHECKED);
+  menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
+}
+
+void Navpoint::toggleSaveMapOnReach()
+{
+  save_map_on_reach_ = !save_map_on_reach_;
+
+  if (save_map_on_reach_)
+  {
+    load_map_on_reach_ = false;
+    menu_handler_.setCheckState(save_map_entry_, interactive_markers::MenuHandler::CHECKED);
+    menu_handler_.setCheckState(load_map_entry_, interactive_markers::MenuHandler::UNCHECKED);
+    ROS_INFO_STREAM("[Navpoint] Save map ON, Load map OFF at waypoint " << id_);
+  }
+  else
+  {
+    menu_handler_.setCheckState(save_map_entry_, interactive_markers::MenuHandler::UNCHECKED);
+    ROS_INFO_STREAM("[Navpoint] Save map OFF at waypoint " << id_);
+  }
+
+  menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
+  interactive_marker_server_->applyChanges();
+  updateMarkerColor();
+}
+
+void Navpoint::toggleLoadMapOnReach()
+{
+  load_map_on_reach_ = !load_map_on_reach_;
+
+  if (load_map_on_reach_)
+  {
+    save_map_on_reach_ = false;
+    menu_handler_.setCheckState(load_map_entry_, interactive_markers::MenuHandler::CHECKED);
+    menu_handler_.setCheckState(save_map_entry_, interactive_markers::MenuHandler::UNCHECKED);
+    ROS_INFO_STREAM("[Navpoint] Load map ON, Save map OFF at waypoint " << id_);
+  }
+  else
+  {
+    menu_handler_.setCheckState(load_map_entry_, interactive_markers::MenuHandler::UNCHECKED);
+    ROS_INFO_STREAM("[Navpoint] Load map OFF at waypoint " << id_);
+  }
+
+  menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
+  interactive_marker_server_->applyChanges();
+  updateMarkerColor();
+}
+
+bool Navpoint::isSaveMapOnReachOn() const { return save_map_on_reach_; }
+bool Navpoint::isLoadMapOnReachOn() const { return load_map_on_reach_; }
+std::string Navpoint::getSelectedMap() const { return selected_map_; }
+
+void Navpoint::createSelectMapMenuEntry(const interactive_markers::MenuHandler::FeedbackCallback& f,
+                                        const std::vector<std::string>& maps)
+{
+  auto select_map_entry = menu_handler_.insert("Select Map");
+
+  for (const auto& map : maps)
+  {
+    auto entry = menu_handler_.insert(select_map_entry, map, f);  // using mapSelectionCallback
+    map_menu_entries_[entry] = map;
+    menu_handler_.setCheckState(entry, interactive_markers::MenuHandler::UNCHECKED);
+  }
+
+  menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
+}
+
+void Navpoint::mapSelectionCallback(const visualization_msgs::InteractiveMarkerFeedbackConstPtr& feedback)
+{
+  setSelectedMap(feedback->menu_entry_id);
+}
+
+void Navpoint::setSelectedMap(uint32_t entry_id)
+{
+  auto it = map_menu_entries_.find(entry_id);
+  if (it != map_menu_entries_.end())
+  {
+    selected_map_ = it->second;
+
+    for (const auto& e : map_menu_entries_)
+      menu_handler_.setCheckState(e.first, interactive_markers::MenuHandler::UNCHECKED);
+
+    menu_handler_.setCheckState(entry_id, interactive_markers::MenuHandler::CHECKED);
+    menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
+    interactive_marker_server_->applyChanges();
+
+    ROS_INFO_STREAM("[Navpoint] Selected map for waypoint " << id_ << ": " << selected_map_);
+  }
+}
+
+void Navpoint::updateMarkerColor()
+{
+  if (save_map_on_reach_)
+  {
+    color_.r = 0.0;
+    color_.g = 1.0;
+    color_.b = 0.0;
+  }
+  else if (load_map_on_reach_)
+  {
+    color_.r = 1.0;
+    color_.g = 0.0;
+    color_.b = 0.0;
+  }
+  else
+  {
+    color_.r = 0.0;
+    color_.g = 0.0;
+    color_.b = 1.0;
+  }
+
+  for (auto& control : interactive_marker_.controls)
+  {
+    for (auto& marker : control.markers)
+    {
+      marker.color = color_;
+    }
+  }
+
+  interactive_marker_server_->insert(interactive_marker_);
+  menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
+  interactive_marker_server_->applyChanges();
 }
 
 void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal, const std_msgs::ColorRGBA &color)
@@ -143,7 +253,7 @@ void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal,
   interactive_marker_.header = goal.target_pose.header;
   interactive_marker_.description = name_;
 
-  if(movable_)
+  if (movable_)
   {
     visualization_msgs::Marker sphere_marker;
     sphere_marker.color.b = 1.0;
@@ -195,28 +305,5 @@ void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal,
   menu_control.interaction_mode = visualization_msgs::InteractiveMarkerControl::BUTTON;
   menu_control.markers.push_back(marker);
   menu_control.always_visible = menu_;
-
   interactive_marker_.controls.push_back(menu_control);
-}
-
-bool Navpoint::isSaveMapOnReachOn() const 
-{
-  return save_map_on_reach_;
-}
-
-void Navpoint::toggleSaveMapOnReach()
-{
-  save_map_on_reach_ = !save_map_on_reach_;
-  if (save_map_on_reach_)
-  {
-    menu_handler_.setCheckState(save_map_entry_, interactive_markers::MenuHandler::CHECKED);
-    ROS_INFO_STREAM("[Navpoint] Map saving on waypoint " << id_ << " reach ENABLED");
-  }
-  else
-  {
-    menu_handler_.setCheckState(save_map_entry_, interactive_markers::MenuHandler::UNCHECKED);
-    ROS_INFO_STREAM("[Navpoint] Map saving on waypoint " << id_ << " reach DISABLED");
-  }
-  menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
-  interactive_marker_server_->applyChanges();
 }

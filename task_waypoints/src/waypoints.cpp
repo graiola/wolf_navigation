@@ -2,8 +2,8 @@
 
 #define Z_OFFSET 0.01 // NOTE: this is needed to be able to correctly interact with the interactive marker
 
-Waypoints::Waypoints(const std::string& waypoints_topic)
-  :connect_ends_(false)
+Waypoints::Waypoints(const std::string& waypoints_topic,const std::string& maps_path)
+  :connect_ends_(false),maps_path_(maps_path)
 {
   interactive_marker_server_ = std::make_shared<interactive_markers::InteractiveMarkerServer>("waypoints");
   add_waypoint_sub_ = nh_.subscribe(waypoints_topic, 1000, &Waypoints::addWaypointCallback, this);
@@ -44,6 +44,8 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const doub
     ROS_INFO("[Waypoints] Add waypoint %i -> [x: %f, y: %f, z: %f, yaw: %f]",
              id_waypoint,goal.target_pose.pose.position.x,goal.target_pose.pose.position.y,goal.target_pose.pose.position.z,yaw);
 
+    auto available_maps = loadAvailableMaps(maps_path_);
+
     list_.push_back(std::make_shared<Navpoint>(id_waypoint,goal,interactive_marker_server_));
 
     // Visualize waypoint
@@ -51,6 +53,8 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const doub
     list_.back()->createDeleteMenuEntry(boost::bind(&Waypoints::removeWaypoint,this,list_.back()->getId()));
     list_.back()->createTimerMenuEntry();
     list_.back()->createSaveMapMenuEntry(boost::bind(&Navpoint::toggleSaveMapOnReach, list_.back()));
+    list_.back()->createLoadMapMenuEntry(boost::bind(&Navpoint::toggleLoadMapOnReach, list_.back()));
+    list_.back()->createSelectMapMenuEntry(boost::bind(&Navpoint::mapSelectionCallback, list_.back(), _1), available_maps);
     list_.back()->setPauseTime(pause_time);
     list_.back()->setUpdateConnectionsCallback(boost::bind(&Waypoints::updateConnections,this));
     interactive_marker_server_->setCallback(list_.back()->getName(),boost::bind(&Navpoint::updateGoalFeedback,list_.back(),_1));
@@ -185,6 +189,24 @@ bool Waypoints::getCurrentWaypointMapSaveOption()
     return getWaypoint(0)->isSaveMapOnReachOn();
   else
     return false;
+}
+
+bool Waypoints::getCurrentWaypointMapLoadOption()
+{
+  std::lock_guard<std::mutex> lk(mtx_);
+  if(getWaypoint(0))
+    return getWaypoint(0)->isLoadMapOnReachOn();
+  else
+    return false;
+}
+
+std::string Waypoints::getCurrentWaypointMapToLoad()
+{
+  std::lock_guard<std::mutex> lk(mtx_);
+  if(getWaypoint(0))
+    return getWaypoint(0)->getSelectedMap();
+  else
+    return "";
 }
 
 const std::deque<Navpoint::Ptr> &Waypoints::getWaypointsList()

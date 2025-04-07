@@ -24,7 +24,7 @@ public:
 
   typedef std::shared_ptr<Waypoints> Ptr;
 
-  Waypoints(const std::string &waypoints_topic = "/waypoints");
+  Waypoints(const std::string &waypoints_topic = "/waypoints", const std::string &maps_path = "/tmp");
 
   ~Waypoints()  {}
 
@@ -56,6 +56,10 @@ public:
 
   bool getCurrentWaypointMapSaveOption();
 
+  bool getCurrentWaypointMapLoadOption();
+
+  std::string getCurrentWaypointMapToLoad();
+
   const std::deque<Navpoint::Ptr>& getWaypointsList();
 
   void setConnectEnds(const bool& connect);
@@ -69,6 +73,8 @@ private:
   Navpoint *getWaypointById(const int& idx) const;
 
   Navpoint *getWaypoint(const int& list_id) const;
+
+  void loadMap(const int &id);
 
   unsigned int assignId();
 
@@ -84,6 +90,8 @@ private:
   ros::Publisher connections_pub_;
 
   bool connect_ends_;
+
+  std::string maps_path_;
 
 };
 

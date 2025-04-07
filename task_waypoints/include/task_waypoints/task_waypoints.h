@@ -71,6 +71,7 @@ private:
   void saveWaypoints();
   void loadWaypoints();
   void saveExploredMap(std::string mapname);
+  void loadExploredMap(std::string mapname);
 
   Waypoints::Ptr waypoints_;
   wolf_navigation_utils::GpsMapConverter::Ptr gps_map_converter_;

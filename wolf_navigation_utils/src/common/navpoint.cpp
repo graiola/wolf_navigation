@@ -7,6 +7,7 @@ Navpoint::Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& g
 {
   name_ = name + "_" + std::to_string(id);
   goal_ = goal;
+  goal_.target_pose.pose.orientation = normalize(goal_.target_pose.pose.orientation);
   id_ = id;
   pause_time_ = 0.0;
   interactive_marker_server_ = interactive_marker_server;
@@ -20,7 +21,7 @@ Navpoint::Navpoint(const unsigned int& id, const move_base_msgs::MoveBaseGoal& g
   menu_ = menu;
   save_map_on_reach_ = false;
 
-  createInteractiveMarker(goal, color_);
+  createInteractiveMarker(goal_, color_);
 }
 
 visualization_msgs::InteractiveMarker Navpoint::getInteractiveMarker()
@@ -50,14 +51,23 @@ const move_base_msgs::MoveBaseGoal& Navpoint::getGoal()
 
 void Navpoint::updateGoalFeedback(const visualization_msgs::InteractiveMarkerFeedbackConstPtr &feedback)
 {
-  goal_.target_pose.pose = feedback->pose;
+  geometry_msgs::Pose pose = feedback->pose;
+  pose.orientation = normalize(pose.orientation);
+
+  goal_.target_pose.pose = pose;
+  interactive_marker_server_->setPose(name_, pose); // optional: if you want to visually move it immediately
   update_connections_fun_();
 }
 
 void Navpoint::updateGoal(const move_base_msgs::MoveBaseGoal &goal)
 {
   goal_ = goal;
-  interactive_marker_server_->setPose(name_, goal_.target_pose.pose);
+  goal_.target_pose.pose.orientation = normalize(goal_.target_pose.pose.orientation);
+
+  geometry_msgs::Pose pose = goal_.target_pose.pose;
+  pose.orientation = normalize(pose.orientation);
+
+  interactive_marker_server_->setPose(name_, pose);
   update_connections_fun_();
 }
 
@@ -128,7 +138,8 @@ void Navpoint::createInteractiveMarker(const move_base_msgs::MoveBaseGoal& goal,
   marker.mesh_resource = "package://wolf_navigation_utils/media/navpoint.dae";
 
   interactive_marker_.name = name_;
-  interactive_marker_.pose = goal.target_pose.pose;
+  interactive_marker_.pose.position = goal.target_pose.pose.position;
+  interactive_marker_.pose.orientation = normalize(goal.target_pose.pose.orientation);
   interactive_marker_.header = goal.target_pose.header;
   interactive_marker_.description = name_;
 
@@ -199,12 +210,12 @@ void Navpoint::toggleSaveMapOnReach()
   if (save_map_on_reach_)
   {
     menu_handler_.setCheckState(save_map_entry_, interactive_markers::MenuHandler::CHECKED);
-    ROS_INFO_STREAM("[Navpoint] Map saving on waypoint " << id_ << " reach ENABLED.");
+    ROS_INFO_STREAM("[Navpoint] Map saving on waypoint " << id_ << " reach ENABLED");
   }
   else
   {
     menu_handler_.setCheckState(save_map_entry_, interactive_markers::MenuHandler::UNCHECKED);
-    ROS_INFO_STREAM("[Navpoint] Map saving on waypoint " << id_ << " reach DISABLED.");
+    ROS_INFO_STREAM("[Navpoint] Map saving on waypoint " << id_ << " reach DISABLED");
   }
   menu_handler_.apply(*interactive_marker_server_, interactive_marker_.name);
   interactive_marker_server_->applyChanges();

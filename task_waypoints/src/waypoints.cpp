@@ -77,7 +77,6 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const doub
 void Waypoints::addWaypoint(const geometry_msgs::TransformStamped& transform, const double& pause_time, const int& id)
 {
   move_base_msgs::MoveBaseGoal goal;
-  // fill in the navigation goal message
   goal.target_pose.header.frame_id    = transform.header.frame_id;
   goal.target_pose.header.stamp       = transform.header.stamp;
   goal.target_pose.pose.position.x    = transform.transform.translation.x;
@@ -87,13 +86,13 @@ void Waypoints::addWaypoint(const geometry_msgs::TransformStamped& transform, co
   goal.target_pose.pose.orientation.y = transform.transform.rotation.y;
   goal.target_pose.pose.orientation.z = transform.transform.rotation.z;
   goal.target_pose.pose.orientation.w = transform.transform.rotation.w;
+  goal.target_pose.pose.orientation = normalize(goal.target_pose.pose.orientation);
   addWaypoint(goal,pause_time,id);
 }
 
 void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose, const double& pause_time, const int& id)
 {
   move_base_msgs::MoveBaseGoal goal;
-  // fill in the navigation goal message
   goal.target_pose.header.frame_id    = pose.header.frame_id;
   goal.target_pose.header.stamp       = pose.header.stamp;
   goal.target_pose.pose.position.x    = pose.pose.position.x;
@@ -103,6 +102,7 @@ void Waypoints::addWaypoint(const geometry_msgs::PoseStamped& pose, const double
   goal.target_pose.pose.orientation.y = pose.pose.orientation.y;
   goal.target_pose.pose.orientation.z = pose.pose.orientation.z;
   goal.target_pose.pose.orientation.w = pose.pose.orientation.w;
+  goal.target_pose.pose.orientation = normalize(goal.target_pose.pose.orientation);
   addWaypoint(goal,pause_time,id);
 }
 

@@ -60,6 +60,8 @@ public:
 
   void setConnectEnds(const bool& connect);
 
+  void cleanupConnections();
+
   void updateConnections();
 
 private:

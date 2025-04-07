@@ -56,6 +56,7 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const doub
     interactive_marker_server_->setCallback(list_.back()->getName(),boost::bind(&Navpoint::updateGoalFeedback,list_.back(),_1));
     interactive_marker_server_->applyChanges();
 
+    cleanupConnections();
     updateConnections();
   }
   else // Modify the selected waypoint
@@ -217,6 +218,7 @@ void Waypoints::removeCurrentWaypoint()
     interactive_marker_server_->applyChanges();
     list_.pop_front();
   }
+  cleanupConnections();
   updateConnections();
 }
 
@@ -231,6 +233,7 @@ void Waypoints::removeAllWaypoints()
   }
   list_.clear();
   interactive_marker_server_->applyChanges();
+  cleanupConnections();
   updateConnections();
 }
 
@@ -250,6 +253,7 @@ void Waypoints::removeWaypoint(const int &id)
     interactive_marker_server_->applyChanges();
     list_.erase(list_.begin()+idx_to_remove);
   }
+  cleanupConnections();
   updateConnections();
 }
 
@@ -308,17 +312,25 @@ visualization_msgs::Marker Waypoints::createArrow(const int& id, const std::stri
   return arrow;
 }
 
+void Waypoints::cleanupConnections()
+{
+  ros::Rate rate(1);
+
+  visualization_msgs::MarkerArray connection;
+  visualization_msgs::Marker cleanup;
+  cleanup.action = visualization_msgs::Marker::DELETEALL;
+  cleanup.id = -1;
+  cleanup.header.stamp = ros::Time::now();
+  connection.markers.push_back(cleanup);
+  connections_pub_.publish(connection);
+
+  rate.sleep();
+}
+
 void Waypoints::updateConnections()
 {
 
   visualization_msgs::MarkerArray connection;
-
-  visualization_msgs::Marker cleanup;
-
-  // Clean first
-  cleanup.action = visualization_msgs::Marker::DELETEALL;
-  cleanup.id = -1;
-  connection.markers.push_back(cleanup);
 
   if(list_.size()>1)
   {

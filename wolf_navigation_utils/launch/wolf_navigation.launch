@@ -27,16 +27,17 @@
     <arg name="imu_topic"    default="trunk_imu/data" />
     <arg name="map_topic"    default="map" />
     <!-- Navigation options -->
-    <arg name="mapping"         default="true"     doc="[true: navigate in an unexplored map / false: navigate in a saved map]"/>
-    <arg name="type"            default="indoor"   doc="[indoor/outdoor/hybrid/3d]"/>
-    <arg name="slam"            default="gmapping" doc="[gmapping/slam_toolbox/hector_mapping]"/>
-    <arg name="slope_filter"    default="false"    doc="[true: activate a pointcloud filter to eliminate slopes]"/>
-    <arg name="launch_odometry" default="true" />
-    <arg name="task_gui"        default="true" />
-    <arg name="rviz_gui"        default="true" />
-    <!-- Odometry options -->
-    <arg name="robot_odom"      default="true" />
-    <arg name="visual_odom"     default="true" />
+    <arg name="mapping"          default="true"     doc="[true: navigate in an unexplored map / false: navigate in a saved map]"/>
+    <arg name="type"             default="indoor"   doc="[indoor/outdoor/hybrid/3d]"/>
+    <arg name="slam"             default="gmapping" doc="[gmapping/slam_toolbox/hector_mapping]"/>
+    <arg name="slope_filter"     default="false"    doc="[true: activate a pointcloud filter to eliminate slopes]"/>
+    <arg name="launch_odometry"  default="true"     doc="[true: launch the odometry]"/>
+    <arg name="launch_annotator" default="false"    doc="[true: activate a map annotator for objects of interest (OoI)]"/>
+    <arg name="task_gui"         default="true" />
+    <arg name="rviz_gui"         default="true" />
+    <!-- Odometry options --> 
+    <arg name="robot_odom"       default="true" />
+    <arg name="visual_odom"      default="true" />
 
     <!-- WoLF controller args -->
     <arg name="controller_period" default="0.001" />
@@ -91,6 +92,7 @@
              <arg name="slam"                  value="$(arg slam)"/>
              <arg name="slope_filter"          value="$(arg slope_filter)"/>
              <arg name="launch_odometry"       value="$(arg launch_odometry)" />
+             <arg name="launch_annotator"      value="$(arg launch_annotator)" />
              <arg name="task_gui"              value="$(arg task_gui)" />
              <arg name="rviz_gui"              value="$(arg rviz_gui)" />
              <arg name="robot_odom"            value="$(arg robot_odom)" />
@@ -132,6 +134,7 @@
              <arg name="slam"                  value="$(arg slam)"/>
              <arg name="slope_filter"          value="$(arg slope_filter)"/>
              <arg name="launch_odometry"       value="$(arg launch_odometry)" />
+             <arg name="launch_annotator"      value="$(arg launch_annotator)" />
              <arg name="task_gui"              value="$(arg task_gui)" />
              <arg name="rviz_gui"              value="$(arg rviz_gui)" />
              <arg name="robot_odom"            value="$(arg robot_odom)" />

@@ -14,6 +14,7 @@
     <arg name="type"                  default=""/>
     <arg name="slam"                  default=""/>
     <arg name="launch_odometry"       default=""/>
+    <arg name="launch_annotator"      default=""/>
     <arg name="task_gui"              default=""/>
     <arg name="rviz_gui"              default=""/>
     <arg name="robot_odom"            default=""/>
@@ -98,6 +99,14 @@
         <arg name="slam"                value="$(arg slam)" />
         <arg name="map_file"            value="$(arg map_file)"/>
         <arg name="yaw_offset"          value="$(arg yaw_offset)"/>
+    </include>
+
+    <!-- Map annotator -->
+    <include file="$(find wolf_navigation_utils)/launch/include/utils/map_annotator.xml" if="$(arg launch_annotator)">
+        <arg name="robot_name"  value="$(arg robot_name)" />
+        <arg name="tf_prefix"   value="$(arg prefix)" />
+        <arg name="depth_topic" value="$(arg depth_topic)" />
+        <arg name="gps_topic"   value="$(arg gps_topic)" />
     </include>
 
     <!-- Pose publisher -->

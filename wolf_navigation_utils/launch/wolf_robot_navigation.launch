@@ -33,6 +33,7 @@
     <arg name="slam"                  default="gmapping" />
     <arg name="slope_filter"          default="false"/>
     <arg name="launch_odometry"       default="true" />
+    <arg name="launch_annotator"      default="false" />
     <arg name="task_gui"              default="true" />
     <arg name="rviz_gui"              default="false" />
     <arg name="max_slope"             default="30"   />
@@ -85,6 +86,7 @@
         <arg name="type"                  value="$(arg type)" />
         <arg name="slope_filter"          value="$(arg slope_filter)" />
         <arg name="launch_odometry"       value="$(arg launch_odometry)" />
+        <arg name="launch_annotator"      value="$(arg launch_annotator)" />
         <arg name="task_gui"              value="$(arg task_gui)" />
         <arg name="robot_odom"            value="$(arg robot_odom)" />
         <arg name="visual_odom"           value="$(arg visual_odom)" />

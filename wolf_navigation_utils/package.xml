@@ -6,7 +6,6 @@
   <description>
         This package provides various utils for navigation with WoLF
   </description>
-  <maintainer email="rollo.f96@gmail.com">Federico Rollo</maintainer>
   <maintainer email="gennaro.raiola@gmail.com">Gennaro Raiola</maintainer>
   <author>Gennaro Raiola</author>
   <license>GNU General Public License v3.0</license>
@@ -35,6 +34,7 @@
   <build_depend>robot_localization</build_depend>
   <build_depend>wolf_controller_utils</build_depend>
   <build_depend>wolf_msgs</build_depend>
+  <build_depend>cv_bridge</build_depend>
   <build_depend condition="$ai_utils_msgs_FOUND == True">ai_utils_msgs</build_depend>
 
 </package>

@@ -21,6 +21,8 @@
 #include <wolf_navigation_utils/common/gps_map_converter.h>
 #include <wolf_navigation_utils/common/map_annotator.h>
 
+#include <unordered_set>
+
 // Globals
 std::string tf_prefix, camera_frame, map_frame, utm_frame;
 std::string rgbd_pc_topic, bb_topic, gps_topic, image_topic;
@@ -30,6 +32,7 @@ bool publish_markers;
 bool publish_image_overlays;
 bool gps_active = false;
 std::vector<std::string> white_list;
+std::unordered_set<int> saved_ids;
 
 ros::Publisher map_annotations_pub, marker_pub, image_overlay_pub;
 wolf_navigation_utils::GpsMapConverter::Ptr gps_map_converter;
@@ -165,15 +168,6 @@ void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
         continue;
       }
 
-      // Save cropped image to /tmp
-      std::string file_path = "/tmp/" + box.type + "_" + std::to_string(tracked_id) + ".png";
-      try {
-        cv::imwrite(file_path, cropped);
-        ROS_INFO_STREAM("Saved cropped image to: " << file_path);
-      } catch (const cv::Exception& e) {
-        ROS_WARN_STREAM("Failed to save cropped image: " << e.what());
-      }
-
       // Convert to RGBA
       cv::Mat converted;
       cv::cvtColor(cropped, converted, cv::COLOR_BGR2RGBA);
@@ -204,6 +198,18 @@ void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
       overlay.label = box.type;
       overlay.image = ros_image;
       overlay_array.overlays.push_back(overlay);
+
+      if (saved_ids.find(tracked_id) == saved_ids.end()) {
+        std::string file_path = "/tmp/" + box.type + "_" + std::to_string(tracked_id) + ".png";
+        try {
+          cv::imwrite(file_path, cropped);
+          ROS_INFO_STREAM("Saved cropped image to: " << file_path);
+          saved_ids.insert(tracked_id);  // Mark as saved
+        } catch (const cv::Exception& e) {
+          ROS_WARN_STREAM("Failed to save cropped image: " << e.what());
+        }
+      }
+
     }
   }
 

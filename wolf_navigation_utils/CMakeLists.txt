@@ -79,6 +79,10 @@ target_link_libraries(obstacle_avoidance_node ${catkin_LIBRARIES})
 add_executable(odom_to_pose_node src/nodes/odom_to_pose_node.cpp)
 target_link_libraries(odom_to_pose_node ${catkin_LIBRARIES})
 
+# object heatmap  node
+add_executable(object_heatmap_node src/nodes/object_heatmap_node.cpp)
+target_link_libraries(object_heatmap_node ${catkin_LIBRARIES})
+
 # pointcloud merger node
 add_executable(pointcloud_merger_node src/nodes/pointcloud_merger_node.cpp)
 target_link_libraries(pointcloud_merger_node ${catkin_LIBRARIES})
@@ -92,6 +96,7 @@ install(TARGETS common_utils costmap_utils
                 pose_publisher_node 
                 obstacle_avoidance_node 
                 odom_to_pose_node
+                object_heatmap_node
                 pointcloud_merger_node
                 pcd_reader_node
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}

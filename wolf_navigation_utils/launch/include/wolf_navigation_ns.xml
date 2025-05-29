@@ -15,6 +15,7 @@
     <arg name="slam"                  default=""/>
     <arg name="launch_odometry"       default=""/>
     <arg name="launch_annotator"      default=""/>
+    <arg name="launch_object_heatmap" default=""/>
     <arg name="task_gui"              default=""/>
     <arg name="rviz_gui"              default=""/>
     <arg name="robot_odom"            default=""/>
@@ -108,6 +109,11 @@
         <arg name="depth_topic" value="$(arg depth_topic)" />
         <arg name="gps_topic"   value="$(arg gps_topic)" />
     </include>
+
+    <!-- OoI heatmap -->
+    <node pkg="wolf_navigation_utils" type="object_heatmap_node" name="object_heatmap_node" output="screen" if="$(arg launch_object_heatmap)">
+        <param name="map_frame"    value="$(arg global_frame)"/>
+    </node>
 
     <!-- Pose publisher -->
     <node pkg="wolf_navigation_utils" type="pose_publisher_node" name="pose_publisher_node" output="screen">

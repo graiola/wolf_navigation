@@ -24,13 +24,12 @@
 #include <unordered_set>
 
 // Globals
-std::string tf_prefix, camera_frame, map_frame, utm_frame;
+std::string tf_prefix, map_frame, utm_frame;
 std::string rgbd_pc_topic, bb_topic, gps_topic, image_topic;
 double score_th, lost_object_timeout, duplicate_radius;
 int min_observations;
 bool publish_markers;
 bool publish_image_overlays;
-bool gps_active = false;
 std::vector<std::string> white_list;
 std::unordered_set<int> saved_ids;
 
@@ -127,8 +126,10 @@ void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
 
     if(gps_map_converter->isGpsEnabled())
       gps_map_converter->mapToGps(annotation.pose,lat,lon,yaw);
+
     annotation.lat = lat;
     annotation.lon = lon;
+    annotation.score = box.score;
 
     map_annotations_out.annotations.push_back(annotation);
 
@@ -242,9 +243,8 @@ int main(int argc, char *argv[]) {
 
   private_nh.param("tf_prefix", tf_prefix, std::string(""));
   wolf_controller_utils::fixTFprefix(tf_prefix);
-  private_nh.param("camera_frame", camera_frame, tf_prefix + "camera_depth_optical_frame");
-  private_nh.param("map_frame", map_frame, tf_prefix + "map");
-  private_nh.param("utm_frame", utm_frame, tf_prefix + "utm");
+  private_nh.param("map_frame", map_frame, std::string("map"));
+  private_nh.param("utm_frame", utm_frame, std::string("utm"));
   private_nh.param("rgbd_pc_topic", rgbd_pc_topic, std::string("camera/depth/points"));
   private_nh.param("bb_topic", bb_topic, std::string("ai_utils_ros/objects"));
   private_nh.param("gps_topic", gps_topic, std::string("gps/fix"));
@@ -270,7 +270,7 @@ int main(int argc, char *argv[]) {
     image_overlay_pub = nh.advertise<wolf_msgs::ImageOverlayArray>("image_overlays", 10);
 
   gps_map_converter = std::make_shared<wolf_navigation_utils::GpsMapConverter>(nh);
-  gps_active = gps_map_converter->init("", gps_topic, map_frame, utm_frame);
+  gps_map_converter->init(tf_prefix, gps_topic, map_frame, utm_frame);
 
   message_filters::Subscriber<sensor_msgs::PointCloud2> pc_sub(nh, rgbd_pc_topic, 100);
   message_filters::Subscriber<ai_utils_msgs::ObjectArray> bb_sub(nh, bb_topic, 100);

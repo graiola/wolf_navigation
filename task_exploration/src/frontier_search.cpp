@@ -2,10 +2,13 @@
 #include <wolf_navigation_utils/costmap/costmap_tools.h>
 
 #include <mutex>
+#include <queue>
+#include <stack>
+#include <cmath>
+#include <algorithm>
+#include <limits>
 
 #include <costmap_2d/cost_values.h>
-#include <costmap_2d/costmap_2d.h>
-#include <geometry_msgs/Point.h>
 
 using namespace wolf_navigation_utils;
 
@@ -16,10 +19,22 @@ namespace task_exploration
   using costmap_2d::LETHAL_OBSTACLE;
   using costmap_2d::NO_INFORMATION;
 
-  FrontierSearch::FrontierSearch(costmap_2d::Costmap2D *costmap, double potential_scale, double gain_scale,
-                                 double min_frontier_size, bool use_bfs)
-      : costmap_(costmap), use_bfs_(use_bfs), potential_scale_(potential_scale), gain_scale_(gain_scale), min_frontier_size_(min_frontier_size)
+  FrontierSearch::FrontierSearch(costmap_2d::Costmap2D *costmap, double potential_scale,
+                                 double gain_scale, double min_frontier_size, bool use_bfs)
+      : costmap_(costmap), use_bfs_(use_bfs), potential_scale_(potential_scale),
+        gain_scale_(gain_scale), min_frontier_size_(min_frontier_size), gamma_(0.5)
   {
+  }
+
+  void FrontierSearch::setGamma(const double& gamma)
+  {
+    gamma_ = gamma;
+  }
+
+  void FrontierSearch::setObjectLikelihoodMap(const std::vector<float> &map)
+  {
+    object_likelihood_map_ = map;
+    has_object_likelihood_map_ = true;
   }
 
   std::vector<Frontier> FrontierSearch::searchFrom(geometry_msgs::Point position)
@@ -86,8 +101,7 @@ namespace task_exploration
         {
           frontier_flag[nbr] = true;
           Frontier new_frontier = buildNewFrontier(nbr, pos, frontier_flag);
-          if (new_frontier.size * costmap_->getResolution() >=
-              min_frontier_size_)
+          if (new_frontier.size * costmap_->getResolution() >= min_frontier_size_)
           {
             frontier_list.push_back(new_frontier);
           }
@@ -95,11 +109,11 @@ namespace task_exploration
       }
     }
 
-    // set costs of frontiers
     for (auto &frontier : frontier_list)
     {
-      frontier.cost = frontierCost(frontier);
+      frontier.cost = augmentedFrontierCost(frontier);
     }
+
     std::sort(
         frontier_list.begin(), frontier_list.end(),
         [](const Frontier &f1, const Frontier &f2)
@@ -168,8 +182,7 @@ namespace task_exploration
 
           // determine frontier's distance from robot, going by closest gridcell
           // to robot
-          double distance = sqrt(pow((double(reference_x) - double(wx)), 2.0) +
-                                 pow((double(reference_y) - double(wy)), 2.0));
+          double distance = std::hypot(reference_x - wx, reference_y - wy);
           if (distance < output.min_distance)
           {
             output.min_distance = distance;
@@ -216,5 +229,22 @@ namespace task_exploration
     return (potential_scale_ * frontier.min_distance *
             costmap_->getResolution()) -
            (gain_scale_ * frontier.size * costmap_->getResolution());
+  }
+
+  double FrontierSearch::augmentedFrontierCost(const Frontier &frontier)
+  {
+    double base_cost = frontierCost(frontier);
+
+    if (!has_object_likelihood_map_)
+      return base_cost;
+
+    unsigned int mx, my;
+    if (!costmap_->worldToMap(frontier.middle.x, frontier.middle.y, mx, my))
+      return base_cost;
+
+    unsigned int idx = costmap_->getIndex(mx, my);
+    float likelihood = object_likelihood_map_[idx];
+
+    return base_cost - gamma_ * likelihood;
   }
 }

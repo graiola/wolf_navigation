@@ -67,6 +67,8 @@ namespace task_exploration
 
     void saveExploredMap(std::string mapname);
 
+    void heatmapCallback(const nav_msgs::OccupancyGrid::ConstPtr &msg);
+
     std::shared_ptr<tf::TransformListener> tf_listener_;
 
     ros::Publisher marker_array_publisher_;
@@ -95,6 +97,11 @@ namespace task_exploration
     double orientation_scale_;
     double gain_scale_;
     bool visualize_;
+
+    ros::Subscriber heatmap_sub_;
+    std::vector<float> object_likelihood_map_;
+    bool heatmap_received_;
+    double gamma_;
   };
 
 } // namespace

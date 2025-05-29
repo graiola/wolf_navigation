@@ -16,6 +16,8 @@ GpsMapConverter::GpsMapConverter(ros::NodeHandle& nh)
 bool GpsMapConverter::init(const std::string& tf_prefix, const std::string& gps_topic, const std::string& map_frame, const std::string& utm_frame)
 {
 
+  gps_enabled_ = true;
+
   tf_prefix_ = tf_prefix;
   map_frame_ = map_frame;
   utm_frame_ = utm_frame;
@@ -26,13 +28,24 @@ bool GpsMapConverter::init(const std::string& tf_prefix, const std::string& gps_
     // Get the UTM zone from the GPS signal
     double utm_y, utm_x;
     RobotLocalization::NavsatConversions::LLtoUTM(gps_msg->latitude, gps_msg->longitude, utm_y, utm_x, utm_zone_);
-    gps_enabled_ = true;
+
+    // Check if the UTM frame is available
+    try
+    {
+      tf_buffer_->lookupTransform(tf_prefix_+utm_frame_, tf_prefix_+map_frame_, ros::Time(0), ros::Duration(5.0));
+    }
+    catch (...)
+    {
+      gps_enabled_ = false;
+    }
   }
   else
   {
-    ROS_WARN("[GpsMapConverter] Can not retrieve utm zone from the GPS topic, be sure that %s is being published, proceeding without it...",gps_topic.c_str());
     gps_enabled_ = false;
   }
+
+  if(!gps_enabled_)
+    ROS_WARN("[GpsMapConverter] Can not retrieve utm zone from the GPS topic, be sure that %s is being published and utm frame is available, proceeding without it...",gps_topic.c_str());
 
   return gps_enabled_;
 }

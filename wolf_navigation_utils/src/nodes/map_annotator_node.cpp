@@ -245,10 +245,10 @@ int main(int argc, char *argv[]) {
   wolf_controller_utils::fixTFprefix(tf_prefix);
   private_nh.param("map_frame", map_frame, std::string("map"));
   private_nh.param("utm_frame", utm_frame, std::string("utm"));
-  private_nh.param("rgbd_pc_topic", rgbd_pc_topic, std::string("camera/depth/points"));
+  private_nh.param("rgbd_pc_topic", rgbd_pc_topic, std::string("camera/points"));
   private_nh.param("bb_topic", bb_topic, std::string("ai_utils_ros/objects"));
   private_nh.param("gps_topic", gps_topic, std::string("gps/fix"));
-  private_nh.param("image_topic", image_topic, std::string("camera/color/image_raw"));
+  private_nh.param("image_topic", image_topic, std::string("camera/image_raw"));
   private_nh.param("score_th", score_th, 0.8);
   private_nh.param("white_list", white_list, std::vector<std::string>());
   private_nh.param("publish_markers", publish_markers, true);

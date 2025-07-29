@@ -3,24 +3,27 @@
 # Initialize variables
 RVIZ_CONFIG_FILE=""
 TF_PREFIX=""
+OUTPUT_FILE=""
 
 # Loop through all provided arguments
 while [[ $# -gt 0 ]]; do
     case $1 in
         -c)
             RVIZ_CONFIG_FILE="$2"
-            shift 2  # Move past the option and its argument
+            shift 2
             ;;
-       -t)
-            # Only assign TF_PREFIX if it's not '__name'
+        -t)
             if [[ "$2" != __* ]]; then
                 TF_PREFIX="$2"
             fi
-            shift 2  # Move past the option and its argument
+            shift 2
             ;;
-        # Ignore arguments that start with '__'
+        -o)
+            OUTPUT_FILE="$2"
+            shift 2
+            ;;
         __*)
-            shift  # Ignore this argument and move to the next
+            shift
             ;;
         *) 
             echo "Error: Invalid option or argument '$1'" 1>&2
@@ -28,7 +31,6 @@ while [[ $# -gt 0 ]]; do
             ;;
     esac
 done
-
 
 # Checks
 if [[ -z $RVIZ_CONFIG_FILE ]]; then
@@ -41,4 +43,9 @@ if [[ ! -f $RVIZ_CONFIG_FILE ]]; then
     exit 1
 fi
 
-sed -i "s/TF Prefix: .*/TF Prefix: ${TF_PREFIX}/" $RVIZ_CONFIG_FILE
+# Update TF Prefix line
+if [[ -n $OUTPUT_FILE ]]; then
+    sed "s/TF Prefix: .*/TF Prefix: ${TF_PREFIX}/" "$RVIZ_CONFIG_FILE" > "$OUTPUT_FILE"
+else
+    sed -i "s/TF Prefix: .*/TF Prefix: ${TF_PREFIX}/" "$RVIZ_CONFIG_FILE"
+fi

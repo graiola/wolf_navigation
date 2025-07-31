@@ -22,6 +22,7 @@
 #include <wolf_navigation_utils/common/map_annotator.h>
 
 #include <unordered_set>
+#include <set>
 
 // Globals
 std::string tf_prefix, map_frame, utm_frame;
@@ -30,6 +31,7 @@ double score_th, lost_object_timeout, duplicate_radius;
 int min_observations;
 bool publish_markers;
 bool publish_image_overlays;
+bool use_synchronizer;  // NEW PARAM
 std::vector<std::string> white_list;
 std::unordered_set<int> saved_ids;
 
@@ -37,13 +39,22 @@ ros::Publisher map_annotations_pub, marker_pub, image_overlay_pub;
 wolf_navigation_utils::GpsMapConverter::Ptr gps_map_converter;
 wolf_msgs::MapAnnotations map_annotations_out;
 ObjectTracker tracker;
+tf2_ros::Buffer* tf_buffer_ptr;
 
-// Helpers
+// Cached messages for non-synchronized mode
+sensor_msgs::PointCloud2::ConstPtr last_cloud;
+ai_utils_msgs::ObjectArray::ConstPtr last_bb;
+sensor_msgs::Image::ConstPtr last_image;
+
+// -------------------------------------------------------------------------
+// Helper function
 template <class Container>
 bool contains(const Container& container, const typename Container::value_type& element) {
   return std::find(container.begin(), container.end(), element) != container.end();
 }
 
+// -------------------------------------------------------------------------
+// Publish marker visualization
 void publishMarker(int id, const geometry_msgs::Pose& pose, const std::string& label, bool is_active, const std::string& frame) {
   double timeout = (lost_object_timeout > 0.0) ? lost_object_timeout : 0.0;
 
@@ -79,6 +90,8 @@ void publishMarker(int id, const geometry_msgs::Pose& pose, const std::string& l
   marker_pub.publish(label_marker);
 }
 
+// -------------------------------------------------------------------------
+// Main detection processing
 void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
   const ai_utils_msgs::ObjectArray::ConstPtr& bb_msg,
   const sensor_msgs::Image::ConstPtr& image_msg,
@@ -102,6 +115,7 @@ void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
 
     auto cropped_pc = cropPointCloud(cloud_msg, box);
     auto centroid = getCentroid(cropped_pc);
+    centroid.header.frame_id = tf_prefix + centroid.header.frame_id;
 
     geometry_msgs::PoseStamped map_pose;
     try {
@@ -155,7 +169,6 @@ void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
 
       cv::Mat cropped = cv_ptr->image(cv::Rect(x, y, w, h));
 
-      // Resize if too small
       const int MIN_SIZE = 32;
       if (cropped.cols < MIN_SIZE || cropped.rows < MIN_SIZE) {
         int new_w = std::max(MIN_SIZE, cropped.cols);
@@ -169,7 +182,6 @@ void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
         continue;
       }
 
-      // Convert to RGBA
       cv::Mat converted;
       cv::cvtColor(cropped, converted, cv::COLOR_BGR2RGBA);
 
@@ -178,7 +190,6 @@ void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
         continue;
       }
 
-      // Convert to ROS image
       cv_bridge::CvImage out_msg;
       out_msg.header = image_msg->header;
       out_msg.encoding = sensor_msgs::image_encodings::RGBA8;
@@ -192,7 +203,6 @@ void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
         continue;
       }
 
-      // Fill overlay message
       wolf_msgs::ImageOverlay overlay;
       overlay.id = tracked_id;
       overlay.pose = annotation.pose;
@@ -219,8 +229,6 @@ void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
     geometry_msgs::Pose pose;
     std::string label;
     std::tie(id, pose, label) = lost;
-
-    // Optional: you can re-publish as a faded/lost overlay if needed
     publishMarker(id, pose, label, false, map_frame);
   }
 
@@ -236,7 +244,18 @@ void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
   }
 }
 
+// -------------------------------------------------------------------------
+// Non-synchronized callbacks
+void cloudCb(const sensor_msgs::PointCloud2::ConstPtr& msg) { last_cloud = msg; }
+void bbCb(const ai_utils_msgs::ObjectArray::ConstPtr& msg) { last_bb = msg; }
+void imageCb(const sensor_msgs::Image::ConstPtr& msg) { 
+    last_image = msg;
+    if(last_cloud && last_bb && last_image) {
+        processDetection(last_cloud, last_bb, last_image, *tf_buffer_ptr);
+    }
+}
 
+// -------------------------------------------------------------------------
 int main(int argc, char *argv[]) {
   ros::init(argc, argv, "map_annotator_node");
   ros::NodeHandle nh, private_nh("~");
@@ -256,11 +275,17 @@ int main(int argc, char *argv[]) {
   private_nh.param("lost_object_timeout", lost_object_timeout, -1.0);
   private_nh.param("duplicate_radius", duplicate_radius, 3.0);
   private_nh.param("min_observations", min_observations, 10);
+  private_nh.param("use_synchronizer", use_synchronizer, false);
+
+  // Adjust frames
+  map_frame = tf_prefix + map_frame;
+  utm_frame = tf_prefix + utm_frame;
 
   tracker = ObjectTracker(lost_object_timeout, duplicate_radius, min_observations);
 
   tf2_ros::Buffer tf_buffer;
   tf2_ros::TransformListener tf_listener(tf_buffer);
+  tf_buffer_ptr = &tf_buffer;
 
   map_annotations_pub = nh.advertise<wolf_msgs::MapAnnotations>("map_annotations", 10);
 
@@ -272,14 +297,25 @@ int main(int argc, char *argv[]) {
   gps_map_converter = std::make_shared<wolf_navigation_utils::GpsMapConverter>(nh);
   gps_map_converter->init(tf_prefix, gps_topic, map_frame, utm_frame);
 
-  message_filters::Subscriber<sensor_msgs::PointCloud2> pc_sub(nh, rgbd_pc_topic, 100);
-  message_filters::Subscriber<ai_utils_msgs::ObjectArray> bb_sub(nh, bb_topic, 100);
-  message_filters::Subscriber<sensor_msgs::Image> rgb_sub(nh, image_topic, 100);
+  if(use_synchronizer) {
+      ROS_INFO("Running in SYNCHRONIZED mode");
+      message_filters::Subscriber<sensor_msgs::PointCloud2> pc_sub(nh, rgbd_pc_topic, 100);
+      message_filters::Subscriber<ai_utils_msgs::ObjectArray> bb_sub(nh, bb_topic, 100);
+      message_filters::Subscriber<sensor_msgs::Image> rgb_sub(nh, image_topic, 100);
 
-  using SyncPolicy = message_filters::sync_policies::ApproximateTime<sensor_msgs::PointCloud2, ai_utils_msgs::ObjectArray, sensor_msgs::Image>;
-  message_filters::Synchronizer<SyncPolicy> sync(SyncPolicy(10), pc_sub, bb_sub, rgb_sub);
-  sync.registerCallback(boost::bind(&processDetection, _1, _2, _3, boost::ref(tf_buffer)));
+      using SyncPolicy = message_filters::sync_policies::ApproximateTime<
+          sensor_msgs::PointCloud2, ai_utils_msgs::ObjectArray, sensor_msgs::Image>;
+      message_filters::Synchronizer<SyncPolicy> sync(SyncPolicy(10), pc_sub, bb_sub, rgb_sub);
+      sync.registerCallback(boost::bind(&processDetection, _1, _2, _3, boost::ref(tf_buffer)));
 
-  ros::spin();
+      ros::spin();
+  } else {
+      ROS_INFO("Running in NON-SYNCHRONIZED mode");
+      ros::Subscriber sub1 = nh.subscribe(rgbd_pc_topic, 10, cloudCb);
+      ros::Subscriber sub2 = nh.subscribe(bb_topic, 10, bbCb);
+      ros::Subscriber sub3 = nh.subscribe(image_topic, 10, imageCb);
+      ros::spin();
+  }
+
   return 0;
 }

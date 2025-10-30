@@ -24,7 +24,7 @@ public:
 
   typedef std::shared_ptr<Waypoints> Ptr;
 
-  Waypoints(const std::string &waypoints_topic = "/waypoints", const std::string &maps_path = "/tmp");
+  Waypoints(const std::string &waypoints_topic = "/waypoints", const std::string &maps_path = "/tmp", const std::string &name = "waypoint");
 
   ~Waypoints()  {}
 
@@ -92,6 +92,7 @@ private:
   bool connect_ends_;
 
   std::string maps_path_;
+  std::string name_;
 
 };
 

@@ -43,7 +43,7 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   }
   #endif
 
-  waypoints_= std::make_shared<Waypoints>(waypoints_topic,maps_path_);
+  waypoints_= std::make_shared<Waypoints>(waypoints_topic,maps_path_,tf_prefix_+"waypoint");
 
   gps_map_converter_ = std::make_shared<GpsMapConverter>(nh_);
   gps_map_converter_->init(tf_prefix_,gps_topic,MAP_FRAME,UTM_FRAME);

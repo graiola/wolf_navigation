@@ -2,8 +2,8 @@
 
 #define Z_OFFSET 0.01 // NOTE: this is needed to be able to correctly interact with the interactive marker
 
-Waypoints::Waypoints(const std::string& waypoints_topic,const std::string& maps_path)
-  :connect_ends_(false),maps_path_(maps_path)
+Waypoints::Waypoints(const std::string& waypoints_topic,const std::string& maps_path, const std::string& name)
+  :connect_ends_(false),maps_path_(maps_path),name_(name)
 {
   interactive_marker_server_ = std::make_shared<interactive_markers::InteractiveMarkerServer>("waypoints");
   add_waypoint_sub_ = nh_.subscribe(waypoints_topic, 1000, &Waypoints::addWaypointCallback, this);
@@ -46,7 +46,7 @@ void Waypoints::addWaypoint(const move_base_msgs::MoveBaseGoal& goal, const doub
 
     auto available_maps = loadAvailableMaps(maps_path_);
 
-    list_.push_back(std::make_shared<Navpoint>(id_waypoint,goal,interactive_marker_server_));
+    list_.push_back(std::make_shared<Navpoint>(id_waypoint,goal,interactive_marker_server_,name_));
 
     // Visualize waypoint
     interactive_marker_server_->insert(list_.back()->getInteractiveMarker());

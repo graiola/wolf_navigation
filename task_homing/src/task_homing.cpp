@@ -138,7 +138,7 @@ void TaskHoming::addHomeCallback(const geometry_msgs::PoseStamped &home)
   goal.target_pose.pose.orientation.z = home.pose.orientation.z;
   goal.target_pose.pose.orientation.w = home.pose.orientation.w;
   // Make a navpoint with the name home, green color and that is not movable and doesn't have a menu
-  home_ = std::make_shared<Navpoint>(0,goal,interactive_marker_server_,"home",0.0,1.0,0.0,false,false);
+  home_ = std::make_shared<Navpoint>(0,goal,interactive_marker_server_,tf_prefix_+"home",0.0,1.0,0.0,false,false);
   interactive_marker_server_->insert(home_->getInteractiveMarker());
   interactive_marker_server_->applyChanges();
 }

@@ -162,13 +162,12 @@
          </include>
     </group>
 
-    <!-- Launch the WoLF controller -->
-    <include file="$(find wolf_controller)/launch/wolf_controller_bringup.launch" if="$(arg launch_controller)" >
+    <!-- Launch the robot's controller -->
+    <include file="$(eval find(arg('robot_model') + '_description') + '/launch/controller.launch')" if="$(arg launch_controller)" >
         <arg name="launch_planner"           value="$(arg launch_planner)" />
         <arg name="planner_type"             value="$(arg planner_type)" />
         <arg name="sensors"                  value="true" />
         <arg name="robot_name"               value="$(arg robot_name)" />
-        <arg name="robot_model"              value="$(arg robot_model)" />
         <arg name="world_name"               value="$(arg world_name)" />
         <arg name="period"                   value="$(arg controller_period)" />
         <arg name="rqt_gui"                  value="$(arg rqt_gui)"/>

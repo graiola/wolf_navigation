@@ -146,14 +146,23 @@
     </node>
 
     <!-- Rviz -->
-    <!-- Use sed to replace placeholders in the RViz config file -->
-    <node name="wolf_navigation_rviz_config_modifier" pkg="wolf_navigation_utils" type="modify_rviz.sh" args="-c $(find wolf_navigation_utils)/rviz/navigation.rviz -t $(arg robot_name) -o $(find wolf_navigation_utils)/rviz/navigation_$(arg robot_name).rviz" output="screen"/>
-
-    <node name="wolf_rviz" pkg="rviz" type="rviz" output="screen"
-          args="$(eval '-d '+find('wolf_navigation_utils')+'/rviz/navigation_'+arg('robot_name')+'.rviz' + ' -f '+arg('robot_name')+'/map')" if="$(arg rviz_gui)">
-          <remap from="move_base_simple/goal" to="/$(arg robot_name)/wolf_navigation/goto/pose"/>
-          <remap from="goal"                  to="/$(arg robot_name)/wolf_navigation/goto/pose"/>
-          <remap from="initialpose"           to="/$(arg robot_name)/initialpose"/>
-    </node>
+    <group if="$(eval robot_name != '')">
+        <!-- Use sed to replace placeholders in the RViz config file -->
+        <node name="wolf_navigation_rviz_config_modifier" pkg="wolf_navigation_utils" type="modify_rviz.sh" args="-c $(find wolf_navigation_utils)/rviz/navigation.rviz -t $(arg robot_name) -o $(find wolf_navigation_utils)/rviz/navigation_$(arg robot_name).rviz" output="screen"/>
+        <node name="wolf_rviz" pkg="rviz" type="rviz" output="screen"
+            args="$(eval '-d '+find('wolf_navigation_utils')+'/rviz/navigation_'+arg('robot_name')+'.rviz' + ' -f '+arg('robot_name')+'/map')" if="$(arg rviz_gui)">
+            <remap from="move_base_simple/goal" to="/$(arg robot_name)/wolf_navigation/goto/pose"/>
+            <remap from="goal"                  to="/$(arg robot_name)/wolf_navigation/goto/pose"/>
+            <remap from="initialpose"           to="/$(arg robot_name)/initialpose"/>
+        </node>
+    </group>
+    <group if="$(eval robot_name == '')">
+        <node name="wolf_rviz" pkg="rviz" type="rviz" output="screen"
+            args="$(eval '-d '+find('wolf_navigation_utils')+'/rviz/navigation.rviz')" if="$(arg rviz_gui)">
+            <remap from="move_base_simple/goal" to="/wolf_navigation/goto/pose"/>
+            <remap from="goal"                  to="/wolf_navigation/goto/pose"/>
+            <remap from="initialpose"           to="/initialpose"/>
+        </node>
+    </group>
 
 </launch>

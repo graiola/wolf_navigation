@@ -41,52 +41,62 @@
     <arg name="enable_obstacle_layer" default=""/>
     <arg name="yaw_offset"            default=""/>
 
+    <arg name="use_2d_scan_pipeline" default="$(eval arg('type') == 'indoor')" />
 
-    <!-- Filter the lidar pointcloud (remove slopes and flatten the pointcloud to work with costmap2d) -->
-    <group if="$(arg slope_filter)">
-        <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
-             <param name="tf_prefix"           value="$(arg robot_name)"/>
-             <param name="min_slope_angle"     value="$(eval -arg('max_slope'))"/>
-             <param name="max_slope_angle"     value="$(eval  arg('max_slope'))"/>
-             <param name="min_height"          value="0.01"/>
-             <param name="max_height"          value="10.0"/>
-             <param name="stabilized_frame"    value="$(arg stabilized_frame)"/>
-             <param name="input_cloud_topic"   value="$(arg lidar_topic)" />
-             <param name="output_cloud_topic"  value="$(arg lidar_topic)_filtered" />
-        </node>
-        <!-- Convert from PointCould2 to Laserscan -->
-        <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
-            <remap from="cloud_in"     to="$(arg lidar_topic)_filtered"/>
-            <remap from="scan"         to="$(arg scan_topic)" />
+    <!-- 2D LaserScan pipeline (indoor by default) -->
+    <group if="$(arg use_2d_scan_pipeline)">
+
+        <!-- Optional slope filter (useful indoor) -->
+        <group if="$(arg slope_filter)">
+            <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
+            <param name="tf_prefix"           value="$(arg robot_name)"/>
+            <param name="min_slope_angle"     value="$(eval -arg('max_slope'))"/>
+            <param name="max_slope_angle"     value="$(eval  arg('max_slope'))"/>
+            <param name="min_height"          value="0.01"/>
+            <param name="max_height"          value="10.0"/>
+            <param name="stabilized_frame"    value="$(arg stabilized_frame)"/>
+            <param name="input_cloud_topic"   value="$(arg lidar_topic)" />
+            <param name="output_cloud_topic"  value="$(arg lidar_topic)_filtered" />
+            </node>
+
+            <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node"
+                name="pointcloud_to_laserscan" output="screen">
+            <remap from="cloud_in" to="$(arg lidar_topic)_filtered"/>
+            <remap from="scan"     to="$(arg scan_topic)" />
             <param name="use_inf"      value="false"/>
             <param name="range_min"    value="0"/>
             <param name="range_max"    value="200.0"/>
             <param name="min_height"   value="0.0"/>
             <param name="max_height"   value="200.0"/>
-            <param name="target_frame" value="$(arg prefix)base_flattened"/> <!-- output of slope_filter -->
-        </node>
-    </group>
-    <group unless="$(arg slope_filter)">
-        <!-- Convert from PointCould2 to Laserscan -->
-        <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
-            <remap from="cloud_in"     to="$(arg lidar_topic)"/>
-            <remap from="scan"         to="$(arg scan_topic)" />
+            <param name="target_frame" value="$(arg prefix)base_flattened"/>
+            </node>
+        </group>
+
+        <group unless="$(arg slope_filter)">
+            <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node"
+                name="pointcloud_to_laserscan" output="screen">
+            <remap from="cloud_in" to="$(arg lidar_topic)"/>
+            <remap from="scan"     to="$(arg scan_topic)" />
             <param name="use_inf"      value="false"/>
             <param name="range_min"    value="0"/>
             <param name="range_max"    value="200.0"/>
             <param name="min_height"   value="0.0"/>
             <param name="max_height"   value="200.0"/>
             <param name="target_frame" value="$(arg prefix)$(arg stabilized_frame)"/>
-        </node>
+            </node>
+        </group>
+
     </group>
 
     <!-- Launch navigation -->
     <include file="$(find wolf_navigation_utils)/launch/include/type/$(arg type)_navigation.xml" >
         <arg name="robot_params"        value="$(arg robot_params)"/>
         <arg name="robot_name"          value="$(arg robot_name)"/>
+        <arg name="prefix"              value="$(arg prefix)"/>
         <arg name="global_frame"        value="$(arg global_frame)"/>
         <arg name="odom_frame"          value="$(arg odom_frame)"/>
         <arg name="base_frame"          value="$(arg base_frame)"/>
+        <arg name="stabilized_frame"    value="$(arg stabilized_frame)"/>
         <arg name="scan_topic"          value="$(arg scan_topic)"/>
         <arg name="lidar_topic"         value="$(arg lidar_topic)"/>
         <arg name="gps_topic"           value="$(arg gps_topic)" />
@@ -113,18 +123,18 @@
     <node pkg="wolf_navigation_utils" type="pose_publisher_node" name="pose_publisher_node" output="screen">
         <param name="tf_prefix"    value="$(arg robot_name)"/>
         <param name="target_frame" value="$(arg base_frame)"/>
-        <param name="source_frame" value="$(arg global_frame)"/>
+        <param name="source_frame" value="$(arg odom_frame)"/>
         <param name="topic_out"    value="wolf_navigation/pose"/>
     </node>
 
     <!-- Run move base -->
     <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen" clear_params="true">
-        <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="global_costmap" subst_value="true"/>
-        <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="local_costmap"  subst_value="true"/>
-        <rosparam file="$(arg robot_params)/move_base_params.yaml"      command="load" subst_value="true"/>
-        <rosparam file="$(arg robot_params)/local_costmap_params.yaml"  command="load" subst_value="true"/>
-        <rosparam file="$(arg robot_params)/global_costmap_params.yaml" command="load" subst_value="true"/>
-        <rosparam file="$(arg robot_params)/planners_params.yaml"       command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/costmap/common_costmap_params.yaml"             command="load" ns="global_costmap" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/costmap/common_costmap_params.yaml"             command="load" ns="local_costmap"  subst_value="true"/>
+        <rosparam file="$(arg robot_params)/move_base_params.yaml"                          command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/costmap/local_costmap_params_$(arg type).yaml"  command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/costmap/global_costmap_params.yaml"             command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/planners_params.yaml"                           command="load" subst_value="true"/>
         <param name="base_local_planner"  value="$(arg local_planner)"/>
         <param name="base_global_planner" value="$(arg global_planner)"/>
         <remap from="cmd_vel"                   to="$(arg cmd_vel_topic)"/>

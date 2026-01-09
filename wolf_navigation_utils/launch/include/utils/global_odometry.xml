@@ -41,7 +41,7 @@
         <param name="odom2"           value="/$(arg robot_name)/odometry/gps"/>
         <param name="pose0"           value="/$(arg robot_name)/pose/localization"/>
 
-        <rosparam command="load" file="$(arg robot_params)/global_odom_params.yaml" />
+        <rosparam command="load" file="$(arg robot_params)/odom/global_odom_params.yaml" />
 
         <remap from="odometry/filtered" to="$(arg odom_topic)"/>
     </node>

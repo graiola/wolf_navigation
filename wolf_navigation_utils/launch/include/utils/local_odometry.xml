@@ -39,7 +39,7 @@
 
     <!-- Start visual odometry -->
     <node name="visual_odom_node" pkg="wolf_estimation" type="visual_odom_node" output="screen"  respawn="false" if="$(arg visual_odom)">
-        <rosparam file="$(arg robot_params)/visual_odom_params.yaml" command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/odom/visual_odom_params.yaml" command="load" subst_value="true"/>
         <param name="publish_tf_odom" value="false" />
         <param name="tf_prefix"       value="$(arg robot_name)" />
         <param name="odom_topic"      value="/$(arg robot_name)/odometry/visual" />
@@ -55,7 +55,7 @@
         <param name="odom0"              value="/$(arg robot_name)/odometry/robot"  if="$(arg robot_odom)"/>
         <param name="odom1"              value="/$(arg robot_name)/odometry/visual" if="$(arg visual_odom)"/>
 
-        <rosparam command="load" file="$(arg robot_params)/local_odom_params.yaml" />
+        <rosparam command="load" file="$(arg robot_params)/odom/local_odom_params.yaml" />
 
         <remap from="odometry/filtered" to="$(arg odom_topic)"/>
     </node>

@@ -43,7 +43,10 @@
     <arg name="enable_traversability_layer" default=""/>
     <arg name="yaw_offset"                  default=""/>
 
-    <!-- Optional slope filter -->
+    <!-- Load wolf pack params -->
+    <rosparam file="$(arg robot_params)/pack_params.yaml" command="load" ns="wolf_pack" subst_value="true"/>
+
+    <!-- Filter the lidar pointcloud (remove slopes and flatten the pointcloud to work with costmap2d) -->
     <group if="$(arg slope_filter)">
         <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
         <param name="tf_prefix"           value="$(arg robot_name)"/>

@@ -8,22 +8,17 @@
 
   <arg name="global_frame"     default="map"/>
   <arg name="odom_frame"       default="odom"/>
-  <arg name="base_frame"       default="base_footprint"/>
+  <arg name="base_frame"       default="base_link"/>
+  <arg name="footprint_frame"  default="base_footprint"/>
   <arg name="stabilized_frame" default="base_stabilized"/>
 
   <arg name="lidar_topic"      default="lidar_points"/>
   <arg name="imu_topic"        default="imu/data"/>
 
-
   <!-- Output topic (relative in namespace) -->
   <arg name="traversability_map_topic" default="traversability_map"/>
 
-  <!-- Enable toggles -->
-  <arg name="enable_elevation_mapping" default="true"/>
-  <arg name="enable_traversability"    default="true"/>
-
   <!-- 1) Elevation mapping (ANYbotics) -->
-  <group if="$(arg enable_elevation_mapping)">
     <node pkg="elevation_mapping" type="elevation_mapping" name="elevation_mapping" output="screen">
       <rosparam file="$(arg robot_params)/terrain/elevation_mapping.yaml" command="load" subst_value="true"/>
 
@@ -34,21 +29,56 @@
       <!-- PoseWithCovariance topic (nome del remap dipende dal nodo; spesso è parametrico via YAML) -->
       <!-- Se elevation_mapping prende il topic da parametro robot_pose_with_covariance_topic, non serve remap. -->
     </node>
-  </group>
 
   <!-- 2) Traversability estimation -->
-  <group if="$(arg enable_traversability)">
     <node pkg="traversability_estimation" type="traversability_estimation_node" name="traversability_estimation_node" output="screen">
-      <rosparam file="$(arg robot_params)/terrain/traversability_estimation.yaml" command="load" subst_value="true"/>
+      <rosparam file="$(arg robot_params)/terrain/traversability/robot.yaml" command="load" subst_value="true"/>
+      <rosparam file="$(arg robot_params)/terrain/traversability/robot_filter_parameter.yaml" command="load" subst_value="true"/>
+      <rosparam file="$(arg robot_params)/terrain/traversability/robot_footprint_parameter.yaml" command="load" subst_value="true"/>
 
       <param name="submap_service"   value="/$(arg robot_name)/elevation_mapping/get_submap"/>
       <param name="robot_frame_id"   value="$(arg robot_name)/$(arg base_frame)"/>
-      <param name="map_frame_id"     value="$(arg robot_name)/$(arg odom_frame)"/>
+      <param name="map_frame_id"     value="$(arg robot_name)/$(arg global_frame)"/>
 
       <remap from="traversability_map" to="$(arg traversability_map_topic)"/>
     </node>
 
-  </group>
+    <node pkg="wolf_navigation_utils"
+          type="traversability_gridmap_to_costmap_node"
+          name="traversability_gridmap_to_costmap_node"
+          output="screen">
+
+      <param name="in_topic"  value="/$(arg robot_name)/traversability_estimation_node/traversability_map"/>
+      <param name="out_topic" value="/$(arg robot_name)/traversability_costmap"/>
+
+      <param name="layer"     value="traversability"/>
+
+      <!-- mapping valore -> cost -->
+      <param name="in_min" value="0.0"/>
+      <param name="in_max" value="1.0"/>
+
+      <param name="unknown_value" value="-1"/>
+      <param name="free_value" value="0"/>
+      <param name="lethal_value" value="100"/>
+
+      <param name="free_thresh" value="0.10"/>
+      <param name="lethal_thresh" value="0.85"/>
+
+      <!-- comportamento NaN (fallback) -->
+      <param name="unknown_is_lethal" value="false"/>
+
+      <param name="free_unknown_radius" value="0.5"/>
+      <param name="unknown_outside_is_lethal" value="false"/>
+
+      <!-- frame robot per la distanza (consiglio base_footprint) -->
+      <param name="robot_frame" value="$(arg robot_name)/base_footprint"/>
+
+      <!-- frame output -->
+      <param name="out_frame" value="$(arg robot_name)/$(arg global_frame)"/>
+
+      <!-- TF tuning -->
+      <param name="tf_timeout" value="0.03"/>
+    </node>
 
 </launch>
 

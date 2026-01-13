@@ -2,20 +2,21 @@
 <launch>
 
     <!-- Common args -->
-    <arg name="robot_name"              default=""                  doc="[robot name]"/>
-    <arg name="prefix"                  default="$(arg robot_name)" doc="[robot namespace]" />
-    <arg name="world_name"              default="empty"             doc="[world used in simulation]"/>
-    <arg name="max_vel_x"               default="0.7"               doc="[max linear velocity along x]"/>
-    <arg name="max_vel_y"               default="0.5"               doc="[max linear velocity along y]"/>
-    <arg name="max_vel_z"               default="0.5"               doc="[max linear velocity along z]"/>
-    <arg name="max_vel_yaw"             default="0.5"               doc="[max angular velocity along z]"/>
-    <arg name="max_slope"               default="30"                doc="[max angle in degrees the robot can climb]"/>
-    <arg name="min_obs_height"          default="0.1"               doc="[min height of an object to be considered as obstacle]"/>
-    <arg name="max_obs_height"          default="1.5"               doc="[max height of an object to be considered as obstacle]"/>
-    <arg name="enable_voxel_layer"      default="false"             doc="[enable localcostmap voxel layer plugin]"/>
-    <arg name="enable_obstacle_layer"   default="true"              doc="[enable localcostmap obstacle layer plugin]"/>
-    <arg name="rosbag_name"             default=""                  doc="[if not empty, enable rosbag recording with specified name]"/>
-    <arg name="yaw_offset"              default="0.0"               doc="[yaw_offset for NavSat]"/>
+    <arg name="robot_name"                    default=""                  doc="[robot name]"/>
+    <arg name="prefix"                        default="$(arg robot_name)" doc="[robot namespace]" />
+    <arg name="world_name"                    default="empty"             doc="[world used in simulation]"/>
+    <arg name="max_vel_x"                     default="0.7"               doc="[max linear velocity along x]"/>
+    <arg name="max_vel_y"                     default="0.5"               doc="[max linear velocity along y]"/>
+    <arg name="max_vel_z"                     default="0.5"               doc="[max linear velocity along z]"/>
+    <arg name="max_vel_yaw"                   default="0.5"               doc="[max angular velocity along z]"/>
+    <arg name="max_slope"                     default="30"                doc="[max angle in degrees the robot can climb]"/>
+    <arg name="min_obs_height"                default="0.1"               doc="[min height of an object to be considered as obstacle]"/>
+    <arg name="max_obs_height"                default="1.5"               doc="[max height of an object to be considered as obstacle]"/>
+    <arg name="enable_voxel_layer"            default="false"             doc="[enable localcostmap voxel layer plugin]"/>
+    <arg name="enable_obstacle_layer"         default="true"              doc="[enable localcostmap obstacle layer plugin]"/>
+    <arg name="enable_traversability_layer"   default="false"             doc="[enable localcostmap traversability layer plugin]"/>
+    <arg name="rosbag_name"                   default=""                  doc="[if not empty, enable rosbag recording with specified name]"/>
+    <arg name="yaw_offset"                    default="0.0"               doc="[yaw_offset for NavSat]"/>
 
 
     <!-- WoLF navigation args -->
@@ -62,7 +63,8 @@
     <!-- Frames -->
     <arg name="global_frame"      default="map"/>
     <arg name="odom_frame"        default="odom"/>
-    <arg name="base_frame"        default="base_footprint"/>
+    <arg name="base_frame"        default="base_link"/>
+    <arg name="footprint_frame"   default="base_footprint"/>
     <arg name="stabilized_frame"  default="base_stabilized"/>
 
     <!-- Robot specific navigation params -->
@@ -79,86 +81,90 @@
 
     <group if="$(eval robot_name != '')">
          <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.xml" ns="$(arg robot_name)">
-             <arg name="robot_name"            value="$(arg robot_name)" />
-             <arg name="prefix"                value="$(arg prefix)/" />
-             <arg name="scan_topic"            value="$(arg scan_topic)"/>
-             <arg name="lidar_topic"           value="$(arg lidar_topic)"/>
-             <arg name="depth_topic"           value="$(arg depth_topic)"/>
-             <arg name="gps_topic"             value="$(arg gps_topic)" />
-             <arg name="imu_topic"             value="$(arg imu_topic)" />
-             <arg name="map_topic"             value="$(arg map_topic)" />
-             <arg name="mapping"               value="$(arg mapping)" />
-             <arg name="type"                  value="$(arg type)"/>
-             <arg name="slam"                  value="$(arg slam)"/>
-             <arg name="slope_filter"          value="$(arg slope_filter)"/>
-             <arg name="launch_odometry"       value="$(arg launch_odometry)" />
-             <arg name="launch_annotator"      value="$(arg launch_annotator)" />
-             <arg name="task_gui"              value="$(arg task_gui)" />
-             <arg name="rviz_gui"              value="$(arg rviz_gui)" />
-             <arg name="robot_odom"            value="$(arg robot_odom)" />
-             <arg name="visual_odom"           value="$(arg visual_odom)" />
-             <arg name="local_planner"         value="$(arg local_planner)" />
-             <arg name="global_planner"        value="$(arg global_planner)"/>
-             <arg name="cmd_vel_topic"         value="$(arg cmd_vel_topic)" />
-             <arg name="global_frame"          value="$(arg global_frame)"/>
-             <arg name="odom_frame"            value="$(arg odom_frame)"/>
-             <arg name="base_frame"            value="$(arg base_frame)"/>
-             <arg name="stabilized_frame"      value="$(arg stabilized_frame)"/>
-             <arg name="robot_params"          value="$(arg robot_params)"/>
-             <arg name="task_params"           value="$(arg task_params)"/>
-             <arg name="map_file"              value="$(arg map_file)"/>
-             <arg name="max_vel_x"             value="$(arg max_vel_x)"  />
-             <arg name="max_vel_y"             value="$(arg max_vel_y)"  />
-             <arg name="max_vel_z"             value="$(arg max_vel_z)"  />
-             <arg name="max_vel_yaw"           value="$(arg max_vel_yaw)"/>
-             <arg name="max_slope"             value="$(arg max_slope)"/>
-             <arg name="min_obs_height"        value="$(arg min_obs_height)"/>
-             <arg name="max_obs_height"        value="$(arg max_obs_height)"/>
-             <arg name="enable_voxel_layer"    value="$(arg enable_voxel_layer)"/>
-             <arg name="enable_obstacle_layer" value="$(arg enable_obstacle_layer)"/>
-             <arg name="yaw_offset"            value="$(arg yaw_offset)"/>
+             <arg name="robot_name"                  value="$(arg robot_name)" />
+             <arg name="prefix"                      value="$(arg prefix)/" />
+             <arg name="scan_topic"                  value="$(arg scan_topic)"/>
+             <arg name="lidar_topic"                 value="$(arg lidar_topic)"/>
+             <arg name="depth_topic"                 value="$(arg depth_topic)"/>
+             <arg name="gps_topic"                   value="$(arg gps_topic)" />
+             <arg name="imu_topic"                   value="$(arg imu_topic)" />
+             <arg name="map_topic"                   value="$(arg map_topic)" />
+             <arg name="mapping"                     value="$(arg mapping)" />
+             <arg name="type"                        value="$(arg type)"/>
+             <arg name="slam"                        value="$(arg slam)"/>
+             <arg name="slope_filter"                value="$(arg slope_filter)"/>
+             <arg name="launch_odometry"             value="$(arg launch_odometry)" />
+             <arg name="launch_annotator"            value="$(arg launch_annotator)" />
+             <arg name="task_gui"                    value="$(arg task_gui)" />
+             <arg name="rviz_gui"                    value="$(arg rviz_gui)" />
+             <arg name="robot_odom"                  value="$(arg robot_odom)" />
+             <arg name="visual_odom"                 value="$(arg visual_odom)" />
+             <arg name="local_planner"               value="$(arg local_planner)" />
+             <arg name="global_planner"              value="$(arg global_planner)"/>
+             <arg name="cmd_vel_topic"               value="$(arg cmd_vel_topic)" />
+             <arg name="global_frame"                value="$(arg global_frame)"/>
+             <arg name="odom_frame"                  value="$(arg odom_frame)"/>
+             <arg name="base_frame"                  value="$(arg base_frame)"/>
+             <arg name="footprint_frame"             value="$(arg footprint_frame)"/>
+             <arg name="stabilized_frame"            value="$(arg stabilized_frame)"/>
+             <arg name="robot_params"                value="$(arg robot_params)"/>
+             <arg name="task_params"                 value="$(arg task_params)"/>
+             <arg name="map_file"                    value="$(arg map_file)"/>
+             <arg name="max_vel_x"                   value="$(arg max_vel_x)"  />
+             <arg name="max_vel_y"                   value="$(arg max_vel_y)"  />
+             <arg name="max_vel_z"                   value="$(arg max_vel_z)"  />
+             <arg name="max_vel_yaw"                 value="$(arg max_vel_yaw)"/>
+             <arg name="max_slope"                   value="$(arg max_slope)"/>
+             <arg name="min_obs_height"              value="$(arg min_obs_height)"/>
+             <arg name="max_obs_height"              value="$(arg max_obs_height)"/>
+             <arg name="enable_voxel_layer"          value="$(arg enable_voxel_layer)"/>
+             <arg name="enable_obstacle_layer"       value="$(arg enable_obstacle_layer)"/>
+             <arg name="enable_traversability_layer" value="$(arg enable_traversability_layer)"/>
+             <arg name="yaw_offset"                  value="$(arg yaw_offset)"/>
          </include>
     </group>
     <group if="$(eval robot_name == '')">
          <include file="$(find wolf_navigation_utils)/launch/include/wolf_navigation_ns.xml" >
-             <arg name="robot_name"            value="$(arg robot_name)" />
-             <arg name="prefix"                value="" />
-             <arg name="scan_topic"            value="$(arg scan_topic)"/>
-             <arg name="lidar_topic"           value="$(arg lidar_topic)"/>
-             <arg name="depth_topic"           value="$(arg depth_topic)"/>
-             <arg name="gps_topic"             value="$(arg gps_topic)" />
-             <arg name="imu_topic"             value="$(arg imu_topic)" />
-             <arg name="map_topic"             value="$(arg map_topic)" />
-             <arg name="mapping"               value="$(arg mapping)" />
-             <arg name="type"                  value="$(arg type)"/>
-             <arg name="slam"                  value="$(arg slam)"/>
-             <arg name="slope_filter"          value="$(arg slope_filter)"/>
-             <arg name="launch_odometry"       value="$(arg launch_odometry)" />
-             <arg name="launch_annotator"      value="$(arg launch_annotator)" />
-             <arg name="task_gui"              value="$(arg task_gui)" />
-             <arg name="rviz_gui"              value="$(arg rviz_gui)" />
-             <arg name="robot_odom"            value="$(arg robot_odom)" />
-             <arg name="visual_odom"           value="$(arg visual_odom)" />
-             <arg name="local_planner"         value="$(arg local_planner)" />
-             <arg name="global_planner"        value="$(arg global_planner)"/>
-             <arg name="cmd_vel_topic"         value="$(arg cmd_vel_topic)" />
-             <arg name="global_frame"          value="$(arg global_frame)"/>
-             <arg name="odom_frame"            value="$(arg odom_frame)"/>
-             <arg name="base_frame"            value="$(arg base_frame)"/>
-             <arg name="stabilized_frame"      value="$(arg stabilized_frame)"/>
-             <arg name="robot_params"          value="$(arg robot_params)"/>
-             <arg name="task_params"           value="$(arg task_params)"/>
-             <arg name="map_file"              value="$(arg map_file)"/>
-             <arg name="max_vel_x"             value="$(arg max_vel_x)"  />
-             <arg name="max_vel_y"             value="$(arg max_vel_y)"  />
-             <arg name="max_vel_z"             value="$(arg max_vel_z)"  />
-             <arg name="max_vel_yaw"           value="$(arg max_vel_yaw)"/>
-             <arg name="max_slope"             value="$(arg max_slope)"/>
-             <arg name="min_obs_height"        value="$(arg min_obs_height)"/>
-             <arg name="max_obs_height"        value="$(arg max_obs_height)"/>
-             <arg name="enable_voxel_layer"    value="$(arg enable_voxel_layer)"/>
-             <arg name="enable_obstacle_layer" value="$(arg enable_obstacle_layer)"/>
-             <arg name="yaw_offset"            value="$(arg yaw_offset)"/>
+             <arg name="robot_name"                  value="$(arg robot_name)" />
+             <arg name="prefix"                      value="" />
+             <arg name="scan_topic"                  value="$(arg scan_topic)"/>
+             <arg name="lidar_topic"                 value="$(arg lidar_topic)"/>
+             <arg name="depth_topic"                 value="$(arg depth_topic)"/>
+             <arg name="gps_topic"                   value="$(arg gps_topic)" />
+             <arg name="imu_topic"                   value="$(arg imu_topic)" />
+             <arg name="map_topic"                   value="$(arg map_topic)" />
+             <arg name="mapping"                     value="$(arg mapping)" />
+             <arg name="type"                        value="$(arg type)"/>
+             <arg name="slam"                        value="$(arg slam)"/>
+             <arg name="slope_filter"                value="$(arg slope_filter)"/>
+             <arg name="launch_odometry"             value="$(arg launch_odometry)" />
+             <arg name="launch_annotator"            value="$(arg launch_annotator)" />
+             <arg name="task_gui"                    value="$(arg task_gui)" />
+             <arg name="rviz_gui"                    value="$(arg rviz_gui)" />
+             <arg name="robot_odom"                  value="$(arg robot_odom)" />
+             <arg name="visual_odom"                 value="$(arg visual_odom)" />
+             <arg name="local_planner"               value="$(arg local_planner)" />
+             <arg name="global_planner"              value="$(arg global_planner)"/>
+             <arg name="cmd_vel_topic"               value="$(arg cmd_vel_topic)" />
+             <arg name="global_frame"                value="$(arg global_frame)"/>
+             <arg name="odom_frame"                  value="$(arg odom_frame)"/>
+             <arg name="base_frame"                  value="$(arg base_frame)"/>
+             <arg name="footprint_frame"             value="$(arg footprint_frame)"/>
+             <arg name="stabilized_frame"            value="$(arg stabilized_frame)"/>
+             <arg name="robot_params"                value="$(arg robot_params)"/>
+             <arg name="task_params"                 value="$(arg task_params)"/>
+             <arg name="map_file"                    value="$(arg map_file)"/>
+             <arg name="max_vel_x"                   value="$(arg max_vel_x)"  />
+             <arg name="max_vel_y"                   value="$(arg max_vel_y)"  />
+             <arg name="max_vel_z"                   value="$(arg max_vel_z)"  />
+             <arg name="max_vel_yaw"                 value="$(arg max_vel_yaw)"/>
+             <arg name="max_slope"                   value="$(arg max_slope)"/>
+             <arg name="min_obs_height"              value="$(arg min_obs_height)"/>
+             <arg name="max_obs_height"              value="$(arg max_obs_height)"/>
+             <arg name="enable_voxel_layer"          value="$(arg enable_voxel_layer)"/>
+             <arg name="enable_obstacle_layer"       value="$(arg enable_obstacle_layer)"/>
+             <arg name="enable_traversability_layer" value="$(arg enable_traversability_layer)"/>
+             <arg name="yaw_offset"                  value="$(arg yaw_offset)"/>
          </include>
     </group>
 

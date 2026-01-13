@@ -8,6 +8,7 @@
     <arg name="global_frame"        default=""/>
     <arg name="odom_frame"          default=""/>
     <arg name="base_frame"          default=""/>
+    <arg name="footprint_frame"     default=""/>
     <arg name="stabilized_frame"    default=""/>
     <arg name="scan_topic"          default=""/>
     <arg name="lidar_topic"         default=""/>

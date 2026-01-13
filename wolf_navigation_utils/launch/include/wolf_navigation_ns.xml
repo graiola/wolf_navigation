@@ -1,50 +1,52 @@
 <?xml version="1.0" ?>
 <launch>
 
-    <arg name="robot_name"            default=""/>
-    <arg name="prefix"                default=""/>
-    <arg name="world_name"            default=""/>
-    <arg name="scan_topic"            default=""/>
-    <arg name="lidar_topic"           default=""/>
-    <arg name="depth_topic"           default=""/>
-    <arg name="gps_topic"             default=""/>
-    <arg name="imu_topic"             default=""/>
-    <arg name="map_topic"             default=""/>
-    <arg name="mapping"               default=""/>
-    <arg name="type"                  default=""/>
-    <arg name="slam"                  default=""/>
-    <arg name="launch_odometry"       default=""/>
-    <arg name="launch_annotator"      default=""/>
-    <arg name="task_gui"              default=""/>
-    <arg name="rviz_gui"              default=""/>
-    <arg name="robot_odom"            default=""/>
-    <arg name="visual_odom"           default=""/>
-    <arg name="local_planner"         default=""/>
-    <arg name="global_planner"        default=""/>
-    <arg name="cmd_vel_topic"         default=""/>
-    <arg name="global_frame"          default=""/>
-    <arg name="odom_frame"            default=""/>
-    <arg name="base_frame"            default=""/>
-    <arg name="stabilized_frame"      default=""/>
-    <arg name="robot_params"          default=""/>
-    <arg name="task_params"           default=""/>
-    <arg name="map_file"              default=""/>
-    <arg name="max_vel_x"             default=""/>
-    <arg name="max_vel_y"             default=""/>
-    <arg name="max_vel_z"             default=""/>
-    <arg name="max_vel_yaw"           default=""/>
-    <arg name="max_slope"             default=""/>
-    <arg name="min_obs_height"        default=""/>
-    <arg name="max_obs_height"        default=""/>
-    <arg name="slope_filter"          default=""/>
-    <arg name="enable_voxel_layer"    default=""/>
-    <arg name="enable_obstacle_layer" default=""/>
-    <arg name="yaw_offset"            default=""/>
+    <arg name="robot_name"                  default=""/>
+    <arg name="prefix"                      default=""/>
+    <arg name="world_name"                  default=""/>
+    <arg name="scan_topic"                  default=""/>
+    <arg name="lidar_topic"                 default=""/>
+    <arg name="depth_topic"                 default=""/>
+    <arg name="gps_topic"                   default=""/>
+    <arg name="imu_topic"                   default=""/>
+    <arg name="map_topic"                   default=""/>
+    <arg name="mapping"                     default=""/>
+    <arg name="type"                        default=""/>
+    <arg name="slam"                        default=""/>
+    <arg name="launch_odometry"             default=""/>
+    <arg name="launch_annotator"            default=""/>
+    <arg name="task_gui"                    default=""/>
+    <arg name="rviz_gui"                    default=""/>
+    <arg name="robot_odom"                  default=""/>
+    <arg name="visual_odom"                 default=""/>
+    <arg name="local_planner"               default=""/>
+    <arg name="global_planner"              default=""/>
+    <arg name="cmd_vel_topic"               default=""/>
+    <arg name="global_frame"                default=""/>
+    <arg name="odom_frame"                  default=""/>
+    <arg name="base_frame"                  default=""/>
+    <arg name="footprint_frame"             default=""/>
+    <arg name="stabilized_frame"            default=""/>
+    <arg name="robot_params"                default=""/>
+    <arg name="task_params"                 default=""/>
+    <arg name="map_file"                    default=""/>
+    <arg name="max_vel_x"                   default=""/>
+    <arg name="max_vel_y"                   default=""/>
+    <arg name="max_vel_z"                   default=""/>
+    <arg name="max_vel_yaw"                 default=""/>
+    <arg name="max_slope"                   default=""/>
+    <arg name="min_obs_height"              default=""/>
+    <arg name="max_obs_height"              default=""/>
+    <arg name="slope_filter"                default=""/>
+    <arg name="enable_voxel_layer"          default=""/>
+    <arg name="enable_obstacle_layer"       default=""/>
+    <arg name="enable_traversability_layer" default=""/>
+    <arg name="yaw_offset"                  default=""/>
 
-    <arg name="use_2d_scan_pipeline" default="$(eval arg('type') == 'indoor')" />
+    <!--<arg name="use_2d_scan_pipeline" default="$(eval arg('type') == 'indoor')" />-->
 
     <!-- 2D LaserScan pipeline (indoor by default) -->
-    <group if="$(arg use_2d_scan_pipeline)">
+    <!-- <group if="$(arg use_2d_scan_pipeline)"> -->
 
         <!-- Optional slope filter (useful indoor) -->
         <group if="$(arg slope_filter)">
@@ -86,7 +88,7 @@
             </node>
         </group>
 
-    </group>
+    <!-- </group> -->
 
     <!-- Launch navigation -->
     <include file="$(find wolf_navigation_utils)/launch/include/type/$(arg type)_navigation.xml" >
@@ -96,6 +98,7 @@
         <arg name="global_frame"        value="$(arg global_frame)"/>
         <arg name="odom_frame"          value="$(arg odom_frame)"/>
         <arg name="base_frame"          value="$(arg base_frame)"/>
+        <arg name="footprint_frame"     value="$(arg footprint_frame)"/>
         <arg name="stabilized_frame"    value="$(arg stabilized_frame)"/>
         <arg name="scan_topic"          value="$(arg scan_topic)"/>
         <arg name="lidar_topic"         value="$(arg lidar_topic)"/>
@@ -123,7 +126,7 @@
     <node pkg="wolf_navigation_utils" type="pose_publisher_node" name="pose_publisher_node" output="screen">
         <param name="tf_prefix"    value="$(arg robot_name)"/>
         <param name="target_frame" value="$(arg base_frame)"/>
-        <param name="source_frame" value="$(arg odom_frame)"/>
+        <param name="source_frame" value="$(arg global_frame)"/>
         <param name="topic_out"    value="wolf_navigation/pose"/>
     </node>
 

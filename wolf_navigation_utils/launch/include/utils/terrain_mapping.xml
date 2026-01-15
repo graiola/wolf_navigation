@@ -48,37 +48,41 @@
           name="traversability_gridmap_to_costmap_node"
           output="screen">
 
-      <param name="in_topic"  value="/$(arg robot_name)/traversability_estimation_node/traversability_map"/>
-      <param name="out_topic" value="/$(arg robot_name)/traversability_costmap"/>
+        <param name="in_topic"  value="/$(arg robot_name)/traversability_estimation_node/traversability_map"/>
+        <param name="out_topic" value="/$(arg robot_name)/traversability_costmap"/>
+        <param name="layer"     value="traversability"/>
 
-      <param name="layer"     value="traversability"/>
+        <!-- Normalization -->
+        <param name="in_min" value="0.0"/>
+        <param name="in_max" value="1.0"/>
+        <param name="clamp_input" value="true"/>
 
-      <!-- mapping valore -> cost -->
-      <param name="in_min" value="0.0"/>
-      <param name="in_max" value="1.0"/>
+        <!-- Mapping -->
+        <param name="cost_mapping_mode" value="power"/>
+        <param name="power_exponent" value="3.0"/>
 
-      <param name="unknown_value" value="-1"/>
-      <param name="free_value" value="0"/>
-      <param name="lethal_value" value="100"/>
+        <!-- Threshold costs -->
+        <param name="use_threshold_costs" value="true"/>
 
-      <param name="free_thresh" value="0.10"/>
-      <param name="lethal_thresh" value="0.85"/>
+        <!-- 0.15 badness = still safe -->
+        <param name="soft_threshold"   value="0.15"/>
 
-      <!-- comportamento NaN (fallback) -->
-      <param name="unknown_is_lethal" value="false"/>
+        <!-- >0.45 badness = lethal -->
+        <param name="lethal_threshold" value="0.45"/>
 
-      <param name="free_unknown_radius" value="0.5"/>
-      <param name="unknown_outside_is_lethal" value="false"/>
+        <param name="free_value"   value="0"/>
+        <param name="lethal_value" value="100"/>
+        <param name="unknown_value" value="-1"/>
 
-      <!-- frame robot per la distanza (consiglio base_footprint) -->
-      <param name="robot_frame" value="$(arg robot_name)/base_footprint"/>
+        <!-- Debug -->
+        <param name="debug" value="true"/>
+        <param name="debug_throttle_sec" value="1.0"/>
 
-      <!-- frame output -->
-      <param name="out_frame" value="$(arg robot_name)/$(arg global_frame)"/>
+        <!-- Traversability is GOODNESS: 1 good, 0 bad -->
+        <param name="invert_traversability" value="true"/>
 
-      <!-- TF tuning -->
-      <param name="tf_timeout" value="0.03"/>
     </node>
+
 
 </launch>
 

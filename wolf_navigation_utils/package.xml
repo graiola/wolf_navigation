@@ -37,5 +37,7 @@
   <build_depend>cv_bridge</build_depend>
   <build_depend condition="$ai_utils_msgs_FOUND == True">ai_utils_msgs</build_depend>
   <build_depend condition="$grid_map_msgs_FOUND == True">grid_map_msgs</build_depend>
+  <build_depend condition="$grid_map_ros_FOUND == True">grid_map_ros</build_depend>
+  <build_depend condition="$grid_map_costmap_2d_FOUND == True">grid_map_costmap_2d</build_depend>
 
 </package>

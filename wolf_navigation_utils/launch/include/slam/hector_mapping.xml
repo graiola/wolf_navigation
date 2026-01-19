@@ -24,18 +24,18 @@
 
     <node pkg="hector_mapping" type="hector_mapping" name="hector_mapping" output="log">
 
-       <remap from="poseupdate" to="$(arg localization_topic)"/>
+      <remap from="poseupdate" to="$(arg localization_topic)"/>
 
-     <!-- Setting frames -->
-     <param name="odom_frame"      value="$(arg tf_prefix)/$(arg odom_frame)" if="$(eval tf_prefix != '')"/>
-     <param name="base_frame"      value="$(arg tf_prefix)/$(arg base_frame)" if="$(eval tf_prefix != '')"/>
-     <param name="footprint_frame" value="$(arg tf_prefix)/$(arg footprint_frame)" if="$(eval tf_prefix != '')"/>
-     <param name="map_frame"       value="$(arg tf_prefix)/$(arg map_frame)"  if="$(eval tf_prefix != '')"/>
- 
-     <param name="odom_frame"      value="$(arg odom_frame)" if="$(eval tf_prefix == '')"/>
-     <param name="base_frame"      value="$(arg base_frame)" if="$(eval tf_prefix == '')"/>
-     <param name="footprint_frame" value="$(arg footprint_frame)" if="$(eval tf_prefix == '')"/>
-     <param name="map_frame"       value="$(arg map_frame)"  if="$(eval tf_prefix == '')"/>
+      <!-- Setting frames -->
+      <param name="odom_frame"      value="/$(arg tf_prefix)/$(arg odom_frame)"      if="$(eval tf_prefix != '')"/>
+      <param name="base_frame"      value="/$(arg tf_prefix)/$(arg base_frame)"      if="$(eval tf_prefix != '')"/>
+      <param name="footprint_frame" value="/$(arg tf_prefix)/$(arg footprint_frame)" if="$(eval tf_prefix != '')"/>
+      <param name="map_frame"       value="/$(arg tf_prefix)/$(arg map_frame)"       if="$(eval tf_prefix != '')"/>
+
+      <param name="odom_frame"      value="$(arg odom_frame)"      if="$(eval tf_prefix == '')"/>
+      <param name="base_frame"      value="$(arg base_frame)"      if="$(eval tf_prefix == '')"/>
+      <param name="footprint_frame" value="$(arg footprint_frame)" if="$(eval tf_prefix == '')"/>
+      <param name="map_frame"       value="$(arg map_frame)"       if="$(eval tf_prefix == '')"/>
 
       <!-- Setting topics -->
       <param name="scan_topic" value="/$(arg scan_topic)" if="$(eval tf_prefix == '')"/>

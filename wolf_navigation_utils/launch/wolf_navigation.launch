@@ -12,9 +12,9 @@
     <arg name="max_slope"                     default="30"                doc="[max angle in degrees the robot can climb]"/>
     <arg name="min_obs_height"                default="0.1"               doc="[min height of an object to be considered as obstacle]"/>
     <arg name="max_obs_height"                default="1.5"               doc="[max height of an object to be considered as obstacle]"/>
-    <arg name="enable_voxel_layer"            default="false"             doc="[enable localcostmap voxel layer plugin]"/>
-    <arg name="enable_obstacle_layer"         default="true"              doc="[enable localcostmap obstacle layer plugin]"/>
-    <arg name="enable_traversability_layer"   default="false"             doc="[enable localcostmap traversability layer plugin]"/>
+    <arg name="enable_voxel_layer"            default="false"             doc="[enable local costmap voxel layer plugin]"/>
+    <arg name="enable_obstacle_layer"         default="true"              doc="[enable local and global costmap obstacle layer plugin]"/>
+    <arg name="enable_traversability_layer"   default="false"             doc="[enable local and global costmap traversability layer plugin (requires third party packages)]"/>
     <arg name="rosbag_name"                   default=""                  doc="[if not empty, enable rosbag recording with specified name]"/>
     <arg name="yaw_offset"                    default="0.0"               doc="[yaw_offset for NavSat]"/>
 
@@ -56,9 +56,9 @@
     <arg name="initial_rpy"       default="[0,0,0]" />
 
     <!-- Move base args -->
-    <arg name="local_planner"         default="teb_local_planner/TebLocalPlannerROS" doc="[dwa_local_planner/DWAPlannerROS, teb_local_planner/TebLocalPlannerROS]"/>
-    <arg name="global_planner"        default="navfn/NavfnROS" doc="[navfn/NavfnROS, global_planner/GlobalPlanner, wolf_3dnav_planner/Wolf3DNavPlanner]"/>
-    <arg name="cmd_vel_topic"         default="wolf_controller/twist" />
+    <arg name="local_planner"     default="teb_local_planner/TebLocalPlannerROS" doc="[dwa_local_planner/DWAPlannerROS, teb_local_planner/TebLocalPlannerROS]"/>
+    <arg name="global_planner"    default="navfn/NavfnROS" doc="[navfn/NavfnROS, global_planner/GlobalPlanner, wolf_3dnav_planner/Wolf3DNavPlanner]"/>
+    <arg name="cmd_vel_topic"     default="wolf_controller/twist" />
 
     <!-- Frames -->
     <arg name="global_frame"      default="map"/>

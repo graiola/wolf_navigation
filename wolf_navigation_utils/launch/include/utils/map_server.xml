@@ -6,9 +6,13 @@
     <arg name="frame_id"  default="map" />
     <!-- Map server file -->
     <arg name="map_file"  default="$(find wolf_navigation_utils)/maps/empty.yaml" />
+    <!-- Output -->
+    <arg name="output"    default="map" />
     <!-- Map loading -->
-    <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file)" respawn="false">
+    <node name="$(arg output)_server" pkg="map_server" type="map_server" args="$(arg map_file)" respawn="false">
         <param name="frame_id" value="$(arg frame_id)"                   if="$(eval tf_prefix == '')"/>
         <param name="frame_id" value="$(arg tf_prefix)/$(arg frame_id)"  if="$(eval tf_prefix != '')"/>
+
+        <remap from="map" to="$(arg output)"/>
     </node>
 </launch>

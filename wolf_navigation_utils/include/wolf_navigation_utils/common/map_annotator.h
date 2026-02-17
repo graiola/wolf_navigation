@@ -6,7 +6,7 @@
 #include <geometry_msgs/PoseStamped.h>
 #include <visualization_msgs/Marker.h>
 #include <sensor_msgs/PointCloud2.h>
-#include <ai_utils_msgs/Object.h>
+#include <wolf_msgs/Object.h>
 #include <pcl/common/centroid.h>
 #include <pcl/point_cloud.h>
 #include <pcl_conversions/pcl_conversions.h>
@@ -163,7 +163,7 @@ private:
 };
 
 
-inline sensor_msgs::PointCloud2 cropPointCloud(const sensor_msgs::PointCloud2::ConstPtr& original_pc, const ai_utils_msgs::Object& bb) {
+inline sensor_msgs::PointCloud2 cropPointCloud(const sensor_msgs::PointCloud2::ConstPtr& original_pc, const wolf_msgs::Object& bb) {
   sensor_msgs::PointCloud2 cropped_pc = *original_pc;
   int width = original_pc->width;
   int height = original_pc->height;

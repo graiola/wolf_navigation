@@ -25,7 +25,6 @@ find_package(catkin REQUIRED COMPONENTS
     wolf_msgs
     cv_bridge
     )
-find_package(ai_utils_msgs QUIET)
 find_package(OpenCV QUIET)
 
 catkin_package(
@@ -38,7 +37,6 @@ include_directories(
   ${EIGEN_INCLUDE_DIRS}
   ${catkin_INCLUDE_DIRS}
   ${OpenCV_INCLUDE_DIRS}
-  ${ai_utils_msgs_INCLUDE_DIRS}
 )
 
 # costmap library
@@ -50,8 +48,8 @@ add_library(common_utils src/common/navpoint.cpp src/common/map_saver.cpp src/co
 target_link_libraries(common_utils ${catkin_LIBRARIES})
 
 # map annotator node
-if(${ai_utils_msgs_FOUND} AND ${OpenCV_FOUND})
-    message(STATUS "Found ai_utils_msgs, creating map_annotator_node for ${PROJECT_NAME}")
+if(${OpenCV_FOUND})
+    message(STATUS "Found OpenCV, creating map_annotator_node for ${PROJECT_NAME}")
     add_executable(map_annotator_node src/nodes/map_annotator_node.cpp)
     target_link_libraries(map_annotator_node common_utils ${catkin_LIBRARIES} ${OpenCV_LIBRARIES})
     install(TARGETS map_annotator_node
@@ -60,7 +58,7 @@ if(${ai_utils_msgs_FOUND} AND ${OpenCV_FOUND})
       RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
     )
 else()
-    message(STATUS "ai_utils_msgs not found.")
+    message(STATUS "OpenCV not found.")
 endif()
 
 # slope filter node
@@ -128,4 +126,3 @@ install(
   USE_SOURCE_PERMISSIONS
   FILES_MATCHING PATTERN "*.sh"
 )
-

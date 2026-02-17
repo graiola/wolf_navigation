@@ -16,7 +16,7 @@
 #include <wolf_msgs/MapAnnotations.h>
 #include <wolf_msgs/ImageOverlay.h>
 #include <wolf_msgs/ImageOverlayArray.h>
-#include <ai_utils_msgs/ObjectArray.h>
+#include <wolf_msgs/ObjectArray.h>
 #include <wolf_controller_utils/tools.h>
 #include <wolf_navigation_utils/common/gps_map_converter.h>
 #include <wolf_navigation_utils/common/map_annotator.h>
@@ -43,7 +43,7 @@ tf2_ros::Buffer* tf_buffer_ptr;
 
 // Cached messages for non-synchronized mode
 sensor_msgs::PointCloud2::ConstPtr last_cloud;
-ai_utils_msgs::ObjectArray::ConstPtr last_bb;
+wolf_msgs::ObjectArray::ConstPtr last_bb;
 sensor_msgs::Image::ConstPtr last_image;
 
 // -------------------------------------------------------------------------
@@ -93,7 +93,7 @@ void publishMarker(int id, const geometry_msgs::Pose& pose, const std::string& l
 // -------------------------------------------------------------------------
 // Main detection processing
 void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
-  const ai_utils_msgs::ObjectArray::ConstPtr& bb_msg,
+  const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
   const sensor_msgs::Image::ConstPtr& image_msg,
   tf2_ros::Buffer& tf_buffer) {
 
@@ -247,7 +247,7 @@ void processDetection(const sensor_msgs::PointCloud2::ConstPtr& cloud_msg,
 // -------------------------------------------------------------------------
 // Non-synchronized callbacks
 void cloudCb(const sensor_msgs::PointCloud2::ConstPtr& msg) { last_cloud = msg; }
-void bbCb(const ai_utils_msgs::ObjectArray::ConstPtr& msg) { last_bb = msg; }
+void bbCb(const wolf_msgs::ObjectArray::ConstPtr& msg) { last_bb = msg; }
 void imageCb(const sensor_msgs::Image::ConstPtr& msg) { 
     last_image = msg;
     if(last_cloud && last_bb && last_image) {
@@ -300,11 +300,11 @@ int main(int argc, char *argv[]) {
   if(use_synchronizer) {
       ROS_INFO("Running in SYNCHRONIZED mode");
       message_filters::Subscriber<sensor_msgs::PointCloud2> pc_sub(nh, rgbd_pc_topic, 100);
-      message_filters::Subscriber<ai_utils_msgs::ObjectArray> bb_sub(nh, bb_topic, 100);
+      message_filters::Subscriber<wolf_msgs::ObjectArray> bb_sub(nh, bb_topic, 100);
       message_filters::Subscriber<sensor_msgs::Image> rgb_sub(nh, image_topic, 100);
 
       using SyncPolicy = message_filters::sync_policies::ApproximateTime<
-          sensor_msgs::PointCloud2, ai_utils_msgs::ObjectArray, sensor_msgs::Image>;
+          sensor_msgs::PointCloud2, wolf_msgs::ObjectArray, sensor_msgs::Image>;
       message_filters::Synchronizer<SyncPolicy> sync(SyncPolicy(10), pc_sub, bb_sub, rgb_sub);
       sync.registerCallback(boost::bind(&processDetection, _1, _2, _3, boost::ref(tf_buffer)));
 

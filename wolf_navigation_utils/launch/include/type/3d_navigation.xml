@@ -4,9 +4,12 @@
     <!-- Common args -->
     <arg name="robot_params"        default=""/>
     <arg name="robot_name"          default=""/>
+    <arg name="prefix"              default=""/>
     <arg name="global_frame"        default=""/>
     <arg name="odom_frame"          default=""/>
     <arg name="base_frame"          default=""/>
+    <arg name="footprint_frame"     default=""/>
+    <arg name="stabilized_frame"    default=""/>
     <arg name="scan_topic"          default=""/>
     <arg name="lidar_topic"         default=""/>
     <arg name="gps_topic"           default=""/>

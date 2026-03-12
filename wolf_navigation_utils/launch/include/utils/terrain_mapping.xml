@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<launch>
+
+  <!-- Args -->
+  <arg name="robot_name"       default=""/>
+  <arg name="prefix"           default=""/>
+  <arg name="robot_params"     default=""/>
+
+  <arg name="global_frame"     default="map"/>
+  <arg name="odom_frame"       default="odom"/>
+  <arg name="base_frame"       default="base_link"/>
+  <arg name="footprint_frame"  default="base_footprint"/>
+  <arg name="stabilized_frame" default="base_stabilized"/>
+
+  <arg name="lidar_topic"      default="lidar_points"/>
+  <arg name="imu_topic"        default="imu/data"/>
+
+  <!-- Output topic (relative in namespace) -->
+  <arg name="traversability_map_topic" default="traversability_map"/>
+
+  <!-- 1) Elevation mapping -->
+  <node pkg="elevation_mapping" type="elevation_mapping" name="elevation_mapping" output="screen">
+    <rosparam file="$(arg robot_params)/terrain/elevation_mapping.yaml" command="load" subst_value="true"/>
+  </node>
+
+  <!-- 2) Traversability estimation -->
+  <node pkg="traversability_estimation" type="traversability_estimation_node" name="traversability_estimation_node" output="screen">
+    <rosparam file="$(arg robot_params)/terrain/traversability/robot.yaml" command="load" subst_value="true"/>
+    <rosparam file="$(arg robot_params)/terrain/traversability/robot_filter_parameter.yaml" command="load" subst_value="true"/>
+    <rosparam file="$(arg robot_params)/terrain/traversability/robot_footprint_parameter.yaml" command="load" subst_value="true"/>
+    <param name="submap_service"   value="/$(arg robot_name)/elevation_mapping/get_submap"/>
+    <param name="robot_frame_id"   value="$(arg robot_name)/$(arg base_frame)"/>
+    <param name="map_frame_id"     value="$(arg robot_name)/$(arg global_frame)"/>
+    <remap from="traversability_map" to="$(arg traversability_map_topic)"/>
+  </node>
+
+  <!-- 3) Traversability to costmap node -->
+  <node pkg="wolf_navigation_utils" type="traversability_gridmap_to_costmap_node" name="traversability_gridmap_to_costmap_node" output="screen">
+
+    <param name="in_topic"  value="/$(arg robot_name)/traversability_estimation_node/traversability_map"/>
+    <param name="out_topic" value="/$(arg robot_name)/traversability_costmap"/>
+    <param name="layer"     value="traversability"/>
+
+    <!-- Normalization -->
+    <param name="in_min" value="0.0"/>
+    <param name="in_max" value="1.0"/>
+    <param name="clamp_input" value="true"/>
+
+    <!-- Mapping -->
+    <param name="cost_mapping_mode" value="power"/>
+    <param name="power_exponent" value="3.0"/>
+
+    <!-- Threshold costs -->
+    <param name="use_threshold_costs" value="true"/>
+
+    <!-- up to value, still safe -->
+    <param name="soft_threshold"   value="0.15"/>
+
+    <!-- if above value, lethal -->
+    <param name="lethal_threshold" value="0.45"/>
+
+    <param name="free_value"   value="0"/>
+    <param name="lethal_value" value="100"/>
+    <param name="unknown_value" value="-1"/>
+
+    <!-- Debug -->
+    <param name="debug" value="true"/>
+    <param name="debug_throttle_sec" value="1.0"/>
+
+    <!-- Traversability is GOODNESS: 1 good, 0 bad -->
+    <param name="invert_traversability" value="true"/>
+
+  </node>
+
+
+</launch>
+

@@ -1,92 +1,123 @@
 <?xml version="1.0" ?>
 <launch>
 
-    <arg name="robot_name"            default=""/>
-    <arg name="prefix"                default=""/>
-    <arg name="world_name"            default=""/>
-    <arg name="scan_topic"            default=""/>
-    <arg name="lidar_topic"           default=""/>
-    <arg name="depth_topic"           default=""/>
-    <arg name="gps_topic"             default=""/>
-    <arg name="imu_topic"             default=""/>
-    <arg name="map_topic"             default=""/>
-    <arg name="mapping"               default=""/>
-    <arg name="type"                  default=""/>
-    <arg name="slam"                  default=""/>
-    <arg name="launch_odometry"       default=""/>
-    <arg name="launch_annotator"      default=""/>
-    <arg name="task_gui"              default=""/>
-    <arg name="rviz_gui"              default=""/>
-    <arg name="robot_odom"            default=""/>
-    <arg name="visual_odom"           default=""/>
-    <arg name="local_planner"         default=""/>
-    <arg name="global_planner"        default=""/>
-    <arg name="cmd_vel_topic"         default=""/>
-    <arg name="global_frame"          default=""/>
-    <arg name="odom_frame"            default=""/>
-    <arg name="base_frame"            default=""/>
-    <arg name="stabilized_frame"      default=""/>
-    <arg name="robot_params"          default=""/>
-    <arg name="task_params"           default=""/>
-    <arg name="map_file"              default=""/>
-    <arg name="max_vel_x"             default=""/>
-    <arg name="max_vel_y"             default=""/>
-    <arg name="max_vel_z"             default=""/>
-    <arg name="max_vel_yaw"           default=""/>
-    <arg name="max_slope"             default=""/>
-    <arg name="min_obs_height"        default=""/>
-    <arg name="max_obs_height"        default=""/>
-    <arg name="slope_filter"          default=""/>
-    <arg name="enable_voxel_layer"    default=""/>
-    <arg name="enable_obstacle_layer" default=""/>
-    <arg name="yaw_offset"            default=""/>
+    <arg name="robot_name"                  default=""/>
+    <arg name="prefix"                      default=""/>
+    <arg name="world_name"                  default=""/>
+    <arg name="scan_topic"                  default=""/>
+    <arg name="lidar_topic"                 default=""/>
+    <arg name="depth_topic"                 default=""/>
+    <arg name="gps_topic"                   default=""/>
+    <arg name="imu_topic"                   default=""/>
+    <arg name="map_topic"                   default=""/>
+    <arg name="mapping"                     default=""/>
+    <arg name="type"                        default=""/>
+    <arg name="slam"                        default=""/>
+    <arg name="launch_odometry"             default=""/>
+    <arg name="launch_annotator"            default=""/>
+    <arg name="task_gui"                    default=""/>
+    <arg name="rviz_gui"                    default=""/>
+    <arg name="robot_odom"                  default=""/>
+    <arg name="visual_odom"                 default=""/>
+    <arg name="local_planner"               default=""/>
+    <arg name="global_planner"              default=""/>
+    <arg name="cmd_vel_topic"               default=""/>
+    <arg name="global_frame"                default=""/>
+    <arg name="odom_frame"                  default=""/>
+    <arg name="base_frame"                  default=""/>
+    <arg name="footprint_frame"             default=""/>
+    <arg name="stabilized_frame"            default=""/>
+    <arg name="robot_params"                default=""/>
+    <arg name="task_params"                 default=""/>
+    <arg name="map_file"                    default=""/>
+    <arg name="max_vel_x"                   default=""/>
+    <arg name="max_vel_y"                   default=""/>
+    <arg name="max_vel_z"                   default=""/>
+    <arg name="max_vel_yaw"                 default=""/>
+    <arg name="max_slope"                   default=""/>
+    <arg name="min_obs_height"              default=""/>
+    <arg name="max_obs_height"              default=""/>
+    <arg name="slope_filter"                default=""/>
+    <arg name="enable_voxel_layer"          default=""/>
+    <arg name="enable_obstacle_layer"       default=""/>
+    <arg name="enable_traversability_layer" default=""/>
+    <arg name="yaw_offset"                  default=""/>
 
-
-    <!-- Filter the lidar pointcloud (remove slopes and flatten the pointcloud to work with costmap2d) -->
+    <!-- Optional slope filter -->
     <group if="$(arg slope_filter)">
         <node pkg="wolf_navigation_utils" type="slope_filter_node" name="lidar_filter" output="screen">
-             <param name="tf_prefix"           value="$(arg robot_name)"/>
-             <param name="min_slope_angle"     value="$(eval -arg('max_slope'))"/>
-             <param name="max_slope_angle"     value="$(eval  arg('max_slope'))"/>
-             <param name="min_height"          value="0.01"/>
-             <param name="max_height"          value="10.0"/>
-             <param name="stabilized_frame"    value="$(arg stabilized_frame)"/>
-             <param name="input_cloud_topic"   value="$(arg lidar_topic)" />
-             <param name="output_cloud_topic"  value="$(arg lidar_topic)_filtered" />
+        <param name="tf_prefix"           value="$(arg robot_name)"/>
+        <param name="min_slope_angle"     value="$(eval -arg('max_slope'))"/>
+        <param name="max_slope_angle"     value="$(eval  arg('max_slope'))"/>
+        <param name="min_height"          value="0.01"/>
+        <param name="max_height"          value="10.0"/>
+        <param name="stabilized_frame"    value="$(arg stabilized_frame)"/>
+        <param name="input_cloud_topic"   value="$(arg lidar_topic)" />
+        <param name="output_cloud_topic"  value="$(arg lidar_topic)_filtered" />
         </node>
-        <!-- Convert from PointCould2 to Laserscan -->
-        <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
-            <remap from="cloud_in"     to="$(arg lidar_topic)_filtered"/>
-            <remap from="scan"         to="$(arg scan_topic)" />
-            <param name="use_inf"      value="false"/>
-            <param name="range_min"    value="0"/>
-            <param name="range_max"    value="200.0"/>
-            <param name="min_height"   value="0.0"/>
-            <param name="max_height"   value="200.0"/>
-            <param name="target_frame" value="$(arg prefix)base_flattened"/> <!-- output of slope_filter -->
+
+        <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node"
+            name="pointcloud_to_laserscan" output="screen">
+        <remap from="cloud_in" to="$(arg lidar_topic)_filtered"/>
+        <remap from="scan"     to="$(arg scan_topic)" />
+        <param name="use_inf"      value="false"/>
+        <param name="range_min"    value="0"/>
+        <param name="range_max"    value="200.0"/>
+        <param name="min_height"   value="0.0"/>
+        <param name="max_height"   value="200.0"/>
+        <param name="target_frame" value="$(arg prefix)base_flattened"/>
         </node>
     </group>
+
     <group unless="$(arg slope_filter)">
-        <!-- Convert from PointCould2 to Laserscan -->
-        <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan" output="screen">
-            <remap from="cloud_in"     to="$(arg lidar_topic)"/>
-            <remap from="scan"         to="$(arg scan_topic)" />
-            <param name="use_inf"      value="false"/>
-            <param name="range_min"    value="0"/>
-            <param name="range_max"    value="200.0"/>
-            <param name="min_height"   value="0.0"/>
-            <param name="max_height"   value="200.0"/>
-            <param name="target_frame" value="$(arg prefix)$(arg stabilized_frame)"/>
+        <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node"
+            name="pointcloud_to_laserscan" output="screen">
+        <remap from="cloud_in" to="$(arg lidar_topic)"/>
+        <remap from="scan"     to="$(arg scan_topic)" />
+        <param name="use_inf"      value="false"/>
+        <param name="range_min"    value="0"/>
+        <param name="range_max"    value="200.0"/>
+        <param name="min_height"   value="0.0"/>
+        <param name="max_height"   value="200.0"/>
+        <param name="target_frame" value="$(arg prefix)$(arg stabilized_frame)"/>
         </node>
+    </group>
+
+    <!-- Optional terrain mapping + traversability map -->
+    <group if="$(arg enable_traversability_layer)">
+        <include file="$(find wolf_navigation_utils)/launch/include/utils/terrain_mapping.xml">
+            <arg name="robot_name"       value="$(arg robot_name)"/>
+            <arg name="prefix"           value="$(arg prefix)"/>
+            <arg name="robot_params"     value="$(arg robot_params)"/>
+            <arg name="global_frame"     value="$(arg global_frame)"/>
+            <arg name="odom_frame"       value="$(arg odom_frame)"/>
+            <arg name="base_frame"       value="$(arg base_frame)"/>
+            <arg name="footprint_frame"  value="$(arg footprint_frame)"/>
+            <arg name="stabilized_frame" value="$(arg stabilized_frame)"/>
+            <arg name="lidar_topic"      value="$(arg lidar_topic)"/>
+            <arg name="imu_topic"        value="$(arg imu_topic)"/>
+        </include>
+    </group>
+    <!-- If disabled, load an empty map because traversability is loaded as a static layer -->
+    <group unless="$(arg enable_traversability_layer)">
+        <include file="$(find wolf_navigation_utils)/launch/include/utils/map_server.xml">
+            <arg name="tf_prefix"  value="$(arg robot_name)"/>
+            <arg name="frame_id"   value="$(arg global_frame)"/>
+            <arg name="map_file"   value="$(find wolf_navigation_utils)/maps/empty.yaml"/>
+            <arg name="output"     value="traversability_costmap"/>
+        </include>
     </group>
 
     <!-- Launch navigation -->
     <include file="$(find wolf_navigation_utils)/launch/include/type/$(arg type)_navigation.xml" >
         <arg name="robot_params"        value="$(arg robot_params)"/>
         <arg name="robot_name"          value="$(arg robot_name)"/>
+        <arg name="prefix"              value="$(arg prefix)"/>
         <arg name="global_frame"        value="$(arg global_frame)"/>
         <arg name="odom_frame"          value="$(arg odom_frame)"/>
         <arg name="base_frame"          value="$(arg base_frame)"/>
+        <arg name="footprint_frame"     value="$(arg footprint_frame)"/>
+        <arg name="stabilized_frame"    value="$(arg stabilized_frame)"/>
         <arg name="scan_topic"          value="$(arg scan_topic)"/>
         <arg name="lidar_topic"         value="$(arg lidar_topic)"/>
         <arg name="gps_topic"           value="$(arg gps_topic)" />
@@ -119,12 +150,12 @@
 
     <!-- Run move base -->
     <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen" clear_params="true">
-        <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="global_costmap" subst_value="true"/>
-        <rosparam file="$(arg robot_params)/common_costmap_params.yaml" command="load" ns="local_costmap"  subst_value="true"/>
-        <rosparam file="$(arg robot_params)/move_base_params.yaml"      command="load" subst_value="true"/>
-        <rosparam file="$(arg robot_params)/local_costmap_params.yaml"  command="load" subst_value="true"/>
-        <rosparam file="$(arg robot_params)/global_costmap_params.yaml" command="load" subst_value="true"/>
-        <rosparam file="$(arg robot_params)/planners_params.yaml"       command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/costmap/common_costmap_params.yaml"             command="load" ns="global_costmap" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/costmap/common_costmap_params.yaml"             command="load" ns="local_costmap"  subst_value="true"/>
+        <rosparam file="$(arg robot_params)/move_base_params.yaml"                          command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/costmap/local_costmap_params.yaml"              command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/costmap/global_costmap_params.yaml"             command="load" subst_value="true"/>
+        <rosparam file="$(arg robot_params)/planners_params.yaml"                           command="load" subst_value="true"/>
         <param name="base_local_planner"  value="$(arg local_planner)"/>
         <param name="base_global_planner" value="$(arg global_planner)"/>
         <remap from="cmd_vel"                   to="$(arg cmd_vel_topic)"/>

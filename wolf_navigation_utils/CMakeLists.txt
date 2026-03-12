@@ -25,6 +25,10 @@ find_package(catkin REQUIRED COMPONENTS
     wolf_msgs
     cv_bridge
     )
+
+find_package(grid_map_msgs QUIET)
+find_package(grid_map_ros QUIET)
+find_package(grid_map_costmap_2d QUIET)
 find_package(OpenCV QUIET)
 
 catkin_package(
@@ -37,6 +41,9 @@ include_directories(
   ${EIGEN_INCLUDE_DIRS}
   ${catkin_INCLUDE_DIRS}
   ${OpenCV_INCLUDE_DIRS}
+  ${grid_map_msgs_INCLUDE_DIRS}
+  ${grid_map_ros_INCLUDE_DIRS}
+  ${grid_map_costmap_2d_INCLUDE_DIRS}
 )
 
 # costmap library
@@ -84,6 +91,20 @@ target_link_libraries(pointcloud_merger_node ${catkin_LIBRARIES})
 # pcd reader node
 add_executable(pcd_reader_node src/nodes/pcd_reader_node.cpp)
 target_link_libraries(pcd_reader_node ${catkin_LIBRARIES})
+
+# gridmap to costmap node
+if(${grid_map_msgs_FOUND} AND ${grid_map_ros_FOUND} AND ${grid_map_costmap_2d_FOUND})
+  message(STATUS "Found grid_map_msgs, creating traversability_gridmap_to_costmap_node for ${PROJECT_NAME}")
+  add_executable(traversability_gridmap_to_costmap_node src/nodes/gridmap_to_costmap_node.cpp)
+  target_link_libraries(traversability_gridmap_to_costmap_node ${catkin_LIBRARIES} ${grid_map_msgs_LIBRARIES} ${grid_map_ros_LIBRARIES} ${grid_map_costmap_2d_LIBRARIES})
+      install(TARGETS traversability_gridmap_to_costmap_node
+      ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+      LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+      RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+    )
+else()
+    message(STATUS "grid_map_msgs not found.")
+endif()
 
 install(TARGETS common_utils costmap_utils 
                 slope_filter_node 

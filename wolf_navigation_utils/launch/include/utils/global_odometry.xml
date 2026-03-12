@@ -12,10 +12,11 @@
     <arg name="gps_topic"  default="/gps/fix" />
     <arg name="imu_topic"  default="/imu" />
 
-    <arg name="odom_frame" default="odom" />
-    <arg name="map_frame"  default="map" />
-    <arg name="base_frame" default="base_footprint" />
-    <arg name="yaw_offset" default="0.0" />
+    <arg name="odom_frame"      default="odom" />
+    <arg name="map_frame"       default="map" />
+    <arg name="base_frame"      default="base_link" />
+    <arg name="footprint_frame" default="base_footprint" />
+    <arg name="yaw_offset"      default="0.0" />
 
     <!-- KF odometry output -->
     <arg name="odom_topic"  default="/$(arg robot_name)/odom" />
@@ -33,15 +34,15 @@
     <node name="global_robot_localization" pkg="robot_localization" type="ukf_localization_node" respawn="false">
         <param name="map_frame"       value="$(arg map_frame)" />
         <param name="odom_frame"      value="$(arg odom_frame)" />
-        <param name="base_link_frame" value="$(arg base_frame)" />
+        <param name="base_link_frame" value="$(arg footprint_frame)" />
         <param name="world_frame"     value="$(arg map_frame)" />
-        <param name="imu0"            value="$(arg imu_topic)"/>
+        <param name="imu0"            value="$(arg imu_topic)" />
         <param name="odom0"           value="/$(arg robot_name)/odometry/robot"  if="$(arg robot_odom)"/>
         <param name="odom1"           value="/$(arg robot_name)/odometry/visual" if="$(arg visual_odom)"/>
         <param name="odom2"           value="/$(arg robot_name)/odometry/gps"/>
         <param name="pose0"           value="/$(arg robot_name)/pose/localization"/>
 
-        <rosparam command="load" file="$(arg robot_params)/global_odom_params.yaml" />
+        <rosparam command="load" file="$(arg robot_params)/odom/global_odom_params.yaml" />
 
         <remap from="odometry/filtered" to="$(arg odom_topic)"/>
     </node>

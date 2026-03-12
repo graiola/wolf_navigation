@@ -174,7 +174,7 @@
         <param name="odom1"              value="/$(arg robot_name)/odometry/visual"/>
         <param name="odom2"              value="/$(arg robot_name)/odometry/lidar"/>
 
-        <rosparam command="load" file="$(arg robot_params)/3d_odom_params.yaml" />
+        <rosparam command="load" file="$(arg robot_params)/odom/3d_odom_params.yaml" />
 
         <remap from="odometry/filtered" to="$(arg odom_topic)"/>
     </node>

@@ -63,6 +63,8 @@
     <include file="$(find wolf_navigation_utils)/launch/include/utils/global_odometry.xml">
          <arg name="robot_params"             value="$(arg robot_params)" />
          <arg name="robot_name"               value="$(arg robot_name)"/>
+         <arg name="robot_odom"               value="$(arg robot_odom)" />
+         <arg name="visual_odom"              value="$(arg visual_odom)" />
          <arg name="gps_topic"                value="$(arg gps_topic)" />
          <arg name="imu_topic"                value="$(arg imu_topic)" />
          <arg name="odom_frame"               value="$(arg odom_frame)" />

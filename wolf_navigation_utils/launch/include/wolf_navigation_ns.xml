@@ -7,6 +7,7 @@
     <arg name="scan_topic"                  default=""/>
     <arg name="lidar_topic"                 default=""/>
     <arg name="depth_topic"                 default=""/>
+    <arg name="camera_info_topic"           default=""/>
     <arg name="gps_topic"                   default=""/>
     <arg name="imu_topic"                   default=""/>
     <arg name="map_topic"                   default=""/>
@@ -28,6 +29,7 @@
     <arg name="footprint_frame"             default=""/>
     <arg name="stabilized_frame"            default=""/>
     <arg name="robot_params"                default=""/>
+    <arg name="wolf_pack_params_file"       default="pack_params.yaml"/>
     <arg name="task_params"                 default=""/>
     <arg name="map_file"                    default=""/>
     <arg name="max_vel_x"                   default=""/>
@@ -44,7 +46,7 @@
     <arg name="yaw_offset"                  default=""/>
 
     <!-- Load wolf pack params -->
-    <rosparam file="$(arg robot_params)/pack_params.yaml" command="load" ns="wolf_pack" subst_value="true"/>
+    <rosparam file="$(arg robot_params)/$(arg wolf_pack_params_file)" command="load" ns="wolf_pack" subst_value="true"/>
 
     <!-- Filter the lidar pointcloud (remove slopes and flatten the pointcloud to work with costmap2d) -->
     <group if="$(arg slope_filter)">
@@ -137,10 +139,11 @@
 
     <!-- Map annotator -->
     <include file="$(find wolf_navigation_utils)/launch/include/utils/map_annotator.xml" if="$(arg launch_annotator)">
-        <arg name="robot_name"  value="$(arg robot_name)" />
-        <arg name="tf_prefix"   value="$(arg prefix)" />
-        <arg name="depth_topic" value="$(arg depth_topic)" />
-        <arg name="gps_topic"   value="$(arg gps_topic)" />
+        <arg name="robot_name"        value="$(arg robot_name)" />
+        <arg name="tf_prefix"         value="$(arg prefix)" />
+        <arg name="depth_topic"       value="$(arg depth_topic)" />
+        <arg name="camera_info_topic" value="$(arg camera_info_topic)" />
+        <arg name="gps_topic"         value="$(arg gps_topic)" />
     </include>
 
     <!-- Pose publisher -->

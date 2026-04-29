@@ -23,7 +23,8 @@
     <!-- Topics -->
     <arg name="scan_topic"            default="scan"/>
     <arg name="lidar_topic"           default="lidar_points"/>
-    <arg name="depth_topic"           default="camera/depth/points"/>
+    <arg name="depth_topic"           default="camera/depth/image_raw"/>
+    <arg name="camera_info_topic"     default="camera/camera_info" />
     <arg name="gps_topic"             default="gps/fix" />
     <arg name="imu_topic"             default="trunk_imu/data" />
     <arg name="map_topic"             default="map" />
@@ -60,11 +61,13 @@
 
     <!-- Params -->
     <arg name="robot_params" default="$(eval find(arg('robot_model') + '_description') + '/params/navigation')"/>
+    <arg name="wolf_pack_params_file" default="pack_params.yaml"/>
     <arg name="task_params"  default="$(eval find(arg('robot_model') + '_description') + '/params/navigation/tasks')"/>
 
     <!-- Start navigation module -->
     <include file="$(find wolf_navigation_utils)/launch/wolf_navigation.launch">
         <arg name="robot_params"          value="$(arg robot_params)"/>
+        <arg name="wolf_pack_params_file" value="$(arg wolf_pack_params_file)"/>
         <arg name="task_params"           value="$(arg task_params)"/>
         <arg name="robot_name"            value="$(arg robot_name)"/>
         <arg name="robot_model"           value="$(arg robot_model)"/>
@@ -79,6 +82,7 @@
         <arg name="scan_topic"            value="$(arg scan_topic)"/>
         <arg name="lidar_topic"           value="$(arg lidar_topic)"/>
         <arg name="depth_topic"           value="$(arg depth_topic)"/>
+        <arg name="camera_info_topic"     value="$(arg camera_info_topic)"/>
         <arg name="gps_topic"             value="$(arg gps_topic)"/>
         <arg name="imu_topic"             value="$(arg imu_topic)"/>
         <arg name="map_topic"             value="$(arg map_topic)"/>

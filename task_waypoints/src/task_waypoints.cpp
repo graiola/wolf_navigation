@@ -51,6 +51,10 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   // Add ROS services
   add_waypoint_  = nh_.advertiseService("add_waypoint",  &TaskWaypoints::addWaypointCB, this);
   add_waypoints_ = nh_.advertiseService("add_waypoints", &TaskWaypoints::addWaypointsCB, this);
+  set_patrol_mode_srv_ = nh_.advertiseService(
+    "set_patrol_mode",
+    &TaskWaypoints::setPatrolModeCB,
+    this);
 }
 
 bool TaskWaypoints::addWaypointsCB(wolf_msgs::AddWaypointsRequest& req, wolf_msgs::AddWaypointsResponse& res)
@@ -73,6 +77,16 @@ void TaskWaypoints::setPatrolMode(bool patrol)
     waypoints_->setConnectEnds(patrol_mode_);
     waypoints_->updateConnections();
   }
+}
+
+bool TaskWaypoints::setPatrolModeCB(
+  std_srvs::SetBoolRequest& req,
+  std_srvs::SetBoolResponse& res)
+{
+  setPatrolMode(req.data);
+  res.success = true;
+  res.message = patrol_mode_ ? "patrol mode enabled" : "patrol mode disabled";
+  return true;
 }
 
 bool TaskWaypoints::addWaypointCB(wolf_msgs::AddWaypointRequest& req, wolf_msgs::AddWaypointResponse& res)

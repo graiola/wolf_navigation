@@ -27,6 +27,7 @@
 
 #include <wolf_msgs/AddWaypoint.h>
 #include <wolf_msgs/AddWaypoints.h>
+#include <std_srvs/SetBool.h>
 
 #include <wolf_navigation_utils/common/gps_map_converter.h>
 
@@ -49,6 +50,7 @@ public:
 
   bool addWaypointCB(wolf_msgs::AddWaypointRequest& req, wolf_msgs::AddWaypointResponse& res);
   bool addWaypointsCB(wolf_msgs::AddWaypointsRequest& req, wolf_msgs::AddWaypointsResponse& res);
+  bool setPatrolModeCB(std_srvs::SetBoolRequest& req, std_srvs::SetBoolResponse& res);
 
   void setPatrolMode(bool patrol);
 
@@ -84,6 +86,7 @@ private:
 
   ros::ServiceServer add_waypoint_;
   ros::ServiceServer add_waypoints_;
+  ros::ServiceServer set_patrol_mode_srv_;
 
   std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
   std::unique_ptr<tf2_ros::TransformListener> tf_listener_;
@@ -95,4 +98,3 @@ private:
 PLUGINLIB_EXPORT_CLASS(task_waypoints::TaskWaypoints, task_interface::Task)
 
 #endif
-

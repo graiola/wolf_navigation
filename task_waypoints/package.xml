@@ -15,6 +15,7 @@
 
   <depend>roscpp</depend>
   <depend>pluginlib</depend>
+  <depend>std_srvs</depend>
   <depend>robot_localization</depend>
   <depend>task_interface</depend>
   <depend>wolf_controller_utils</depend>

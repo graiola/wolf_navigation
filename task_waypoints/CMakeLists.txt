@@ -5,6 +5,7 @@ project(task_waypoints)
 find_package(catkin REQUIRED COMPONENTS
   roscpp
   pluginlib
+  std_srvs
   robot_localization
   task_interface
   wolf_controller_utils
@@ -33,6 +34,7 @@ catkin_package(
   CATKIN_DEPENDS
     roscpp
     pluginlib
+    std_srvs
     robot_localization
     task_interface
     wolf_controller_utils

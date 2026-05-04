@@ -44,6 +44,9 @@ topics:
  - name: "/$(arg robot_name)/home/update_full"
    compress: true
    rate: 10.0
+ - name: "/$(arg robot_name)/home/current"
+   compress: true
+   rate: 2.0
  - name: "/$(arg robot_name)/move_base/TebLocalPlannerROS/global_plan"
    compress: true
    rate: 1.0

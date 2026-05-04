@@ -14,6 +14,7 @@ void TaskHoming::init(const ros::NodeHandle& nh, unsigned int priority, TaskMana
   Task::init(nh,priority,task_manager,task_name);
 
   initial_home_set_ = false;
+  has_home_pose_ = false;
   battery_level_visual_ = "100%";
   battery_level_ = 100.0;
 
@@ -27,6 +28,16 @@ void TaskHoming::init(const ros::NodeHandle& nh, unsigned int priority, TaskMana
   nh_.getParam("battery_level_topic", battery_level_topic);
   std::string home_topic = "/home";
   nh_.getParam("home_topic", home_topic);
+  std::string home_pose_topic;
+  if (!nh_.getParam("home_pose_topic", home_pose_topic) || home_pose_topic.empty())
+  {
+    home_pose_topic = home_topic;
+    while (!home_pose_topic.empty() && home_pose_topic.back() == '/')
+    {
+      home_pose_topic.pop_back();
+    }
+    home_pose_topic += "/current";
+  }
 
   #ifdef RT_GUI
   if(spawn_interface_)
@@ -40,6 +51,23 @@ void TaskHoming::init(const ros::NodeHandle& nh, unsigned int priority, TaskMana
   battery_state_sub_ = nh_.subscribe(battery_state_topic, 10, &TaskHoming::batteryStateCallback, this);
   battery_level_sub_ = nh_.subscribe(battery_level_topic, 10, &TaskHoming::batteryLevelCallback, this);
   add_home_sub_ = nh_.subscribe(home_topic, 10, &TaskHoming::addHomeCallback, this);
+  home_pose_pub_ = nh_.advertise<geometry_msgs::PoseStamped>(home_pose_topic, 1, true);
+  ROS_INFO_STREAM("[TaskHoming] Publishing home pose on " << home_pose_topic);
+
+  double home_pose_publish_rate = 1.0;
+  nh_.param("home_pose_publish_rate", home_pose_publish_rate, home_pose_publish_rate);
+  if (home_pose_publish_rate > 0.0)
+  {
+    home_pose_pub_timer_ = nh_.createTimer(
+      ros::Duration(1.0 / home_pose_publish_rate),
+      &TaskHoming::publishHomePoseTimerCallback,
+      this);
+    ROS_INFO_STREAM("[TaskHoming] Re-publishing home pose at " << home_pose_publish_rate << " Hz");
+  }
+  else
+  {
+    ROS_INFO("[TaskHoming] Periodic home pose re-publish disabled (home_pose_publish_rate <= 0)");
+  }
 }
 
 TaskHoming::~TaskHoming()
@@ -141,6 +169,24 @@ void TaskHoming::addHomeCallback(const geometry_msgs::PoseStamped &home)
   home_ = std::make_shared<Navpoint>(0,goal,interactive_marker_server_,tf_prefix_+"home",0.0,1.0,0.0,false,false);
   interactive_marker_server_->insert(home_->getInteractiveMarker());
   interactive_marker_server_->applyChanges();
+
+  geometry_msgs::PoseStamped home_pose_msg = home;
+  home_pose_msg.header.stamp = ros::Time::now();
+  home_pose_msg_ = home_pose_msg;
+  has_home_pose_ = true;
+  home_pose_pub_.publish(home_pose_msg);
+}
+
+void TaskHoming::publishHomePoseTimerCallback(const ros::TimerEvent &)
+{
+  if (!has_home_pose_)
+  {
+    return;
+  }
+
+  geometry_msgs::PoseStamped republished_home_pose = home_pose_msg_;
+  republished_home_pose.header.stamp = ros::Time::now();
+  home_pose_pub_.publish(republished_home_pose);
 }
 
 

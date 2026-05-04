@@ -61,6 +61,7 @@ private:
   void batteryLevelCallback(const std_msgs::Float32::ConstPtr& msg);
 
   void addHomeCallback(const geometry_msgs::PoseStamped& home);
+  void publishHomePoseTimerCallback(const ros::TimerEvent& event);
 
   std::string battery_level_visual_;
   double battery_level_trigger_;
@@ -70,6 +71,11 @@ private:
   ros::Subscriber battery_state_sub_;
   ros::Subscriber battery_level_sub_;
   ros::Subscriber add_home_sub_;
+  ros::Publisher home_pose_pub_;
+  ros::Timer home_pose_pub_timer_;
+
+  bool has_home_pose_;
+  geometry_msgs::PoseStamped home_pose_msg_;
 
   bool initial_home_set_;
   Navpoint::Ptr home_;
@@ -83,4 +89,3 @@ private:
 PLUGINLIB_EXPORT_CLASS(task_homing::TaskHoming, task_interface::Task)
 
 #endif
-

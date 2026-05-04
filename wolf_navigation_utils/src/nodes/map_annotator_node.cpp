@@ -1,4 +1,5 @@
 #include <ros/ros.h>
+#include <ros/names.h>
 #include <message_filters/subscriber.h>
 #include <message_filters/sync_policies/approximate_time.h>
 #include <message_filters/synchronizer.h>
@@ -24,9 +25,11 @@
 #include <wolf_navigation_utils/common/map_annotator.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <cmath>
 #include <limits>
 #include <set>
+#include <string>
 #include <unordered_set>
 #include <vector>
 
@@ -55,21 +58,34 @@ double fallback_range_m = 5.0;
 int depth_min_valid_samples = 12;
 double depth_bbox_inner_ratio = 0.6;
 double depth_outlier_sigma = 2.5;
-int min_observations = 10;
+double detection_merge_radius_m = 0.75;
+bool detection_merge_require_same_label = true;
+int min_observations = 1;
 double tracker_max_update_jump_m = 1.5;
 double tracker_smoothing_alpha = 0.35;
 bool tracker_prefer_label_association = true;
+double tracker_kf_measurement_noise_m = 0.6;
+double tracker_kf_process_noise_m = 1.5;
+double tracker_mahalanobis_gate = 14.16;
+double tracker_merge_radius_m = 0.75;
 bool publish_markers = true;
 bool publish_image_overlays = true;
 bool use_synchronizer = false;
 bool enable_depthless_fallback = true;
+bool process_on_bbox = false;
+bool save_debug_crops = false;
+double max_rgb_bb_age_s = 0.0;
+std::string debug_crops_dir = "/tmp";
+std::string c2_robot_id;
 
 std::vector<std::string> white_list;
 std::unordered_set<int> saved_ids;
 
 ros::Publisher map_annotations_pub;
+ros::Publisher map_annotations_c2_pub;
 ros::Publisher marker_pub;
 ros::Publisher image_overlay_pub;
+ros::Publisher image_overlay_c2_pub;
 wolf_navigation_utils::GpsMapConverter::Ptr gps_map_converter;
 wolf_msgs::MapAnnotations map_annotations_out;
 ObjectTracker tracker;
@@ -79,6 +95,8 @@ sensor_msgs::Image::ConstPtr last_depth;
 sensor_msgs::CameraInfo::ConstPtr last_camera_info;
 wolf_msgs::ObjectArray::ConstPtr last_bb;
 sensor_msgs::Image::ConstPtr last_image;
+ros::Time last_processed_bb_stamp;
+uint32_t last_processed_bb_seq = std::numeric_limits<uint32_t>::max();
 
 struct CameraIntrinsics
 {
@@ -136,6 +154,17 @@ std::string applyTfPrefixToFrame(const std::string& frame)
   }
 
   return normalized_prefix + normalized;
+}
+
+std::string normalizeRobotId(std::string robot_id)
+{
+  while (!robot_id.empty() && robot_id.front() == '/') {
+    robot_id.erase(robot_id.begin());
+  }
+  while (!robot_id.empty() && robot_id.back() == '/') {
+    robot_id.pop_back();
+  }
+  return robot_id;
 }
 
 void publishMarker(int id, const geometry_msgs::Pose& pose, const std::string& label, bool is_active, const std::string& frame)
@@ -550,6 +579,45 @@ sensor_msgs::Image::ConstPtr getDepthForStamp(const ros::Time& image_stamp)
   return sensor_msgs::Image::ConstPtr();
 }
 
+bool areRgbAndBbCloseEnough(const ros::Time& bb_stamp, const ros::Time& image_stamp)
+{
+  if (max_rgb_bb_age_s <= 0.0 || bb_stamp.isZero() || image_stamp.isZero()) {
+    return true;
+  }
+
+  const double dt = std::fabs((bb_stamp - image_stamp).toSec());
+  if (dt <= max_rgb_bb_age_s) {
+    return true;
+  }
+
+  ROS_WARN_STREAM_THROTTLE(2.0, "Skipping detection processing because RGB and bbox are too far apart: "
+                                << dt << "s (limit " << max_rgb_bb_age_s << "s).");
+  return false;
+}
+
+bool isAlreadyProcessed(const wolf_msgs::ObjectArray::ConstPtr& bb_msg)
+{
+  if (!bb_msg) {
+    return false;
+  }
+  if (bb_msg->header.stamp.isZero() || bb_msg->header.seq == 0u) {
+    // Some detector pipelines do not populate header reliably.
+    // In this case, deduplication based on header would suppress valid updates.
+    return false;
+  }
+  return bb_msg->header.seq == last_processed_bb_seq &&
+         bb_msg->header.stamp == last_processed_bb_stamp;
+}
+
+void markProcessed(const wolf_msgs::ObjectArray::ConstPtr& bb_msg)
+{
+  if (!bb_msg) {
+    return;
+  }
+  last_processed_bb_seq = bb_msg->header.seq;
+  last_processed_bb_stamp = bb_msg->header.stamp;
+}
+
 void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
                       const sensor_msgs::Image::ConstPtr& image_msg,
                       const sensor_msgs::Image::ConstPtr& depth_msg,
@@ -575,13 +643,28 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
   std::set<int> currently_detected;
   map_annotations_out.annotations.clear();
   wolf_msgs::ImageOverlayArray overlay_array;
+  struct CandidateDetection
+  {
+    ObjectTracker::Detection detection;
+    const wolf_msgs::Object* box = nullptr;
+    float score = 0.0f;
+  };
+  std::vector<CandidateDetection> detection_candidates;
+  detection_candidates.reserve(bb_msg->array.size());
 
+  const ros::Time tracker_stamp =
+    !bb_msg->header.stamp.isZero() ? bb_msg->header.stamp :
+    (!image_msg->header.stamp.isZero() ? image_msg->header.stamp : ros::Time::now());
+
+  bool overlay_enabled = publish_image_overlays;
   cv_bridge::CvImagePtr cv_ptr;
-  try {
-    cv_ptr = cv_bridge::toCvCopy(image_msg, sensor_msgs::image_encodings::BGR8);
-  } catch (cv_bridge::Exception& e) {
-    ROS_WARN_STREAM("CV bridge error: " << e.what());
-    return;
+  if (overlay_enabled) {
+    try {
+      cv_ptr = cv_bridge::toCvCopy(image_msg, sensor_msgs::image_encodings::BGR8);
+    } catch (cv_bridge::Exception& e) {
+      ROS_WARN_STREAM_THROTTLE(2.0, "CV bridge error for overlays (continuing without overlays): " << e.what());
+      overlay_enabled = false;
+    }
   }
 
   for (const auto& box : bb_msg->array) {
@@ -610,17 +693,85 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
       continue;
     }
 
-    const int tracked_id = tracker.update(box.id, map_pose.pose, ros::Time::now(), box.type);
+    ObjectTracker::Detection detection;
+    detection.detector_id = box.id;
+    detection.pose = map_pose.pose;
+    detection.label = box.type;
+    CandidateDetection candidate;
+    candidate.detection = detection;
+    candidate.box = &box;
+    candidate.score = box.score;
+    detection_candidates.push_back(candidate);
+  }
+
+  std::vector<CandidateDetection> filtered_candidates;
+  if (detection_merge_radius_m > 0.0 && detection_candidates.size() > 1) {
+    std::vector<size_t> order;
+    order.reserve(detection_candidates.size());
+    for (size_t i = 0; i < detection_candidates.size(); ++i) {
+      order.push_back(i);
+    }
+    std::sort(order.begin(), order.end(), [&](size_t a, size_t b) {
+      return detection_candidates[a].score > detection_candidates[b].score;
+    });
+
+    for (const size_t idx : order) {
+      const CandidateDetection& candidate = detection_candidates[idx];
+      bool merged = false;
+      for (auto& kept : filtered_candidates) {
+        if (detection_merge_require_same_label &&
+            !candidate.detection.label.empty() &&
+            !kept.detection.label.empty() &&
+            candidate.detection.label != kept.detection.label) {
+          continue;
+        }
+
+        const double dx = candidate.detection.pose.position.x - kept.detection.pose.position.x;
+        const double dy = candidate.detection.pose.position.y - kept.detection.pose.position.y;
+        const double dz = candidate.detection.pose.position.z - kept.detection.pose.position.z;
+        const double dist = std::sqrt(dx * dx + dy * dy + dz * dz);
+        if (dist <= detection_merge_radius_m) {
+          merged = true;
+          if (candidate.score > kept.score) {
+            kept = candidate;
+          }
+          break;
+        }
+      }
+
+      if (!merged) {
+        filtered_candidates.push_back(candidate);
+      }
+    }
+  } else {
+    filtered_candidates = detection_candidates;
+  }
+
+  std::vector<ObjectTracker::Detection> tracker_detections;
+  std::vector<const wolf_msgs::Object*> tracker_source_boxes;
+  tracker_detections.reserve(filtered_candidates.size());
+  tracker_source_boxes.reserve(filtered_candidates.size());
+  for (const auto& candidate : filtered_candidates) {
+    tracker_detections.push_back(candidate.detection);
+    tracker_source_boxes.push_back(candidate.box);
+  }
+
+  const std::vector<int> tracked_ids = tracker.updateBatch(tracker_detections, tracker_stamp);
+  for (size_t i = 0; i < tracked_ids.size(); ++i) {
+    const int tracked_id = tracked_ids[i];
     if (tracked_id == -1) {
       continue;
     }
 
+    const wolf_msgs::Object& box = *tracker_source_boxes[i];
+    const std::string tracked_label = tracker.getLabel(tracked_id);
+    const std::string object_label = tracked_label.empty() ? box.type : tracked_label;
     currently_detected.insert(tracked_id);
 
     wolf_msgs::MapAnnotation annotation;
     annotation.pose = tracker.getPose(tracked_id);
     annotation.id = tracked_id;
-    annotation.type = box.type;
+    annotation.type = object_label;
     annotation.score = box.score;
 
     double lat = 0.0;
@@ -635,10 +786,10 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
     map_annotations_out.annotations.push_back(annotation);
 
     if (publish_markers) {
-      publishMarker(tracked_id, annotation.pose, box.type, true, map_frame);
+      publishMarker(tracked_id, annotation.pose, object_label, true, map_frame);
     }
 
-    if (publish_image_overlays) {
+    if (overlay_enabled && cv_ptr) {
       int x = static_cast<int>(box.centroid[0] - box.size[0] / 2.0f);
       int y = static_cast<int>(box.centroid[1] - box.size[1] / 2.0f);
       int w = static_cast<int>(box.size[0]);
@@ -690,12 +841,12 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
       wolf_msgs::ImageOverlay overlay;
       overlay.id = tracked_id;
       overlay.pose = annotation.pose;
-      overlay.label = box.type;
+      overlay.label = object_label;
       overlay.image = ros_image;
       overlay_array.overlays.push_back(overlay);
 
-      if (saved_ids.find(tracked_id) == saved_ids.end()) {
-        const std::string file_path = "/tmp/" + box.type + "_" + std::to_string(tracked_id) + ".png";
+      if (save_debug_crops && saved_ids.find(tracked_id) == saved_ids.end()) {
+        const std::string file_path = debug_crops_dir + "/" + object_label + "_" + std::to_string(tracked_id) + ".png";
         try {
           cv::imwrite(file_path, cropped);
           ROS_INFO_STREAM("Saved cropped image to: " << file_path);
@@ -707,7 +858,7 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
     }
   }
 
-  for (const auto& lost : tracker.getLostObjects(ros::Time::now(), currently_detected)) {
+  for (const auto& lost : tracker.getLostObjects(tracker_stamp, currently_detected)) {
     int id = -1;
     geometry_msgs::Pose pose;
     std::string label;
@@ -722,10 +873,16 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
     map_annotations_out.header.seq++;
     map_annotations_out.header.stamp = ros::Time::now();
     map_annotations_pub.publish(map_annotations_out);
+    if (map_annotations_c2_pub) {
+      map_annotations_c2_pub.publish(map_annotations_out);
+    }
   }
 
-  if (publish_image_overlays && !overlay_array.overlays.empty()) {
+  if (overlay_enabled && !overlay_array.overlays.empty()) {
     image_overlay_pub.publish(overlay_array);
+    if (image_overlay_c2_pub) {
+      image_overlay_c2_pub.publish(overlay_array);
+    }
   }
 }
 
@@ -742,13 +899,47 @@ void cameraInfoCb(const sensor_msgs::CameraInfo::ConstPtr& msg)
 void bbCb(const wolf_msgs::ObjectArray::ConstPtr& msg)
 {
   last_bb = msg;
+  if (!process_on_bbox || use_synchronizer) {
+    return;
+  }
+
+  if (!last_image) {
+    ROS_WARN_STREAM_THROTTLE(2.0, "Received bbox but no RGB image has been received yet.");
+    return;
+  }
+
+  if (isAlreadyProcessed(msg)) {
+    return;
+  }
+
+  if (!areRgbAndBbCloseEnough(msg->header.stamp, last_image->header.stamp)) {
+    return;
+  }
+
+  processDetection(msg, last_image, getDepthForStamp(last_image->header.stamp), last_camera_info, *tf_buffer_ptr);
+  markProcessed(msg);
 }
 
 void imageCb(const sensor_msgs::Image::ConstPtr& msg)
 {
   last_image = msg;
-  if (last_bb && last_image) {
-    processDetection(last_bb, last_image, getDepthForStamp(msg->header.stamp), last_camera_info, *tf_buffer_ptr);
+
+  if (use_synchronizer) {
+    return;
+  }
+
+  if (process_on_bbox) {
+    if (last_bb && !isAlreadyProcessed(last_bb) &&
+        areRgbAndBbCloseEnough(last_bb->header.stamp, last_image->header.stamp)) {
+      processDetection(last_bb, last_image, getDepthForStamp(last_image->header.stamp), last_camera_info, *tf_buffer_ptr);
+      markProcessed(last_bb);
+    }
+    return;
+  }
+
+  if (last_bb) {
+    processDetection(last_bb, last_image, getDepthForStamp(last_image->header.stamp), last_camera_info, *tf_buffer_ptr);
+    markProcessed(last_bb);
   }
 }
 
@@ -757,6 +948,7 @@ void syncCb(const wolf_msgs::ObjectArray::ConstPtr& bb_msg, const sensor_msgs::I
   last_bb = bb_msg;
   last_image = image_msg;
   processDetection(bb_msg, image_msg, getDepthForStamp(image_msg->header.stamp), last_camera_info, *tf_buffer_ptr);
+  markProcessed(bb_msg);
 }
 }  // namespace
 
@@ -766,6 +958,8 @@ int main(int argc, char* argv[])
   ros::NodeHandle nh;
   ros::NodeHandle private_nh("~");
 
+  std::string robot_name_param;
+  private_nh.param("robot_name", robot_name_param, std::string(""));
   private_nh.param("tf_prefix", tf_prefix, std::string(""));
   wolf_controller_utils::fixTFprefix(tf_prefix);
   private_nh.param("map_frame", map_frame, std::string("map"));
@@ -779,9 +973,13 @@ int main(int argc, char* argv[])
   private_nh.param("white_list", white_list, std::vector<std::string>());
   private_nh.param("publish_markers", publish_markers, true);
   private_nh.param("publish_image_overlays", publish_image_overlays, true);
+  private_nh.param("process_on_bbox", process_on_bbox, false);
+  private_nh.param("max_rgb_bb_age_s", max_rgb_bb_age_s, 0.0);
+  private_nh.param("save_debug_crops", save_debug_crops, false);
+  private_nh.param("debug_crops_dir", debug_crops_dir, std::string("/tmp"));
   private_nh.param("lost_object_timeout", lost_object_timeout, -1.0);
   private_nh.param("duplicate_radius", duplicate_radius, 3.0);
-  private_nh.param("min_observations", min_observations, 10);
+  private_nh.param("min_observations", min_observations, 1);
   private_nh.param("use_synchronizer", use_synchronizer, false);
   private_nh.param("depth_min_m", depth_min_m, 0.1);
   private_nh.param("depth_max_m", depth_max_m, 10.0);
@@ -794,15 +992,36 @@ int main(int argc, char* argv[])
   private_nh.param("depth_min_valid_samples", depth_min_valid_samples, 12);
   private_nh.param("depth_bbox_inner_ratio", depth_bbox_inner_ratio, 0.6);
   private_nh.param("depth_outlier_sigma", depth_outlier_sigma, 2.5);
+  private_nh.param("detection_merge_radius_m", detection_merge_radius_m, 0.75);
+  private_nh.param("detection_merge_require_same_label", detection_merge_require_same_label, true);
   private_nh.param("tracker_max_update_jump_m", tracker_max_update_jump_m, 1.5);
   private_nh.param("tracker_smoothing_alpha", tracker_smoothing_alpha, 0.35);
   private_nh.param("tracker_prefer_label_association", tracker_prefer_label_association, true);
+  private_nh.param("tracker_kf_measurement_noise_m", tracker_kf_measurement_noise_m, 0.6);
+  private_nh.param("tracker_kf_process_noise_m", tracker_kf_process_noise_m, 1.5);
+  private_nh.param("tracker_mahalanobis_gate", tracker_mahalanobis_gate, 14.16);
+  private_nh.param("tracker_merge_radius_m", tracker_merge_radius_m, 0.75);
+  private_nh.param("c2_robot_id", c2_robot_id, std::string(""));
 
   depth_min_valid_samples = std::max(1, depth_min_valid_samples);
   depth_bbox_inner_ratio = std::max(0.1, std::min(1.0, depth_bbox_inner_ratio));
   depth_outlier_sigma = std::max(0.5, depth_outlier_sigma);
+  detection_merge_radius_m = std::max(0.0, detection_merge_radius_m);
   tracker_max_update_jump_m = std::max(0.0, tracker_max_update_jump_m);
   tracker_smoothing_alpha = std::max(0.0, std::min(1.0, tracker_smoothing_alpha));
+  tracker_kf_measurement_noise_m = std::max(1e-3, tracker_kf_measurement_noise_m);
+  tracker_kf_process_noise_m = std::max(1e-3, tracker_kf_process_noise_m);
+  tracker_mahalanobis_gate = std::max(1.0, tracker_mahalanobis_gate);
+  tracker_merge_radius_m = std::max(0.0, tracker_merge_radius_m);
+  max_rgb_bb_age_s = std::max(0.0, max_rgb_bb_age_s);
+
+  if (c2_robot_id.empty()) {
+    c2_robot_id = robot_name_param;
+  }
+  c2_robot_id = normalizeRobotId(c2_robot_id);
+  if (c2_robot_id.empty()) {
+    c2_robot_id = "robot";
+  }
 
   std::string legacy_rgbd_pc_topic;
   private_nh.param("rgbd_pc_topic", legacy_rgbd_pc_topic, std::string(""));
@@ -822,18 +1041,39 @@ int main(int argc, char* argv[])
     min_observations,
     tracker_max_update_jump_m,
     tracker_smoothing_alpha,
-    tracker_prefer_label_association);
+    tracker_prefer_label_association,
+    tracker_kf_measurement_noise_m,
+    tracker_kf_process_noise_m,
+    tracker_mahalanobis_gate,
+    tracker_merge_radius_m);
 
   tf2_ros::Buffer tf_buffer;
   tf2_ros::TransformListener tf_listener(tf_buffer);
   tf_buffer_ptr = &tf_buffer;
 
   map_annotations_pub = nh.advertise<wolf_msgs::MapAnnotations>("map_annotations", 10);
+  const std::string map_annotations_topic = ros::names::resolve("map_annotations");
+  const std::string image_overlay_topic = ros::names::resolve("image_overlays");
+  ROS_INFO_STREAM("Map annotator C2 robot id: " << c2_robot_id);
+  if (!c2_robot_id.empty()) {
+    const std::string c2_map_annotations_topic = "/" + c2_robot_id + "/map_annotations";
+    if (c2_map_annotations_topic != map_annotations_topic) {
+      map_annotations_c2_pub = nh.advertise<wolf_msgs::MapAnnotations>(c2_map_annotations_topic, 10);
+      ROS_INFO_STREAM("Publishing C2 alias for map annotations on " << c2_map_annotations_topic);
+    }
+  }
   if (publish_markers) {
     marker_pub = nh.advertise<visualization_msgs::Marker>("object_markers", 10);
   }
   if (publish_image_overlays) {
     image_overlay_pub = nh.advertise<wolf_msgs::ImageOverlayArray>("image_overlays", 10);
+    if (!c2_robot_id.empty()) {
+      const std::string c2_image_overlay_topic = "/" + c2_robot_id + "/image_overlays";
+      if (c2_image_overlay_topic != image_overlay_topic) {
+        image_overlay_c2_pub = nh.advertise<wolf_msgs::ImageOverlayArray>(c2_image_overlay_topic, 10);
+        ROS_INFO_STREAM("Publishing C2 alias for image overlays on " << c2_image_overlay_topic);
+      }
+    }
   }
 
   gps_map_converter = std::make_shared<wolf_navigation_utils::GpsMapConverter>(nh);
@@ -854,7 +1094,10 @@ int main(int argc, char* argv[])
 
     ros::spin();
   } else {
-    ROS_INFO("map_annotator running in NON-SYNCHRONIZED mode.");
+    ROS_INFO_STREAM("map_annotator running in NON-SYNCHRONIZED mode. "
+                    << "Trigger=" << (process_on_bbox ? "bbox-driven" : "image-driven")
+                    << ", max_rgb_bb_age_s=" << max_rgb_bb_age_s
+                    << ", save_debug_crops=" << (save_debug_crops ? "true" : "false"));
     ros::Subscriber bb_sub = nh.subscribe(bb_topic, 10, bbCb);
     ros::Subscriber image_sub = nh.subscribe(image_topic, 10, imageCb);
     ros::spin();

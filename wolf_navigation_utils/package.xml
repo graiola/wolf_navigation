@@ -27,14 +27,11 @@
   <build_depend>costmap_converter</build_depend>
   <build_depend>tf2</build_depend>
   <build_depend>tf2_eigen</build_depend>
-  <build_depend>message_filters</build_depend>
   <build_depend>interactive_markers</build_depend>
   <build_depend>pcl_conversions</build_depend>
   <build_depend>pcl_ros</build_depend>
   <build_depend>robot_localization</build_depend>
   <build_depend>wolf_controller_utils</build_depend>
-  <build_depend>wolf_msgs</build_depend>
-  <build_depend>cv_bridge</build_depend>
   <build_depend condition="$grid_map_msgs_FOUND == True">grid_map_msgs</build_depend>
   <build_depend condition="$grid_map_ros_FOUND == True">grid_map_ros</build_depend>
   <build_depend condition="$grid_map_costmap_2d_FOUND == True">grid_map_costmap_2d</build_depend>

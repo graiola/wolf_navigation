@@ -14,7 +14,6 @@ find_package(catkin REQUIRED COMPONENTS
     tf2
     tf2_ros
     tf2_eigen
-    message_filters
     costmap_2d
     costmap_converter
     interactive_markers
@@ -22,14 +21,11 @@ find_package(catkin REQUIRED COMPONENTS
     pcl_ros
     robot_localization
     wolf_controller_utils
-    wolf_msgs
-    cv_bridge
     )
 
 find_package(grid_map_msgs QUIET)
 find_package(grid_map_ros QUIET)
 find_package(grid_map_costmap_2d QUIET)
-find_package(OpenCV QUIET)
 
 catkin_package(
     INCLUDE_DIRS include
@@ -40,7 +36,6 @@ include_directories(
   include
   ${EIGEN_INCLUDE_DIRS}
   ${catkin_INCLUDE_DIRS}
-  ${OpenCV_INCLUDE_DIRS}
   ${grid_map_msgs_INCLUDE_DIRS}
   ${grid_map_ros_INCLUDE_DIRS}
   ${grid_map_costmap_2d_INCLUDE_DIRS}
@@ -54,19 +49,8 @@ target_link_libraries(costmap_utils ${catkin_LIBRARIES})
 add_library(common_utils src/common/navpoint.cpp src/common/map_saver.cpp src/common/gps_map_converter.cpp)
 target_link_libraries(common_utils ${catkin_LIBRARIES})
 
-# map annotator node
-if(${OpenCV_FOUND})
-    message(STATUS "Found OpenCV, creating map_annotator_node for ${PROJECT_NAME}")
-    add_executable(map_annotator_node src/nodes/map_annotator_node.cpp)
-    target_link_libraries(map_annotator_node common_utils ${catkin_LIBRARIES} ${OpenCV_LIBRARIES})
-    install(TARGETS map_annotator_node
-      ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-      LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-      RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
-    )
-else()
-    message(STATUS "OpenCV not found.")
-endif()
+# Legacy map annotator/image overlay tracking was removed from the active
+# navigation utility package. C2-level object tracking now lives in c2_mot.
 
 # slope filter node
 add_executable(slope_filter_node src/filters/slope_filter_node.cpp)

@@ -9,6 +9,7 @@ find_package(catkin REQUIRED COMPONENTS
   sensor_msgs
   task_interface
   wolf_navigation_utils
+  wolf_msgs
 )
 
 find_package(rt_gui_ros QUIET)
@@ -29,6 +30,7 @@ catkin_package(
     pluginlib
     task_interface
     wolf_navigation_utils
+  wolf_msgs
 )
 
 ###########
@@ -40,9 +42,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 ## Specify additional locations of header files
 include_directories(
+  include
+  ${CATKIN_DEVEL_PREFIX}/include
   ${catkin_INCLUDE_DIRS}
   ${rt_gui_ros_INCLUDE_DIRS}
-  include
 )
 
 add_library(task_homing

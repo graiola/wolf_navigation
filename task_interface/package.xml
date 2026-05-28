@@ -17,6 +17,7 @@
   <depend>tf2_ros</depend>
   <depend>pluginlib</depend>
   <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
   <depend>nav_msgs</depend>
   <depend>actionlib</depend>
   <depend>actionlib_msgs</depend>

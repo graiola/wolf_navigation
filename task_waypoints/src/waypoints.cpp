@@ -306,10 +306,9 @@ Navpoint* Waypoints::getWaypointById(const int& idx) const
 
 Navpoint* Waypoints::getWaypoint(const int &list_id) const
 {
-  if(list_[list_id])
-    return list_[list_id].get();
-  else
+  if(list_id < 0 || static_cast<size_t>(list_id) >= list_.size())
     return nullptr;
+  return list_[static_cast<size_t>(list_id)].get();
 }
 
 visualization_msgs::Marker Waypoints::createArrow(const int& id, const std::string& frame)
@@ -336,7 +335,7 @@ visualization_msgs::Marker Waypoints::createArrow(const int& id, const std::stri
 
 void Waypoints::cleanupConnections()
 {
-  ros::Rate rate(1);
+  //ros::Rate rate(1);
 
   visualization_msgs::MarkerArray connection;
   visualization_msgs::Marker cleanup;
@@ -346,7 +345,7 @@ void Waypoints::cleanupConnections()
   connection.markers.push_back(cleanup);
   connections_pub_.publish(connection);
 
-  rate.sleep();
+  //rate.sleep();
 }
 
 void Waypoints::updateConnections()

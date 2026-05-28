@@ -71,10 +71,10 @@ void Task::init(const ros::NodeHandle& nh, unsigned int priority, TaskManager* t
   }
   #endif
 
-  start_ = nh_.advertiseService("start", &Task::start ,this);
-  pause_ = nh_.advertiseService("pause", &Task::pause ,this);
-  reset_ = nh_.advertiseService("reset", &Task::reset ,this);
-  stop_  = nh_.advertiseService("stop",  &Task::stop  ,this);
+  start_task_ = nh_.advertiseService("start_task", &Task::startTask, this);
+  pause_task_ = nh_.advertiseService("pause_task", &Task::pauseTask, this);
+  reset_task_ = nh_.advertiseService("reset_task", &Task::resetTask, this);
+  stop_task_  = nh_.advertiseService("stop_task",  &Task::stopTask,  this);
 
   status_pub_  = nh_.advertise<std_msgs::String>("status", 10);
 }
@@ -87,24 +87,150 @@ Task::~Task()
   #endif
 }
 
+bool Task::canStart(std::string& /*reason*/) const
+{
+  return true;
+}
+
+bool Task::canPause(std::string& reason) const
+{
+  if (state_ == RUNNING)
+    return true;
+
+  if (state_ == PAUSED)
+  {
+    reason = "Task is already paused";
+    return true;
+  }
+
+  reason = "Task is not running";
+  return false;
+}
+
+bool Task::canReset(std::string& /*reason*/) const
+{
+  return true;
+}
+
+bool Task::canStop(std::string& /*reason*/) const
+{
+  return true;
+}
+
+void Task::onStartCommand()
+{
+}
+
+void Task::onPauseCommand()
+{
+}
+
+void Task::onResetCommand()
+{
+}
+
+void Task::onStopCommand()
+{
+}
+
+bool Task::startTask(std::string& message)
+{
+  std::string reason;
+  if (!canStart(reason))
+  {
+    message = reason.empty() ? "Task rejected start" : reason;
+    ROS_WARN_STREAM("[" << getTaskName() << "] Start rejected: " << message);
+    return false;
+  }
+
+  onStartCommand();
+  setTrigger(Task::RUNNING);
+  message = "Start accepted";
+  return true;
+}
+
+bool Task::pauseTask(std::string& message)
+{
+  if (state_ == PAUSED)
+  {
+    message = "Task is already paused";
+    return true;
+  }
+
+  std::string reason;
+  if (!canPause(reason))
+  {
+    message = reason.empty() ? "Task rejected pause" : reason;
+    ROS_WARN_STREAM("[" << getTaskName() << "] Pause rejected: " << message);
+    return false;
+  }
+
+  onPauseCommand();
+  setTrigger(Task::PAUSED);
+  message = "Pause accepted";
+  return true;
+}
+
+bool Task::resetTask(std::string& message)
+{
+  std::string reason;
+  if (!canReset(reason))
+  {
+    message = reason.empty() ? "Task rejected reset" : reason;
+    ROS_WARN_STREAM("[" << getTaskName() << "] Reset rejected: " << message);
+    return false;
+  }
+
+  onResetCommand();
+  setTrigger(Task::IDLE);
+  message = "Reset accepted";
+  return true;
+}
+
+bool Task::stopTask(std::string& message)
+{
+  if (state_ == IDLE || state_ == FINISHED)
+  {
+    message = "Task already stopped";
+    return true;
+  }
+
+  std::string reason;
+  if (!canStop(reason))
+  {
+    message = reason.empty() ? "Task rejected stop" : reason;
+    ROS_WARN_STREAM("[" << getTaskName() << "] Stop rejected: " << message);
+    return false;
+  }
+
+  onStopCommand();
+  setTrigger(Task::FINISHED);
+  message = "Stop accepted";
+  return true;
+}
+
 void Task::start()
 {
-  setTrigger(Task::RUNNING);
+  std::string message;
+  startTask(message);
 }
 
 void Task::pause()
 {
-  setTrigger(Task::PAUSED);
+  std::string message;
+  pauseTask(message);
 }
 
 void Task::reset()
 {
-  setTrigger(Task::IDLE);
+  std::string message;
+  resetTask(message);
 }
 
 void Task::stop()
 {
-  setTrigger(Task::FINISHED);
+  std::string message;
+  stopTask(message);
 }
 
 void Task::update(double dt)
@@ -257,27 +383,27 @@ void Task::requestToRun()
   task_manager_->requestToRun(this);
 }
 
-bool Task::start(std_srvs::Empty::Request &/*req*/, std_srvs::Empty::Response &/*res*/)
+bool Task::startTask(std_srvs::Trigger::Request &/*req*/, std_srvs::Trigger::Response &res)
 {
-  start();
+  res.success = startTask(res.message);
   return true;
 }
 
-bool Task::pause(std_srvs::Empty::Request &/*req*/, std_srvs::Empty::Response &/*res*/)
+bool Task::pauseTask(std_srvs::Trigger::Request &/*req*/, std_srvs::Trigger::Response &res)
 {
-  pause();
+  res.success = pauseTask(res.message);
   return true;
 }
 
-bool Task::reset(std_srvs::Empty::Request &/*req*/, std_srvs::Empty::Response &/*res*/)
+bool Task::resetTask(std_srvs::Trigger::Request &/*req*/, std_srvs::Trigger::Response &res)
 {
-  reset();
+  res.success = resetTask(res.message);
   return true;
 }
 
-bool Task::stop(std_srvs::Empty::Request &/*req*/, std_srvs::Empty::Response &/*res*/)
+bool Task::stopTask(std_srvs::Trigger::Request &/*req*/, std_srvs::Trigger::Response &res)
 {
-  stop();
+  res.success = stopTask(res.message);
   return true;
 }
 

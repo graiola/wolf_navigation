@@ -18,6 +18,7 @@
   <depend>std_msgs</depend>
   <depend>sensor_msgs</depend>
   <depend>wolf_navigation_utils</depend>
+  <depend>wolf_msgs</depend>
   <depend>task_interface</depend>
   <depend condition="$rt_gui_ros_FOUND == True">rt_gui_ros</depend>
 

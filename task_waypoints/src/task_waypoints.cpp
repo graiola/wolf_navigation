@@ -51,6 +51,8 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
   // Add ROS services
   add_waypoint_  = nh_.advertiseService("add_waypoint",  &TaskWaypoints::addWaypointCB, this);
   add_waypoints_ = nh_.advertiseService("add_waypoints", &TaskWaypoints::addWaypointsCB, this);
+  append_waypoint_  = nh_.advertiseService("append_waypoint",  &TaskWaypoints::appendWaypointCB, this);
+  append_waypoints_ = nh_.advertiseService("append_waypoints", &TaskWaypoints::appendWaypointsCB, this);
   set_patrol_mode_srv_ = nh_.advertiseService(
     "set_patrol_mode",
     &TaskWaypoints::setPatrolModeCB,
@@ -59,14 +61,43 @@ void TaskWaypoints::init(const ros::NodeHandle& nh, unsigned int priority, TaskM
 
 bool TaskWaypoints::addWaypointsCB(wolf_msgs::AddWaypointsRequest& req, wolf_msgs::AddWaypointsResponse& res)
 {
+  if(req.waypoints.empty())
+  {
+    ROS_WARN("[TaskWaypoints] add_waypoints rejected: empty request");
+    res.success = false;
+    return true;
+  }
+
   const auto wps = req.waypoints;
   for(unsigned int i=0; i<wps.size(); i++)
   {
-    const auto  wp = wps[i];
-    addWaypoint(wp.x,wp.y,wp.z,wp.yaw,wp.use_yaw,wp.global_coord,wp.hold,wp.header.seq);
+    const auto wp = wps[i];
+    const int id = wp.header.seq > 0 ? static_cast<int>(wp.header.seq) : -1;
+    addWaypoint(wp.x, wp.y, wp.z, wp.yaw, wp.use_yaw, wp.global_coord, wp.hold, id);
   }
+  ROS_INFO("[TaskWaypoints] add_waypoints processed %zu waypoint(s) with legacy add-or-update semantics", req.waypoints.size());
   res.success = true;
-  return res.success;
+  return true;
+}
+
+bool TaskWaypoints::appendWaypointsCB(wolf_msgs::AddWaypointsRequest& req, wolf_msgs::AddWaypointsResponse& res)
+{
+  if(req.waypoints.empty())
+  {
+    ROS_WARN("[TaskWaypoints] append_waypoints rejected: empty request");
+    res.success = false;
+    return true;
+  }
+
+  const auto wps = req.waypoints;
+  for(unsigned int i=0; i<wps.size(); i++)
+  {
+    const auto wp = wps[i];
+    addWaypoint(wp.x, wp.y, wp.z, wp.yaw, wp.use_yaw, wp.global_coord, wp.hold, -1);
+  }
+  ROS_INFO("[TaskWaypoints] append_waypoints appended %zu new waypoint(s)", req.waypoints.size());
+  res.success = true;
+  return true;
 }
 
 void TaskWaypoints::setPatrolMode(bool patrol)
@@ -92,9 +123,20 @@ bool TaskWaypoints::setPatrolModeCB(
 bool TaskWaypoints::addWaypointCB(wolf_msgs::AddWaypointRequest& req, wolf_msgs::AddWaypointResponse& res)
 {
   const auto wp = req.waypoint;
-  addWaypoint(wp.x,wp.y,wp.z,wp.yaw,wp.use_yaw,wp.global_coord,wp.hold,wp.header.seq);
+  const int id = wp.header.seq > 0 ? static_cast<int>(wp.header.seq) : -1;
+  addWaypoint(wp.x, wp.y, wp.z, wp.yaw, wp.use_yaw, wp.global_coord, wp.hold, id);
+  ROS_INFO("[TaskWaypoints] add_waypoint processed with legacy add-or-update semantics, requested id=%d", id);
   res.success = true;
-  return res.success;
+  return true;
+}
+
+bool TaskWaypoints::appendWaypointCB(wolf_msgs::AddWaypointRequest& req, wolf_msgs::AddWaypointResponse& res)
+{
+  const auto wp = req.waypoint;
+  addWaypoint(wp.x, wp.y, wp.z, wp.yaw, wp.use_yaw, wp.global_coord, wp.hold, -1);
+  ROS_INFO("[TaskWaypoints] append_waypoint appended a new waypoint");
+  res.success = true;
+  return true;
 }
 
 TaskWaypoints::~TaskWaypoints()
@@ -152,8 +194,7 @@ void TaskWaypoints::onFinished()
 
 void TaskWaypoints::entryIdle()
 {
-  ROS_INFO("[TaskWaypoints] Reset all waypoints");
-  waypoints_->removeAllWaypoints();
+  ROS_INFO("[TaskWaypoints] Idle. Keeping prepared waypoint list until reset_task/clear is requested");
 }
 
 void TaskWaypoints::entryPaused()
@@ -169,6 +210,34 @@ void TaskWaypoints::entryRunning()
 void TaskWaypoints::entryFinished()
 {
   ROS_INFO("[TaskWaypoints] Finished tracking waypoints");
+}
+
+bool TaskWaypoints::canStart(std::string& reason) const
+{
+  if (!waypoints_ || waypoints_->getNumberOfWaypoints() == 0)
+  {
+    reason = "No waypoints available";
+    return false;
+  }
+  return true;
+}
+
+void TaskWaypoints::onStartCommand()
+{
+  if(waypoints_ && waypoints_->getNumberOfWaypoints())
+  {
+    goal_ = waypoints_->getCurrentWaypointGoal();
+    pause_time_ = waypoints_->getCurrentWaypointPauseTime();
+  }
+}
+
+void TaskWaypoints::onResetCommand()
+{
+  if(waypoints_)
+  {
+    ROS_INFO("[TaskWaypoints] Reset all waypoints");
+    waypoints_->removeAllWaypoints();
+  }
 }
 
 void TaskWaypoints::addWaypoint()

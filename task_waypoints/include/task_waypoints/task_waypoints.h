@@ -50,6 +50,8 @@ public:
 
   bool addWaypointCB(wolf_msgs::AddWaypointRequest& req, wolf_msgs::AddWaypointResponse& res);
   bool addWaypointsCB(wolf_msgs::AddWaypointsRequest& req, wolf_msgs::AddWaypointsResponse& res);
+  bool appendWaypointCB(wolf_msgs::AddWaypointRequest& req, wolf_msgs::AddWaypointResponse& res);
+  bool appendWaypointsCB(wolf_msgs::AddWaypointsRequest& req, wolf_msgs::AddWaypointsResponse& res);
   bool setPatrolModeCB(std_srvs::SetBoolRequest& req, std_srvs::SetBoolResponse& res);
 
   void setPatrolMode(bool patrol);
@@ -65,6 +67,10 @@ protected:
   virtual void entryPaused() override;
   virtual void entryRunning() override;
   virtual void entryFinished() override;
+
+  virtual bool canStart(std::string& reason) const override;
+  virtual void onStartCommand() override;
+  virtual void onResetCommand() override;
 
 private:
 
@@ -86,6 +92,8 @@ private:
 
   ros::ServiceServer add_waypoint_;
   ros::ServiceServer add_waypoints_;
+  ros::ServiceServer append_waypoint_;
+  ros::ServiceServer append_waypoints_;
   ros::ServiceServer set_patrol_mode_srv_;
 
   std::unique_ptr<tf2_ros::Buffer> tf_buffer_;

@@ -1,5 +1,6 @@
 #include "task_homing/task_homing.h"
 #include <task_interface/task_manager.h>
+#include <cmath>
 
 using namespace task_interface;
 
@@ -51,6 +52,7 @@ void TaskHoming::init(const ros::NodeHandle& nh, unsigned int priority, TaskMana
   battery_state_sub_ = nh_.subscribe(battery_state_topic, 10, &TaskHoming::batteryStateCallback, this);
   battery_level_sub_ = nh_.subscribe(battery_level_topic, 10, &TaskHoming::batteryLevelCallback, this);
   add_home_sub_ = nh_.subscribe(home_topic, 10, &TaskHoming::addHomeCallback, this);
+  set_home_srv_ = nh_.advertiseService("set_home", &TaskHoming::setHomeCB, this);
   home_pose_pub_ = nh_.advertise<geometry_msgs::PoseStamped>(home_pose_topic, 1, true);
   ROS_INFO_STREAM("[TaskHoming] Publishing home pose on " << home_pose_topic);
 
@@ -135,6 +137,16 @@ void TaskHoming::entryFinished()
   ROS_INFO("[TaskHoming] Reached home navpoint");
 }
 
+bool TaskHoming::canStart(std::string& reason) const
+{
+  if (!has_home_pose_ || home_ == nullptr)
+  {
+    reason = "Home pose not set";
+    return false;
+  }
+  return true;
+}
+
 void TaskHoming::batteryStateCallback(const sensor_msgs::BatteryState::ConstPtr &msg)
 {
   // http://docs.ros.org/en/noetic/api/sensor_msgs/html/msg/BatteryState.html
@@ -152,8 +164,33 @@ void TaskHoming::batteryLevelCallback(const std_msgs::Float32::ConstPtr &msg)
     setTrigger(Task::RUNNING);
 }
 
-void TaskHoming::addHomeCallback(const geometry_msgs::PoseStamped &home)
+bool TaskHoming::hasValidHomePose(const geometry_msgs::PoseStamped& home, std::string& reason) const
 {
+  if (home.header.frame_id.empty())
+  {
+    reason = "Home pose frame_id is empty";
+    return false;
+  }
+
+  const auto& p = home.pose.position;
+  const auto& q = home.pose.orientation;
+  if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z) ||
+      !std::isfinite(q.x) || !std::isfinite(q.y) || !std::isfinite(q.z) || !std::isfinite(q.w))
+  {
+    reason = "Home pose contains non-finite values";
+    return false;
+  }
+
+  return true;
+}
+
+bool TaskHoming::setHome(const geometry_msgs::PoseStamped& home, std::string& reason)
+{
+  if (!hasValidHomePose(home, reason))
+  {
+    return false;
+  }
+
   move_base_msgs::MoveBaseGoal goal;
   // fill in the navigation goal message
   goal.target_pose.header.frame_id    = home.header.frame_id;
@@ -175,6 +212,24 @@ void TaskHoming::addHomeCallback(const geometry_msgs::PoseStamped &home)
   home_pose_msg_ = home_pose_msg;
   has_home_pose_ = true;
   home_pose_pub_.publish(home_pose_msg);
+
+  reason = "Home pose accepted";
+  return true;
+}
+
+bool TaskHoming::setHomeCB(wolf_msgs::SetPoseStampedRequest& req, wolf_msgs::SetPoseStampedResponse& res)
+{
+  res.success = setHome(req.pose, res.message);
+  return true;
+}
+
+void TaskHoming::addHomeCallback(const geometry_msgs::PoseStamped &home)
+{
+  std::string reason;
+  if (!setHome(home, reason))
+  {
+    ROS_WARN_STREAM("[TaskHoming] Rejected home pose: " << reason);
+  }
 }
 
 void TaskHoming::publishHomePoseTimerCallback(const ros::TimerEvent &)

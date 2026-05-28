@@ -27,6 +27,7 @@
 #include <geometry_msgs/TransformStamped.h>
 #include <sensor_msgs/BatteryState.h>
 #include <std_msgs/Float32.h>
+#include <wolf_msgs/SetPoseStamped.h>
 #include <pluginlib/class_list_macros.h>
 
 namespace task_homing {
@@ -55,12 +56,17 @@ protected:
   virtual void entryRunning() override;
   virtual void entryFinished() override;
 
+  virtual bool canStart(std::string& reason) const override;
+
 private:
 
   void batteryStateCallback(const sensor_msgs::BatteryState::ConstPtr& msg);
   void batteryLevelCallback(const std_msgs::Float32::ConstPtr& msg);
 
   void addHomeCallback(const geometry_msgs::PoseStamped& home);
+  bool setHomeCB(wolf_msgs::SetPoseStampedRequest& req, wolf_msgs::SetPoseStampedResponse& res);
+  bool hasValidHomePose(const geometry_msgs::PoseStamped& home, std::string& reason) const;
+  bool setHome(const geometry_msgs::PoseStamped& home, std::string& reason);
   void publishHomePoseTimerCallback(const ros::TimerEvent& event);
 
   std::string battery_level_visual_;
@@ -72,6 +78,7 @@ private:
   ros::Subscriber battery_level_sub_;
   ros::Subscriber add_home_sub_;
   ros::Publisher home_pose_pub_;
+  ros::ServiceServer set_home_srv_;
   ros::Timer home_pose_pub_timer_;
 
   bool has_home_pose_;

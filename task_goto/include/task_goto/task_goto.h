@@ -24,6 +24,7 @@
 #include <task_interface/task_interface.h>
 #include <wolf_navigation_utils/common/gps_map_converter.h>
 #include <wolf_msgs/Float32.h>
+#include <wolf_msgs/SetPoseStamped.h>
 #include <geometry_msgs/PoseStamped.h>
 #include <sensor_msgs/NavSatFix.h>
 #include <pluginlib/class_list_macros.h>
@@ -54,13 +55,19 @@ protected:
   virtual void entryRunning() override;
   virtual void entryFinished() override;
 
+  virtual bool canStart(std::string& reason) const override;
+  virtual void onResetCommand() override;
+
 private:
 
   bool setAcceptanceRadius(double radius);
 
   bool setAcceptanceRadiusCB(wolf_msgs::Float32Request& req, wolf_msgs::Float32Response& res);
+  bool setGoalCB(wolf_msgs::SetPoseStampedRequest& req, wolf_msgs::SetPoseStampedResponse& res);
 
   bool checkAcceptanceRadius(const geometry_msgs::Pose& pose);
+  bool hasValidPose(const geometry_msgs::PoseStamped& pose, std::string& reason) const;
+  bool setGoal(const geometry_msgs::PoseStamped& pose, std::string& reason, bool autostart);
 
   void poseCallback(const geometry_msgs::PoseStamped& pose);
   void gpsCallback(const sensor_msgs::NavSatFix& gps);
@@ -69,10 +76,13 @@ private:
   ros::Subscriber gps_sub_;
 
   ros::ServiceServer set_acceptance_radius_srv_;
+  ros::ServiceServer set_goal_srv_;
 
   wolf_navigation_utils::GpsMapConverter::Ptr gps_map_converter_;
 
   std::atomic<double> acceptance_radius_;
+  bool autostart_on_goal_;
+  bool goal_available_;
 
 };
 

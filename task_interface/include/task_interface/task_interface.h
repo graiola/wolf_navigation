@@ -30,7 +30,7 @@
 // ROS
 #include <ros/ros.h>
 #include <move_base_msgs/MoveBaseGoal.h>
-#include <std_srvs/Empty.h>
+#include <std_srvs/Trigger.h>
 #include <std_msgs/String.h>
 #include <tf2_ros/transform_listener.h>
 
@@ -75,6 +75,14 @@ public:
 
   void stop();
 
+  bool startTask(std::string& message);
+
+  bool pauseTask(std::string& message);
+
+  bool resetTask(std::string& message);
+
+  bool stopTask(std::string& message);
+
   const std::string& getTaskName();
 
   const move_base_msgs::MoveBaseGoal& getGoal();
@@ -92,6 +100,24 @@ public:
   virtual void entryPaused() = 0;
   virtual void entryRunning() = 0;
   virtual void entryFinished() = 0;
+
+protected:
+
+  virtual bool canStart(std::string& reason) const;
+
+  virtual bool canPause(std::string& reason) const;
+
+  virtual bool canReset(std::string& reason) const;
+
+  virtual bool canStop(std::string& reason) const;
+
+  virtual void onStartCommand();
+
+  virtual void onPauseCommand();
+
+  virtual void onResetCommand();
+
+  virtual void onStopCommand();
 
 protected:
 
@@ -129,18 +155,18 @@ private:
 
   bool entry_executed_;
 
-  bool start(std_srvs::Empty::Request& req, std_srvs::Empty::Response& res);
+  bool startTask(std_srvs::Trigger::Request& req, std_srvs::Trigger::Response& res);
 
-  bool pause(std_srvs::Empty::Request& req, std_srvs::Empty::Response& res);
+  bool pauseTask(std_srvs::Trigger::Request& req, std_srvs::Trigger::Response& res);
 
-  bool reset(std_srvs::Empty::Request& req, std_srvs::Empty::Response& res);
+  bool resetTask(std_srvs::Trigger::Request& req, std_srvs::Trigger::Response& res);
 
-  bool stop(std_srvs::Empty::Request& req, std_srvs::Empty::Response& res);
+  bool stopTask(std_srvs::Trigger::Request& req, std_srvs::Trigger::Response& res);
 
-  ros::ServiceServer start_;
-  ros::ServiceServer pause_;
-  ros::ServiceServer reset_;
-  ros::ServiceServer stop_;
+  ros::ServiceServer start_task_;
+  ros::ServiceServer pause_task_;
+  ros::ServiceServer reset_task_;
+  ros::ServiceServer stop_task_;
 
 
 };

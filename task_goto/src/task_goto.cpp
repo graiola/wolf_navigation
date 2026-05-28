@@ -1,5 +1,6 @@
 #include "task_goto/task_goto.h"
 #include <task_interface/task_manager.h>
+#include <cmath>
 
 using namespace task_interface;
 using namespace wolf_navigation_utils;
@@ -18,6 +19,9 @@ void TaskGoto::init(const ros::NodeHandle& nh, unsigned int priority, TaskManage
   nh_.getParam("gps_topic", gps_topic);
 
   acceptance_radius_ = MIN_RADIUS;
+  autostart_on_goal_ = false;
+  nh_.param("autostart_on_goal", autostart_on_goal_, autostart_on_goal_);
+  goal_available_ = false;
 
   #ifdef RT_GUI
   if(spawn_interface_)
@@ -29,6 +33,7 @@ void TaskGoto::init(const ros::NodeHandle& nh, unsigned int priority, TaskManage
 
   // Add ROS services, publishers and subscribers
   set_acceptance_radius_srv_  = nh_.advertiseService("set_acceptance_radius",  &TaskGoto::setAcceptanceRadiusCB, this);
+  set_goal_srv_ = nh_.advertiseService("set_goal", &TaskGoto::setGoalCB, this);
 
   pose_sub_ = nh_.subscribe("pose", 1, &TaskGoto::poseCallback, this);
   gps_sub_  = nh_.subscribe("gps", 1, &TaskGoto::gpsCallback, this);
@@ -74,6 +79,22 @@ void TaskGoto::entryFinished()
 {
 }
 
+bool TaskGoto::canStart(std::string& reason) const
+{
+  if (!goal_available_)
+  {
+    reason = "GOTO goal not set";
+    return false;
+  }
+  return true;
+}
+
+void TaskGoto::onResetCommand()
+{
+  goal_available_ = false;
+  pause_time_ = 0.0;
+}
+
 bool TaskGoto::setAcceptanceRadius(double radius)
 {
   if(radius >= MIN_RADIUS && radius <= MAX_RADIUS)
@@ -91,13 +112,62 @@ bool TaskGoto::setAcceptanceRadiusCB(wolf_msgs::Float32Request &req, wolf_msgs::
   return res.success;
 }
 
+bool TaskGoto::hasValidPose(const geometry_msgs::PoseStamped& pose, std::string& reason) const
+{
+  if (pose.header.frame_id.empty())
+  {
+    reason = "Pose frame_id is empty";
+    return false;
+  }
+
+  const auto& p = pose.pose.position;
+  const auto& q = pose.pose.orientation;
+  if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z) ||
+      !std::isfinite(q.x) || !std::isfinite(q.y) || !std::isfinite(q.z) || !std::isfinite(q.w))
+  {
+    reason = "Pose contains non-finite values";
+    return false;
+  }
+
+  return true;
+}
+
+bool TaskGoto::setGoal(const geometry_msgs::PoseStamped& pose, std::string& reason, bool autostart)
+{
+  if (!hasValidPose(pose, reason))
+  {
+    return false;
+  }
+
+  goal_.target_pose = pose;
+  pause_time_ = 0.0;
+  goal_available_ = true;
+
+  if (autostart)
+  {
+    setTrigger(Task::RUNNING);
+    reason = "GOTO goal accepted and started";
+  }
+  else
+  {
+    reason = "GOTO goal accepted";
+  }
+
+  return true;
+}
+
+bool TaskGoto::setGoalCB(wolf_msgs::SetPoseStampedRequest& req, wolf_msgs::SetPoseStampedResponse& res)
+{
+  res.success = setGoal(req.pose, res.message, false);
+  return true;
+}
+
 void TaskGoto::poseCallback(const geometry_msgs::PoseStamped& pose)
 {
-  if(checkAcceptanceRadius(pose.pose))
+  std::string reason;
+  if (!setGoal(pose, reason, autostart_on_goal_))
   {
-    goal_.target_pose = pose;
-    pause_time_ = 0.0;
-    setTrigger(Task::RUNNING);
+    ROS_WARN_STREAM("[TaskGoto] Rejected pose goal: " << reason);
   }
 }
 
@@ -125,11 +195,10 @@ void TaskGoto::gpsCallback(const sensor_msgs::NavSatFix& gps)
     target_pose.pose.orientation.y = q.y();
     target_pose.pose.orientation.z = q.z();
     target_pose.pose.orientation.w = q.w();
-    if(checkAcceptanceRadius(target_pose.pose))
+    std::string reason;
+    if (!setGoal(target_pose, reason, autostart_on_goal_))
     {
-      goal_.target_pose = target_pose;
-      pause_time_ = 0.0;
-      setTrigger(Task::RUNNING);
+      ROS_WARN_STREAM("[TaskGoto] Rejected GPS goal: " << reason);
     }
   }
   else

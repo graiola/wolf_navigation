@@ -235,7 +235,6 @@ void Waypoints::removeCurrentWaypoint()
   std::lock_guard<std::mutex> lk(mtx_);
   if(interactive_marker_server_->erase(list_.front()->getName()))
   {
-    //cancelGoal();
     ROS_INFO("[Waypoints] Remove current waypoint %i ", list_.front()->getId());
     interactive_marker_server_->applyChanges();
     list_.pop_front();
@@ -247,7 +246,6 @@ void Waypoints::removeCurrentWaypoint()
 void Waypoints::removeAllWaypoints()
 {
   std::lock_guard<std::mutex> lk(mtx_);
-  //cancelAllGoals();
   for(unsigned int i=0; i<list_.size(); i++)
   {
     interactive_marker_server_->erase(list_[static_cast<unsigned int>(i)]->getName());

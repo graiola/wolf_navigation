@@ -34,15 +34,12 @@
 
 // ROS
 #include <ros/ros.h>
-#include <move_base_msgs/MoveBaseAction.h>
-#include <actionlib/client/simple_action_client.h>
-#include <move_base/move_base.h>
 #include <std_srvs/Empty.h>
+#include <pluginlib/class_loader.h>
 
 // WoLF
 #include <wolf_controller_utils/tools.h>
-
-typedef actionlib::SimpleActionClient<move_base_msgs::MoveBaseAction> MoveBaseClient;
+#include <wolf_navigation_utils/move_base_execution_controller.h>
 
 namespace task_interface {
 
@@ -75,11 +72,12 @@ public:
 
       void set(Task* task) {std::lock_guard<std::mutex> lg(mtx_); task_ = task;}
       Task* get() {std::lock_guard<std::mutex> lg(mtx_); return task_;}
+      Task* get() const {std::lock_guard<std::mutex> lg(mtx_); return task_;}
 
     private:
 
       Task* task_ = nullptr;
-      std::mutex mtx_;
+      mutable std::mutex mtx_;
   };
 
   typedef std::shared_ptr<TaskManager> Ptr;
@@ -90,13 +88,34 @@ public:
 
   void loop();
 
+  // One manager iteration: admits the running task's goal to the controller
+  // before terminal evaluation, updates all tasks, and clears the running task
+  // when no task is executing. `loop()` calls this repeatedly.
+  void step(double dt);
+
   void requestToRun(Task *task);
 
   bool isGoalReached();
 
   bool isGoalAborted();
 
+  bool isGoalCancelled();
+
   bool isGoalChanged();
+
+  // True when `task` is the currently running task.
+  bool isRunning(const Task* task) const;
+
+  // Cancel the execution admitted for `task` (if it is the running task).
+  // Returns true when a backend cancel was actually issued.
+  bool cancelRunningTask(Task* task);
+
+  // Register a pre-constructed task without pluginlib (used by tests and
+  // embedded deployments). `init()` is called on the task. Fails if a task
+  // with the same name is already registered.
+  bool registerTask(const Task::Ptr& task, unsigned int priority, const std::string& task_name);
+
+  wolf_navigation_utils::MoveBaseExecutionController::Ptr getController() { return controller_; }
 
   bool loadTaskService(wolf_msgs::TaskInfo::Request& req,
                        wolf_msgs::TaskInfo::Response& res);
@@ -124,22 +143,23 @@ private:
 
   bool unloadTask(const std::string& task_name);
 
+  // Cancel the execution currently admitted to the controller, if any.
+  void cancelAdmittedExecution();
+
   std::vector<Task::Ptr> tasks_;
   RunningTask running_task_;
   Task* paused_running_task_;
-  std::shared_ptr<MoveBaseClient> move_base_;
-  move_base_msgs::MoveBaseGoal prev_goal_;
+  wolf_navigation_utils::MoveBaseExecutionController::Ptr controller_;
+
+  // The task whose goal is currently admitted to the controller and the goal
+  // revision that admission produced. Used to admit the pending goal before
+  // terminal evaluation and to target cancels at the correct execution.
+  Task* admitted_task_;
+  uint64_t admitted_revision_;
+
   double prev_distance_;
 
   double timer_;
-
-  wolf_controller_utils::Trigger goal_reached_trigger_;
-  bool goal_reached_;
-
-  wolf_controller_utils::Trigger goal_aborted_trigger_;
-  bool goal_aborted_;
-
-  bool same_goal_;
 
   std::shared_ptr<pluginlib::ClassLoader<Task> > task_loader_;
 
@@ -159,4 +179,3 @@ private:
 } // namespace
 
 #endif
-

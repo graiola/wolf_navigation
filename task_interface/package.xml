@@ -27,4 +27,6 @@
   <depend>wolf_msgs</depend>
   <depend condition="$rt_gui_ros_FOUND == True">rt_gui_ros</depend>
 
+  <test_depend>rostest</test_depend>
+
 </package>

@@ -52,7 +52,7 @@ public:
 
   friend TaskManager;
 
-  enum state_t {NONE=0,IDLE,RUNNING,PAUSED,FINISHED};
+  enum state_t {NONE=0,IDLE,RUNNING,PAUSED,FINISHED,STOPPING};
 
   typedef boost::shared_ptr<Task> Ptr;
 
@@ -95,11 +95,17 @@ public:
   virtual void onPaused() = 0;
   virtual void onRunning() = 0;
   virtual void onFinished() = 0;
+  virtual void onStopping();
 
   virtual void entryIdle() = 0;
   virtual void entryPaused() = 0;
   virtual void entryRunning() = 0;
   virtual void entryFinished() = 0;
+  virtual void entryStopping();
+
+  // True while the task owns the controller execution (RUNNING or waiting for
+  // the backend terminal acknowledgement of a stop).
+  bool isExecuting() const;
 
 protected:
 

@@ -23,6 +23,8 @@ find_package(catkin REQUIRED COMPONENTS
     robot_localization
     wolf_controller_utils
     wolf_msgs
+    actionlib
+    move_base_msgs
     cv_bridge
     )
 
@@ -51,7 +53,7 @@ add_library(costmap_utils src/costmap/costmap_client.cpp src/costmap/costmap_ser
 target_link_libraries(costmap_utils ${catkin_LIBRARIES})
 
 # utils library
-add_library(common_utils src/common/navpoint.cpp src/common/map_saver.cpp src/common/gps_map_converter.cpp)
+add_library(common_utils src/common/navpoint.cpp src/common/map_saver.cpp src/common/gps_map_converter.cpp src/common/move_base_execution_controller.cpp)
 target_link_libraries(common_utils ${catkin_LIBRARIES})
 
 # map annotator node
@@ -147,3 +149,8 @@ install(
   USE_SOURCE_PERMISSIONS
   FILES_MATCHING PATTERN "*.sh"
 )
+
+if(CATKIN_ENABLE_TESTING)
+  catkin_add_gtest(test_move_base_execution_controller test/test_move_base_execution_controller.cpp)
+  target_link_libraries(test_move_base_execution_controller common_utils ${catkin_LIBRARIES})
+endif()

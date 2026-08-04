@@ -69,6 +69,15 @@ add_executable(task_manager_node
 target_link_libraries(task_manager_node task_interface ${catkin_LIBRARIES})
 
 #############
+## Testing ##
+#############
+
+if(CATKIN_ENABLE_TESTING)
+  catkin_add_gtest(test_task_manager test/test_task_manager.cpp src/task_manager.cpp)
+  target_link_libraries(test_task_manager task_interface ${catkin_LIBRARIES})
+endif()
+
+#############
 ## Install ##
 #############
 

@@ -31,6 +31,10 @@ std::string enumToString(const Task::state_t& state)
   case Task::state_t::FINISHED:
     ret = "Finished";
     break;
+
+  case Task::state_t::STOPPING:
+    ret = "Stopping";
+    break;
   };
 
   return ret;
@@ -133,6 +137,29 @@ void Task::onStopCommand()
 {
 }
 
+bool Task::isExecuting() const
+{
+  return state_ == RUNNING || state_ == STOPPING;
+}
+
+void Task::onStopping()
+{
+  // Wait for the backend terminal acknowledgement of the admitted execution
+  // before finishing. The controller version-stamps these flags, so a result
+  // belonging to a different goal revision is never consumed here.
+  if (task_manager_ &&
+      (task_manager_->isGoalCancelled() ||
+       task_manager_->isGoalReached() ||
+       task_manager_->isGoalAborted()))
+  {
+    setTrigger(FINISHED);
+  }
+}
+
+void Task::entryStopping()
+{
+}
+
 bool Task::startTask(std::string& message)
 {
   std::string reason;
@@ -182,6 +209,10 @@ bool Task::resetTask(std::string& message)
   }
 
   onResetCommand();
+  if (task_manager_ && task_manager_->getController())
+  {
+    task_manager_->getController()->reset();
+  }
   setTrigger(Task::IDLE);
   message = "Reset accepted";
   return true;
@@ -204,7 +235,22 @@ bool Task::stopTask(std::string& message)
   }
 
   onStopCommand();
-  setTrigger(Task::FINISHED);
+
+  if (task_manager_ && task_manager_->isRunning(this))
+  {
+    // The executing task must not report finished before the backend has
+    // acknowledged the terminal outcome of the stop: transition to STOPPING
+    // and let onStopping() consume the versioned terminal flag.
+    changeState(STOPPING);
+    entry_executed_ = false;
+    if (!task_manager_->cancelRunningTask(this))
+      setTrigger(FINISHED);
+  }
+  else
+  {
+    // Not executing: there is no backend execution to stop or to wait for.
+    setTrigger(FINISHED);
+  }
   message = "Stop accepted";
   return true;
 }
@@ -308,6 +354,23 @@ void Task::update(double dt)
       state_ = IDLE;
     else if(trigger_ == RUNNING)
       requestToRun();
+
+    break;
+
+  case STOPPING:
+
+    if(!entry_executed_)
+    {
+      entryStopping();
+      entry_executed_ = true;
+    }
+
+    onStopping();
+
+    if(trigger_ == FINISHED)
+      state_ = FINISHED;
+    else if(trigger_ == IDLE)
+      state_ = IDLE;
 
     break;
   };

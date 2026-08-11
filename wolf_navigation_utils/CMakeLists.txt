@@ -145,4 +145,7 @@ install(
 if(CATKIN_ENABLE_TESTING)
   catkin_add_gtest(test_move_base_execution_controller test/test_move_base_execution_controller.cpp)
   target_link_libraries(test_move_base_execution_controller common_utils ${catkin_LIBRARIES})
+
+  catkin_add_gtest(test_map_annotation_contract test/test_map_annotation_contract.cpp)
+  target_link_libraries(test_map_annotation_contract ${catkin_LIBRARIES})
 endif()

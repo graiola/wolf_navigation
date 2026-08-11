@@ -17,6 +17,7 @@
 #include <wolf_msgs/ObjectArray.h>
 #include <wolf_navigation_utils/common/gps_map_converter.h>
 #include <wolf_navigation_utils/common/map_annotator.h>
+#include <wolf_navigation_utils/common/map_annotation_contract.h>
 
 #include <algorithm>
 #include <cstdint>
@@ -622,8 +623,26 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
   }
 
   intrinsics.frame_id = applyTfPrefixToFrame(intrinsics.frame_id);
-  if (intrinsics.frame_id.empty()) {
-    ROS_WARN_STREAM_THROTTLE(2.0, "Camera frame_id is empty, cannot localize detections.");
+  std_msgs::Header normalized_image_header = image_msg->header;
+  normalized_image_header.frame_id = applyTfPrefixToFrame(normalized_image_header.frame_id);
+  std_msgs::Header normalized_depth_header;
+  const std_msgs::Header* depth_header = nullptr;
+  if (depth_msg) {
+    normalized_depth_header = depth_msg->header;
+    normalized_depth_header.frame_id = applyTfPrefixToFrame(normalized_depth_header.frame_id);
+    depth_header = &normalized_depth_header;
+  }
+
+  std::string source_contract_error;
+  if (!wolf_navigation_utils::validateMapAnnotationSource(
+      normalized_image_header,
+      intrinsics.frame_id,
+      depth_header,
+      max_depth_age_s,
+      &source_contract_error)) {
+    ROS_WARN_STREAM_THROTTLE(
+      2.0, "Cannot localize detection because source metadata is inconsistent: "
+      << source_contract_error);
     return;
   }
 
@@ -637,6 +656,7 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
   };
   std::vector<CandidateDetection> detection_candidates;
   detection_candidates.reserve(bb_msg->array.size());
+  bool localization_failed = false;
 
   const ros::Time tracker_stamp =
     !bb_msg->header.stamp.isZero() ? bb_msg->header.stamp :
@@ -665,6 +685,7 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
     }
 
     if (!has_map_pose) {
+      localization_failed = true;
       continue;
     }
 
@@ -775,10 +796,10 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
     }
   }
 
-  if (!map_annotations_out.annotations.empty()) {
-    map_annotations_out.header.frame_id = map_frame;
-    map_annotations_out.header.seq++;
-    map_annotations_out.header.stamp = ros::Time::now();
+  if (wolf_navigation_utils::shouldPublishMapAnnotationCycle(
+      map_annotations_out.annotations.size(), localization_failed)) {
+    map_annotations_out.header = wolf_navigation_utils::makeMapAnnotationHeader(
+      map_frame, image_msg->header.stamp, map_annotations_out.header.seq + 1U);
     map_annotations_pub.publish(map_annotations_out);
     if (map_annotations_c2_pub) {
       map_annotations_c2_pub.publish(map_annotations_out);

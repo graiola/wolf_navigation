@@ -77,6 +77,102 @@ TEST(MapAnnotationContract, DoesNotReportEmptyLivenessAfterLocalizationFailure)
   EXPECT_TRUE(wolf_navigation_utils::shouldPublishMapAnnotationCycle(1U, true));
 }
 
+TEST(MapAnnotationContract, BackprojectsPixelIntoCameraOpticalFrame)
+{
+  wolf_navigation_utils::PinholeCameraModel camera;
+  camera.fx = 500.0;
+  camera.fy = 500.0;
+  camera.cx = 320.0;
+  camera.cy = 240.0;
+  camera.optical_frame = "ugv_1/camera_optical_frame";
+
+  // A detection 100 px right and 60 px below the principal point at 4 m depth.
+  const auto point = wolf_navigation_utils::backprojectPixelToCameraOptical(
+    camera, 420.0, 300.0, 4.0, ros::Time(7.5));
+
+  // Coordinates are camera-relative and truthfully declare the optical frame.
+  EXPECT_EQ(point.header.frame_id, "ugv_1/camera_optical_frame");
+  EXPECT_EQ(point.header.stamp, ros::Time(7.5));
+  EXPECT_NEAR(point.point.x, (420.0 - 320.0) * 4.0 / 500.0, 1e-9);  // 0.8 m
+  EXPECT_NEAR(point.point.y, (300.0 - 240.0) * 4.0 / 500.0, 1e-9);  // 0.48 m
+  EXPECT_NEAR(point.point.z, 4.0, 1e-9);
+}
+
+// Known-geometry proof (R03-AC1): a detection at a known pixel/depth, viewed by
+// a camera at a known map pose, must produce a map annotation whose numeric
+// position AND whose declared frame are mutually truthful at the producer
+// boundary.
+TEST(MapAnnotationContract, ProducerBoundaryPositionAndHeaderAreMutuallyTruthful)
+{
+  wolf_navigation_utils::PinholeCameraModel camera;
+  camera.fx = 500.0;
+  camera.fy = 500.0;
+  camera.cx = 320.0;
+  camera.cy = 240.0;
+  camera.optical_frame = "ugv_1/camera_optical_frame";
+
+  // Detection on the principal axis at 5 m: camera-optical point is (0, 0, 5).
+  const ros::Time measured(12.25);
+  const auto camera_point =
+    wolf_navigation_utils::backprojectPixelToCameraOptical(camera, 320.0, 240.0, 5.0, measured);
+  ASSERT_NEAR(camera_point.point.x, 0.0, 1e-9);
+  ASSERT_NEAR(camera_point.point.y, 0.0, 1e-9);
+  ASSERT_NEAR(camera_point.point.z, 5.0, 1e-9);
+
+  // Camera optical frame in map: -90 deg roll about map X, translated to
+  // (2,1,0). Under this rotation the optical +Z (forward) maps to map +Y, so a
+  // point 5 m ahead of the camera must land 5 m along map +Y from the camera
+  // origin.
+  geometry_msgs::TransformStamped optical_to_map;
+  optical_to_map.header.frame_id = "ugv_1/map";       // target / parent
+  optical_to_map.child_frame_id = "ugv_1/camera_optical_frame";  // source
+  optical_to_map.header.stamp = measured;
+  optical_to_map.transform.translation.x = 2.0;
+  optical_to_map.transform.translation.y = 1.0;
+  optical_to_map.transform.translation.z = 0.0;
+  optical_to_map.transform.rotation.x = -std::sqrt(0.5);  // sin(-45 deg)
+  optical_to_map.transform.rotation.y = 0.0;
+  optical_to_map.transform.rotation.z = 0.0;
+  optical_to_map.transform.rotation.w = std::sqrt(0.5);   // cos(-45 deg)
+
+  const auto map_point =
+    wolf_navigation_utils::transformPointToFrame(camera_point, optical_to_map);
+
+  // Header is truthful: coordinates now declare the map frame, RGB stamp kept.
+  EXPECT_EQ(map_point.header.frame_id, "ugv_1/map");
+  EXPECT_EQ(map_point.header.stamp, measured);
+
+  // Position is truthful: closed-form expected map coordinates.
+  EXPECT_NEAR(map_point.point.x, 2.0, 1e-9);
+  EXPECT_NEAR(map_point.point.y, 1.0 + 5.0, 1e-9);
+  EXPECT_NEAR(map_point.point.z, 0.0, 1e-9);
+
+  // The published annotation header is built from the resolved frame and the
+  // measurement stamp, and the frame guard confirms the two agree.
+  const auto header =
+    wolf_navigation_utils::makeMapAnnotationHeader("ugv_1/map", measured, 3U);
+  std::string reason;
+  EXPECT_TRUE(wolf_navigation_utils::validateMapAnnotationFrame(
+    header.frame_id, map_point.header.frame_id, &reason));
+  EXPECT_TRUE(reason.empty());
+}
+
+TEST(MapAnnotationContract, RejectsCoordinatesLeftInOpticalFrame)
+{
+  std::string reason;
+  // Numbers were never resolved to map: declared map frame vs optical frame.
+  EXPECT_FALSE(wolf_navigation_utils::validateMapAnnotationFrame(
+    "ugv_1/map", "ugv_1/camera_optical_frame", &reason));
+  EXPECT_NE(reason.find("does not match declared annotation frame"), std::string::npos);
+
+  EXPECT_TRUE(wolf_navigation_utils::validateMapAnnotationFrame(
+    "ugv_1/map", "ugv_1/map", &reason));
+  EXPECT_TRUE(reason.empty());
+
+  EXPECT_FALSE(wolf_navigation_utils::validateMapAnnotationFrame("ugv_1/map", "", &reason));
+  EXPECT_NE(reason.find("no source frame"), std::string::npos);
+}
+
 }  // namespace
 
 int main(int argc, char** argv)

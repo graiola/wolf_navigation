@@ -461,13 +461,22 @@ bool estimateMapPoseFromDepth(const wolf_msgs::Object& box,
     return false;
   }
 
+  wolf_navigation_utils::PinholeCameraModel camera_model;
+  camera_model.fx = intrinsics.fx;
+  camera_model.fy = intrinsics.fy;
+  camera_model.cx = intrinsics.cx;
+  camera_model.cy = intrinsics.cy;
+  camera_model.optical_frame = intrinsics.frame_id;
+  const geometry_msgs::PointStamped camera_point =
+    wolf_navigation_utils::backprojectPixelToCameraOptical(
+      camera_model, static_cast<double>(u), static_cast<double>(v), depth_m, image_msg->header.stamp);
+
   geometry_msgs::PoseStamped camera_pose;
-  camera_pose.header.stamp = image_msg->header.stamp;
-  camera_pose.header.frame_id = intrinsics.frame_id;
+  camera_pose.header = camera_point.header;
   camera_pose.pose.orientation.w = 1.0;
-  camera_pose.pose.position.x = (static_cast<double>(u) - intrinsics.cx) * depth_m / intrinsics.fx;
-  camera_pose.pose.position.y = (static_cast<double>(v) - intrinsics.cy) * depth_m / intrinsics.fy;
-  camera_pose.pose.position.z = depth_m;
+  camera_pose.pose.position.x = camera_point.point.x;
+  camera_pose.pose.position.y = camera_point.point.y;
+  camera_pose.pose.position.z = camera_point.point.z;
 
   try {
     *map_pose_out = tf_buffer.transform<geometry_msgs::PoseStamped>(camera_pose, map_frame, ros::Duration(1.0));
@@ -685,6 +694,18 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
     }
 
     if (!has_map_pose) {
+      localization_failed = true;
+      continue;
+    }
+
+    // The localized coordinates must truthfully carry the map frame they are
+    // about to be published under; a frame/number disagreement is diagnosed
+    // and dropped rather than emitted as a false map-relative annotation.
+    std::string frame_contract_error;
+    if (!wolf_navigation_utils::validateMapAnnotationFrame(
+        map_frame, map_pose.header.frame_id, &frame_contract_error)) {
+      ROS_WARN_STREAM_THROTTLE(
+        2.0, "Dropping detection with untruthful coordinate frame: " << frame_contract_error);
       localization_failed = true;
       continue;
     }

@@ -35,6 +35,17 @@ namespace wolf_navigation_utils
 // ROS-free core: single source of truth for the coordinate contract.
 // ---------------------------------------------------------------------------
 
+// Documented position tolerance (meters) for the end-to-end coordinate
+// contract (R03-AC2). After the producer resolves a detection from camera
+// optical coordinates into the robot map frame, and C2 canonicalizes that same
+// observation into the C2 map frame, the resulting canonical position must
+// agree with the closed-form geometry to within this bound. Both legs are exact
+// rigid-body transforms (the same quaternion doTransform convention used by the
+// live producer TF lookup and by the C2 normalizer), so the realized error is
+// orders of magnitude smaller than this budget; the known-geometry proofs assert
+// the composed position lands inside it.
+constexpr double kMapAnnotationPositionToleranceM = 1e-3;
+
 // Pinhole intrinsics together with the optical frame they were calibrated in.
 // The optical frame is the truthful source frame of any pixel back-projection:
 // the resulting coordinates are camera-relative, NOT map-relative.

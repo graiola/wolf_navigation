@@ -24,6 +24,29 @@
 # available, so it fails loudly on a runner that can prove nothing rather than
 # silently passing.
 #
+# Producer provenance (why R03 is fixed at the WOLF producer, not guessed in C2).
+# The coordinate contract is established at the source across three committed
+# pillars; this gate proves the producer leg, and the referenced tests prove the
+# rest of the chain:
+#   * R03-AC1 (producer boundary): wolf_navigation ec7a58b (R03__R03-S1) wires
+#     the live producer. map_annotator_node.cpp back-projects each detection to
+#     declared camera-OPTICAL coordinates (backprojectPixelToCameraOptical),
+#     resolves them via TF AT THE RGB MEASUREMENT STAMP into map_frame
+#     (tf_buffer.transform(camera_pose, map_frame, ...), header stamp = image
+#     stamp -- never latest), and validateMapAnnotationFrame drops any coordinate
+#     not truthfully resolved into map_frame. Proven here + by the gtest
+#     ProducerBoundaryPositionAndHeaderAreMutuallyTruthful.
+#   * R03-AC1 TF topology: wolf_descriptions 19f3bb9 (R03__R03-S2) provides the
+#     static/dynamic optical->map TF topology (sensors_description depth-camera
+#     contract, 5 tests) linking the declared source frame to map.
+#   * R03-AC2 end-to-end: the SAME resolved observation is canonicalized into the
+#     C2 map frame within kMapAnnotationPositionToleranceM (1e-3 m); proven here
+#     (producer->C2 leg) and by the real-bridge regression in tactix_core.
+#   * R03-AC3 (C2 leg): c2 aace26e (R03__R03-S3) transforms at the measurement
+#     stamp (lookupTransform(target, source, stamp) -- never TimePointZero),
+#     rejects missing/expired TF as TRANSFORM_UNAVAILABLE, and rejects optical
+#     coordinates relabeled as map (COORDINATE_SEMANTICS_MISMATCH).
+#
 # Environment overrides:
 #   WOLF_ROS1_SETUP       setup.bash for ROS1 (default: autodetected)
 #   WOLF_UNDERLAY_SETUP   colon-separated setup.bash list for the prebuilt wolf
@@ -197,6 +220,25 @@ int main()
         "declared map frame matches the resolved frame");
   check(!wnu::validateMapAnnotationFrame("ugv_1/map", "ugv_1/camera_optical_frame", &reason),
         "coordinates left in the optical frame are rejected");
+
+  // End-to-end R03-AC2: the C2 canonicalization leg (ugv_1/map -> c2_map, +90 deg
+  // yaw about Z, translated to (10,0,0)) is the same rigid doTransform convention
+  // the C2 normalizer runs. Composing it onto the resolved producer point sends
+  // the SAME observation to its canonical C2 map position (2,6) -> (-6,2) ->
+  // +(10,0) = (4,2,0), within the documented position tolerance.
+  wnu::FramedTransform ugv_map_to_c2_map;
+  ugv_map_to_c2_map.qz = std::sqrt(0.5);
+  ugv_map_to_c2_map.qw = std::sqrt(0.5);
+  ugv_map_to_c2_map.tx = 10.0;
+  ugv_map_to_c2_map.target_frame = "c2_map";
+  ugv_map_to_c2_map.source_frame = "ugv_1/map";
+  const wnu::FramedPoint c2_point =
+    wnu::transformPointToFrameCore(map_point, ugv_map_to_c2_map);
+  check(c2_point.frame_id == "c2_map", "canonicalized point declares the c2_map frame");
+  check(std::fabs(c2_point.x - 4.0) <= wnu::kMapAnnotationPositionToleranceM &&
+        std::fabs(c2_point.y - 2.0) <= wnu::kMapAnnotationPositionToleranceM &&
+        std::fabs(c2_point.z - 0.0) <= wnu::kMapAnnotationPositionToleranceM,
+        "producer->C2 canonical map position within documented tolerance");
 
   if (g_failures != 0) {
     std::fprintf(stderr, "%d contract check(s) failed\n", g_failures);

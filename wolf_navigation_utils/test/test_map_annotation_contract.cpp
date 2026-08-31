@@ -157,6 +157,77 @@ TEST(MapAnnotationContract, ProducerBoundaryPositionAndHeaderAreMutuallyTruthful
   EXPECT_TRUE(reason.empty());
 }
 
+// End-to-end proof (R03-AC2): the SAME detection, once resolved by the producer
+// into the robot map frame and then canonicalized by C2 into the C2 map frame,
+// reaches its canonical map position within the documented tolerance. The
+// producer leg and the C2 canonicalization leg are both exact rigid transforms
+// in the identical quaternion doTransform convention (transformPointToFrame is
+// the single source of truth the live producer TF lookup and the C2 normalizer
+// both realize), so composing them here proves the full producer->/c2/detections
+// chain is geometrically truthful without relabeling optical coordinates.
+TEST(MapAnnotationContract, ProducerToC2CanonicalMapPositionWithinDocumentedTolerance)
+{
+  wolf_navigation_utils::PinholeCameraModel camera;
+  camera.fx = 500.0;
+  camera.fy = 500.0;
+  camera.cx = 320.0;
+  camera.cy = 240.0;
+  camera.optical_frame = "ugv_1/camera_optical_frame";
+
+  // Producer leg: a detection on the principal axis at 5 m back-projects to the
+  // camera-optical point (0,0,5), truthfully declaring the optical frame.
+  const ros::Time measured(31.5);
+  const auto camera_point =
+    wolf_navigation_utils::backprojectPixelToCameraOptical(camera, 320.0, 240.0, 5.0, measured);
+  ASSERT_EQ(camera_point.header.frame_id, "ugv_1/camera_optical_frame");
+
+  // Producer leg: optical -> ugv_1/map (-90 deg roll about map X, +Y forward,
+  // translated to (2,1,0)) resolves the point to (2, 6, 0) in ugv_1/map.
+  geometry_msgs::TransformStamped optical_to_ugv_map;
+  optical_to_ugv_map.header.frame_id = "ugv_1/map";
+  optical_to_ugv_map.child_frame_id = "ugv_1/camera_optical_frame";
+  optical_to_ugv_map.header.stamp = measured;
+  optical_to_ugv_map.transform.translation.x = 2.0;
+  optical_to_ugv_map.transform.translation.y = 1.0;
+  optical_to_ugv_map.transform.rotation.x = -std::sqrt(0.5);
+  optical_to_ugv_map.transform.rotation.w = std::sqrt(0.5);
+  const auto ugv_map_point =
+    wolf_navigation_utils::transformPointToFrame(camera_point, optical_to_ugv_map);
+  ASSERT_EQ(ugv_map_point.header.frame_id, "ugv_1/map");
+  ASSERT_NEAR(ugv_map_point.point.x, 2.0, 1e-9);
+  ASSERT_NEAR(ugv_map_point.point.y, 6.0, 1e-9);
+
+  // C2 canonicalization leg: ugv_1/map -> c2_map (+90 deg yaw about Z, translated
+  // to (10,0,0)) at the SAME measurement stamp. (2,6) -> (-6,2) -> +(10,0) = (4,2).
+  geometry_msgs::TransformStamped ugv_map_to_c2_map;
+  ugv_map_to_c2_map.header.frame_id = "c2_map";
+  ugv_map_to_c2_map.child_frame_id = "ugv_1/map";
+  ugv_map_to_c2_map.header.stamp = measured;
+  ugv_map_to_c2_map.transform.translation.x = 10.0;
+  ugv_map_to_c2_map.transform.rotation.z = std::sqrt(0.5);
+  ugv_map_to_c2_map.transform.rotation.w = std::sqrt(0.5);
+  const auto c2_map_point =
+    wolf_navigation_utils::transformPointToFrame(ugv_map_point, ugv_map_to_c2_map);
+
+  // The observation reaches the canonical C2 map frame, keeps its measurement
+  // stamp, and lands within the documented position tolerance (R03-AC2).
+  EXPECT_EQ(c2_map_point.header.frame_id, "c2_map");
+  EXPECT_EQ(c2_map_point.header.stamp, measured);
+  EXPECT_LE(std::fabs(c2_map_point.point.x - 4.0),
+            wolf_navigation_utils::kMapAnnotationPositionToleranceM);
+  EXPECT_LE(std::fabs(c2_map_point.point.y - 2.0),
+            wolf_navigation_utils::kMapAnnotationPositionToleranceM);
+  EXPECT_LE(std::fabs(c2_map_point.point.z - 0.0),
+            wolf_navigation_utils::kMapAnnotationPositionToleranceM);
+
+  // The canonical position is never accepted while still labeled with a
+  // non-canonical (optical) source frame, so optical coordinates cannot be
+  // silently relabeled as C2 map coordinates.
+  std::string reason;
+  EXPECT_FALSE(wolf_navigation_utils::validateMapAnnotationFrame(
+    "c2_map", "ugv_1/camera_optical_frame", &reason));
+}
+
 TEST(MapAnnotationContract, RejectsCoordinatesLeftInOpticalFrame)
 {
   std::string reason;

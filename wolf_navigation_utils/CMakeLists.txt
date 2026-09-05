@@ -25,13 +25,11 @@ find_package(catkin REQUIRED COMPONENTS
     wolf_msgs
     actionlib
     move_base_msgs
-    cv_bridge
     )
 
 find_package(grid_map_msgs QUIET)
 find_package(grid_map_ros QUIET)
 find_package(grid_map_costmap_2d QUIET)
-find_package(OpenCV QUIET)
 
 catkin_package(
     INCLUDE_DIRS include
@@ -42,7 +40,6 @@ include_directories(
   include
   ${EIGEN_INCLUDE_DIRS}
   ${catkin_INCLUDE_DIRS}
-  ${OpenCV_INCLUDE_DIRS}
   ${grid_map_msgs_INCLUDE_DIRS}
   ${grid_map_ros_INCLUDE_DIRS}
   ${grid_map_costmap_2d_INCLUDE_DIRS}
@@ -57,18 +54,13 @@ add_library(common_utils src/common/navpoint.cpp src/common/map_saver.cpp src/co
 target_link_libraries(common_utils ${catkin_LIBRARIES})
 
 # map annotator node
-if(${OpenCV_FOUND})
-    message(STATUS "Found OpenCV, creating map_annotator_node for ${PROJECT_NAME}")
-    add_executable(map_annotator_node src/nodes/map_annotator_node.cpp)
-    target_link_libraries(map_annotator_node common_utils ${catkin_LIBRARIES} ${OpenCV_LIBRARIES})
-    install(TARGETS map_annotator_node
-      ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-      LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-      RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
-    )
-else()
-    message(STATUS "OpenCV not found.")
-endif()
+add_executable(map_annotator_node src/nodes/map_annotator_node.cpp)
+target_link_libraries(map_annotator_node common_utils ${catkin_LIBRARIES})
+install(TARGETS map_annotator_node
+  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
 
 # slope filter node
 add_executable(slope_filter_node src/filters/slope_filter_node.cpp)

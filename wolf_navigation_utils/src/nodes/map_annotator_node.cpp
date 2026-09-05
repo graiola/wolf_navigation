@@ -6,19 +6,13 @@
 #include <tf2_ros/transform_listener.h>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.h>
 
-#include <cv_bridge/cv_bridge.h>
 #include <geometry_msgs/PointStamped.h>
 #include <sensor_msgs/CameraInfo.h>
 #include <sensor_msgs/Image.h>
 #include <sensor_msgs/image_encodings.h>
 #include <visualization_msgs/Marker.h>
 
-#include <opencv2/highgui/highgui.hpp>
-#include <opencv2/imgproc/imgproc.hpp>
-
 #include <wolf_controller_utils/tools.h>
-#include <wolf_msgs/ImageOverlay.h>
-#include <wolf_msgs/ImageOverlayArray.h>
 #include <wolf_msgs/MapAnnotations.h>
 #include <wolf_msgs/ObjectArray.h>
 #include <wolf_navigation_utils/common/gps_map_converter.h>
@@ -30,7 +24,6 @@
 #include <limits>
 #include <set>
 #include <string>
-#include <unordered_set>
 #include <vector>
 
 namespace
@@ -69,23 +62,17 @@ double tracker_kf_process_noise_m = 1.5;
 double tracker_mahalanobis_gate = 14.16;
 double tracker_merge_radius_m = 0.75;
 bool publish_markers = true;
-bool publish_image_overlays = true;
 bool use_synchronizer = false;
 bool enable_depthless_fallback = true;
 bool process_on_bbox = false;
-bool save_debug_crops = false;
 double max_rgb_bb_age_s = 0.0;
-std::string debug_crops_dir = "/tmp";
 std::string c2_robot_id;
 
 std::vector<std::string> white_list;
-std::unordered_set<int> saved_ids;
 
 ros::Publisher map_annotations_pub;
 ros::Publisher map_annotations_c2_pub;
 ros::Publisher marker_pub;
-ros::Publisher image_overlay_pub;
-ros::Publisher image_overlay_c2_pub;
 wolf_navigation_utils::GpsMapConverter::Ptr gps_map_converter;
 wolf_msgs::MapAnnotations map_annotations_out;
 ObjectTracker tracker;
@@ -642,7 +629,6 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
 
   std::set<int> currently_detected;
   map_annotations_out.annotations.clear();
-  wolf_msgs::ImageOverlayArray overlay_array;
   struct CandidateDetection
   {
     ObjectTracker::Detection detection;
@@ -655,17 +641,6 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
   const ros::Time tracker_stamp =
     !bb_msg->header.stamp.isZero() ? bb_msg->header.stamp :
     (!image_msg->header.stamp.isZero() ? image_msg->header.stamp : ros::Time::now());
-
-  bool overlay_enabled = publish_image_overlays;
-  cv_bridge::CvImagePtr cv_ptr;
-  if (overlay_enabled) {
-    try {
-      cv_ptr = cv_bridge::toCvCopy(image_msg, sensor_msgs::image_encodings::BGR8);
-    } catch (cv_bridge::Exception& e) {
-      ROS_WARN_STREAM_THROTTLE(2.0, "CV bridge error for overlays (continuing without overlays): " << e.what());
-      overlay_enabled = false;
-    }
-  }
 
   for (const auto& box : bb_msg->array) {
     if (!white_list.empty() && !contains(white_list, box.type)) {
@@ -788,74 +763,6 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
     if (publish_markers) {
       publishMarker(tracked_id, annotation.pose, object_label, true, map_frame);
     }
-
-    if (overlay_enabled && cv_ptr) {
-      int x = static_cast<int>(box.centroid[0] - box.size[0] / 2.0f);
-      int y = static_cast<int>(box.centroid[1] - box.size[1] / 2.0f);
-      int w = static_cast<int>(box.size[0]);
-      int h = static_cast<int>(box.size[1]);
-
-      x = std::max(0, x);
-      y = std::max(0, y);
-      w = std::min(cv_ptr->image.cols - x, w);
-      h = std::min(cv_ptr->image.rows - y, h);
-
-      if (w <= 0 || h <= 0) {
-        ROS_WARN_STREAM("Invalid crop size for overlay image (ID " << tracked_id << "), skipping.");
-        continue;
-      }
-
-      cv::Mat cropped = cv_ptr->image(cv::Rect(x, y, w, h));
-
-      const int min_size = 32;
-      if (cropped.cols < min_size || cropped.rows < min_size) {
-        const int new_w = std::max(min_size, cropped.cols);
-        const int new_h = std::max(min_size, cropped.rows);
-        cv::resize(cropped, cropped, cv::Size(new_w, new_h), 0, 0, cv::INTER_LINEAR);
-      }
-
-      if (cropped.empty() || cropped.cols == 0 || cropped.rows == 0) {
-        ROS_WARN_STREAM("Cropped image is empty for ID " << tracked_id << ", skipping.");
-        continue;
-      }
-
-      cv::Mat converted;
-      cv::cvtColor(cropped, converted, cv::COLOR_BGR2RGBA);
-      if (converted.empty() || converted.cols == 0 || converted.rows == 0) {
-        ROS_WARN_STREAM("Converted overlay image is empty for ID " << tracked_id << ", skipping.");
-        continue;
-      }
-
-      cv_bridge::CvImage out_msg;
-      out_msg.header = image_msg->header;
-      out_msg.encoding = sensor_msgs::image_encodings::RGBA8;
-      out_msg.image = converted;
-
-      sensor_msgs::Image ros_image;
-      out_msg.toImageMsg(ros_image);
-      if (ros_image.width == 0 || ros_image.height == 0 || ros_image.data.empty()) {
-        ROS_WARN_STREAM("ROS overlay image has invalid dimensions for ID " << tracked_id << ", skipping.");
-        continue;
-      }
-
-      wolf_msgs::ImageOverlay overlay;
-      overlay.id = tracked_id;
-      overlay.pose = annotation.pose;
-      overlay.label = object_label;
-      overlay.image = ros_image;
-      overlay_array.overlays.push_back(overlay);
-
-      if (save_debug_crops && saved_ids.find(tracked_id) == saved_ids.end()) {
-        const std::string file_path = debug_crops_dir + "/" + object_label + "_" + std::to_string(tracked_id) + ".png";
-        try {
-          cv::imwrite(file_path, cropped);
-          ROS_INFO_STREAM("Saved cropped image to: " << file_path);
-          saved_ids.insert(tracked_id);
-        } catch (const cv::Exception& e) {
-          ROS_WARN_STREAM("Failed to save cropped image: " << e.what());
-        }
-      }
-    }
   }
 
   for (const auto& lost : tracker.getLostObjects(tracker_stamp, currently_detected)) {
@@ -878,12 +785,6 @@ void processDetection(const wolf_msgs::ObjectArray::ConstPtr& bb_msg,
     }
   }
 
-  if (overlay_enabled && !overlay_array.overlays.empty()) {
-    image_overlay_pub.publish(overlay_array);
-    if (image_overlay_c2_pub) {
-      image_overlay_c2_pub.publish(overlay_array);
-    }
-  }
 }
 
 void depthCb(const sensor_msgs::Image::ConstPtr& msg)
@@ -972,11 +873,8 @@ int main(int argc, char* argv[])
   private_nh.param("score_th", score_th, 0.8);
   private_nh.param("white_list", white_list, std::vector<std::string>());
   private_nh.param("publish_markers", publish_markers, true);
-  private_nh.param("publish_image_overlays", publish_image_overlays, true);
   private_nh.param("process_on_bbox", process_on_bbox, false);
   private_nh.param("max_rgb_bb_age_s", max_rgb_bb_age_s, 0.0);
-  private_nh.param("save_debug_crops", save_debug_crops, false);
-  private_nh.param("debug_crops_dir", debug_crops_dir, std::string("/tmp"));
   private_nh.param("lost_object_timeout", lost_object_timeout, -1.0);
   private_nh.param("duplicate_radius", duplicate_radius, 3.0);
   private_nh.param("min_observations", min_observations, 1);
@@ -1053,7 +951,6 @@ int main(int argc, char* argv[])
 
   map_annotations_pub = nh.advertise<wolf_msgs::MapAnnotations>("map_annotations", 10);
   const std::string map_annotations_topic = ros::names::resolve("map_annotations");
-  const std::string image_overlay_topic = ros::names::resolve("image_overlays");
   ROS_INFO_STREAM("Map annotator C2 robot id: " << c2_robot_id);
   if (!c2_robot_id.empty()) {
     const std::string c2_map_annotations_topic = "/" + c2_robot_id + "/map_annotations";
@@ -1064,16 +961,6 @@ int main(int argc, char* argv[])
   }
   if (publish_markers) {
     marker_pub = nh.advertise<visualization_msgs::Marker>("object_markers", 10);
-  }
-  if (publish_image_overlays) {
-    image_overlay_pub = nh.advertise<wolf_msgs::ImageOverlayArray>("image_overlays", 10);
-    if (!c2_robot_id.empty()) {
-      const std::string c2_image_overlay_topic = "/" + c2_robot_id + "/image_overlays";
-      if (c2_image_overlay_topic != image_overlay_topic) {
-        image_overlay_c2_pub = nh.advertise<wolf_msgs::ImageOverlayArray>(c2_image_overlay_topic, 10);
-        ROS_INFO_STREAM("Publishing C2 alias for image overlays on " << c2_image_overlay_topic);
-      }
-    }
   }
 
   gps_map_converter = std::make_shared<wolf_navigation_utils::GpsMapConverter>(nh);
@@ -1096,8 +983,7 @@ int main(int argc, char* argv[])
   } else {
     ROS_INFO_STREAM("map_annotator running in NON-SYNCHRONIZED mode. "
                     << "Trigger=" << (process_on_bbox ? "bbox-driven" : "image-driven")
-                    << ", max_rgb_bb_age_s=" << max_rgb_bb_age_s
-                    << ", save_debug_crops=" << (save_debug_crops ? "true" : "false"));
+                    << ", max_rgb_bb_age_s=" << max_rgb_bb_age_s);
     ros::Subscriber bb_sub = nh.subscribe(bb_topic, 10, bbCb);
     ros::Subscriber image_sub = nh.subscribe(image_topic, 10, imageCb);
     ros::spin();

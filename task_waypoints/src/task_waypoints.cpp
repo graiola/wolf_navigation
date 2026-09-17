@@ -254,7 +254,8 @@ void TaskWaypoints::addWaypoint(const double& x, const double& y, const double& 
   map_T_waypoint.header.frame_id = tf_prefix_ + MAP_FRAME;
 
   if(global && gps_map_converter_->isGpsEnabled())
-    gps_map_converter_->gpsToMap(x,y,yaw,map_T_waypoint.pose);
+    // wolf_msgs/Waypoint: with global_coord, x is longitude and y is latitude.
+    gps_map_converter_->gpsToMap(y,x,yaw,map_T_waypoint.pose);
   else
   {
     map_T_waypoint.pose.position.x = x;

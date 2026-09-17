@@ -40,10 +40,25 @@
         <param name="imu0"            value="$(arg imu_topic)" />
         <param name="odom0"           value="/$(arg robot_name)/odometry/robot"  if="$(arg robot_odom)"/>
         <param name="odom1"           value="/$(arg robot_name)/odometry/visual" if="$(arg visual_odom)"/>
-        <param name="odom2"           value="/$(arg robot_name)/odometry/gps"/>
+        <param name="odom2"           value="/$(arg robot_name)/odometry/gps"    if="$(arg visual_odom)"/>
         <param name="pose0"           value="/$(arg robot_name)/pose/localization"/>
 
         <rosparam command="load" file="$(arg robot_params)/odom/global_odom_params.yaml" />
+
+        <!-- robot_localization stops reading odomN inputs at the first missing
+             index, so without visual odometry the GPS input takes slot 1 (with
+             the GPS settings) instead of being silently ignored in slot 2. -->
+        <param name="odom1" value="/$(arg robot_name)/odometry/gps" unless="$(arg visual_odom)"/>
+        <rosparam unless="$(arg visual_odom)">
+            odom1_config: [true,  true,  false,
+                           false, false, false,
+                           false, false, false,
+                           false, false, false,
+                           false, false, false]
+            odom1_differential: false
+            odom1_nodelay: true
+            odom1_queue_size: 10
+        </rosparam>
 
         <remap from="odometry/filtered" to="$(arg odom_topic)"/>
     </node>

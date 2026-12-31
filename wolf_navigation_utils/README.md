@@ -1,4 +1,7 @@
-# WOLF navigation utilities
+# WoLF navigation utilities
+
+This reference describes the independent navigation repository. It is not a
+runtime contract of the [maintained WoLF locomotion distribution](https://github.com/graiola/wolf).
 
 ## Map annotation frame and timestamp contract
 

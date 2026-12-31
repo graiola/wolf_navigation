@@ -10,7 +10,7 @@
     <arg name="visual_odom"              default="true" />
     <arg name="lidar_odom"               default="false" />
 
-    <!-- Topics TODO remove them? -->
+    <!-- Input topic arguments for the odometry configuration. -->
     <arg name="imu_topic"                default="/imu" />
     <arg name="joint_states_topic"       default="/joint_states" />
     <arg name="contact_forces_topic"     default="/contact_forces" />

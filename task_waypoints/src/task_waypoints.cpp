@@ -391,10 +391,10 @@ void TaskWaypoints::loadWaypoints()
         double yaw_sum = 0.0;
         for(unsigned int i = 0; i<n; i++)
         {
-          gps_map_converter_->gpsToMap(gps_coordinates[0],gps_coordinates[1],gps_coordinates[3],map_T_waypoint); // FIXME missing altitude
+          gps_map_converter_->gpsToMap(gps_coordinates[0],gps_coordinates[1],gps_coordinates[3],map_T_waypoint); // Geographic waypoints use latitude, longitude and heading; altitude is not passed.
           x_sum += map_T_waypoint.position.x;
           y_sum += map_T_waypoint.position.y;
-          // FIXME missing altitude
+          // Only planar position and yaw are averaged; the resulting z is set to zero.
           yaw_sum += getPoseYaw(map_T_waypoint);
         }
         map_T_waypoint.position.x = x_sum/n;
